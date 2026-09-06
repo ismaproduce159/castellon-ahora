@@ -20,3 +20,9 @@ Turismo/agenda 2 h · noticias 1 h · avisos transporte 30 min · tiempo 30 min 
 ## Tests y fixtures
 
 `tests/` con fixtures reales en `tests/fixtures/` (HTML de evento de Castelló Turismo, listado de noticias, GTFS del TRAM).
+
+## Imágenes de las fuentes
+
+- Las noticias del Ayuntamiento traen la foto oficial del listado (`img` del `three-columns-news__item`). Como el optimizador de imágenes de Vercel no alcanza castello.es y esas URL no tienen extensión ni caché, el adaptador guarda una **copia propia** en Storage (`source-images/news/<sha1(url)>.webp`, ≤ 1600 px) al sincronizar (`Sink.mirrorImage`). La noticia sigue enlazando y citando la fuente. Las filas antiguas se migran en el job diario de imágenes (`/api/admin/sync/images`) y con `npm run sync:images`.
+- Eventos de Castelló Turismo: la imagen destacada de la WP REST API se sirve directamente (su host sí es alcanzable); el mismo mecanismo de copia está disponible si hiciera falta.
+
