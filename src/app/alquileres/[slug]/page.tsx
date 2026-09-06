@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Bath, BedDouble, Building2, Check, Home, MapPin, MessageCircle, Phone, Ruler } from "lucide-react";
+import { Bathtub as Bath, Bed as BedDouble, Buildings as Building2, Check, House as Home, MapPin, ChatCircle as MessageCircle, Phone, Ruler } from "@phosphor-icons/react/dist/ssr";
 import { DemoBadge, FeaturedBadge, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { ShareButton } from "@/components/common/share-button";
@@ -47,7 +47,7 @@ export default async function RentalDetailPage({ params }: PageProps<"/alquilere
       <JsonLdScript data={[rentalJsonLd(r), breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Alquileres", href: "/alquileres" }, { name: r.title, href: `/alquileres/${r.slug}` }])]} />
       <div className="container-app pt-4 text-xs text-muted-foreground"><Link href="/alquileres" className="hover:underline">Alquileres</Link> / {PROPERTY_TYPE_LABELS[r.property_type]}</div>
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-muted sm:aspect-auto sm:h-full sm:min-h-[360px]">
               {cover ? <Image src={cover.url} alt={r.title} fill priority sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" /> : <div className="flex h-full min-h-60 items-center justify-center gradient-sand text-sea/50"><Home className="size-16" aria-hidden /></div>}

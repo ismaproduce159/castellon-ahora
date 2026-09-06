@@ -1,5 +1,5 @@
 "use client";
-import { Heart } from "lucide-react";
+import { Heart } from "@phosphor-icons/react";
 import { toggleFavorite, useIsFavorite, type FavoriteType } from "@/lib/favorites";
 import { cn } from "@/lib/utils";
 

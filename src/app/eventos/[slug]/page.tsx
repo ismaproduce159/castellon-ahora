@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Clock, ExternalLink, MapPin, Navigation, Ticket } from "lucide-react";
+import { CalendarBlank as CalendarDays, Clock, ArrowSquareOut as ExternalLink, MapPin, NavigationArrow as Navigation, Ticket } from "@phosphor-icons/react/dist/ssr";
 import { FreeBadge, FreshnessIndicator } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { ShareButton } from "@/components/common/share-button";
@@ -50,7 +50,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
         </nav>
       </div>
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
             {event.image_url ? <Image src={event.image_url} alt={event.title} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <div className="flex h-full items-center justify-center gradient-sea text-white/70"><CalendarDays className="size-16" aria-hidden /></div>}
             <div className="absolute top-3 left-3 flex gap-1.5">
@@ -73,7 +73,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
           </p>
           <FreshnessIndicator className="mt-2" date={event.scraped_at} sourceName={event.source_name} sourceUrl={event.source_url} />
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
             <dl className="space-y-3 text-sm">
               <div className="flex gap-3">

@@ -1,5 +1,5 @@
 "use client";
-import { LocateFixed, Loader2 } from "lucide-react";
+import { Crosshair as LocateFixed, CircleNotch as Loader2 } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";

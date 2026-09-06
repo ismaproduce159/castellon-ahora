@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarBlank as CalendarDays, MapPin } from "@phosphor-icons/react/dist/ssr";
 import { FreeBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import type { Event } from "@/lib/schemas";

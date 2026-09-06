@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bus, Map as MapIcon, TrainFront, TramFront } from "lucide-react";
+import { Bus, MapTrifold as MapIcon, Train as TrainFront, Tram as TramFront } from "@phosphor-icons/react/dist/ssr";
 import { getLiveVehicles } from "@/lib/data/realtime";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState, Unavailable } from "@/components/common/empty-state";

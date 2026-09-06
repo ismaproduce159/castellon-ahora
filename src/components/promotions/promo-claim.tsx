@@ -1,5 +1,5 @@
 "use client";
-import { Check, Copy, ExternalLink, Loader2, QrCode, Ticket } from "lucide-react";
+import { Check, Copy, ArrowSquareOut as ExternalLink, CircleNotch as Loader2, QrCode, Ticket } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { formatDate } from "@/lib/time";
 

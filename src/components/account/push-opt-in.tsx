@@ -1,5 +1,5 @@
 "use client";
-import { Bell, BellOff } from "lucide-react";
+import { Bell, BellSlash as BellOff } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 
 const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;

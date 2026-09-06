@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Clock } from "lucide-react";
+import { Clock } from "@phosphor-icons/react/dist/ssr";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { StopCard } from "@/components/cards/transport-card";
 import { MapViewLazy } from "@/components/map/map-view-lazy";
@@ -48,7 +48,7 @@ export default async function StopPage({ params }: PageProps<"/transporte/parada
         </section>
         <aside className="min-w-0 space-y-4">
           <MapViewLazy className="h-64" cluster={false} showUserLocation={false} markers={[{ id: stop.id, latitude: stop.latitude, longitude: stop.longitude, title: stop.name, category: "transporte", color: "#e0653a" }, ...nearby.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, subtitle: s.route_short_names.join(", "), href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))]} />
-          {nearby.length ? <div><h2 className="mb-2 text-sm font-semibold">Otras paradas cerca</h2><div className="grid gap-2">{nearby.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div></div> : null}
+          {nearby.length ? <div><h2 className="mb-2 text-sm font-semibold">Otras paradas cerca</h2><div className="grid grid-cols-1 gap-2">{nearby.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div></div> : null}
         </aside>
       </div>
     </article>

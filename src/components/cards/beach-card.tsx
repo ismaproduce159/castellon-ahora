@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Umbrella } from "lucide-react";
+import { Umbrella } from "@phosphor-icons/react/dist/ssr";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import type { Beach } from "@/lib/schemas";
 import { cn } from "@/lib/utils";

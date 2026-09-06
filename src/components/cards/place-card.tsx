@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { MapPin } from "@phosphor-icons/react/dist/ssr";
 import { CategoryPlaceholder } from "@/components/common/category-placeholder";
 import { FeaturedBadge, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";

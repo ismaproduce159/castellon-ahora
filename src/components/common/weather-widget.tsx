@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Sun, Waves, Wind } from "lucide-react";
+import { Warning as AlertTriangle, Cloud, CloudRain as CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Drop as Droplets, Sun, Waves, Wind } from "@phosphor-icons/react/dist/ssr";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { Unavailable } from "@/components/common/empty-state";
 import type { WeatherSnapshot } from "@/lib/schemas";

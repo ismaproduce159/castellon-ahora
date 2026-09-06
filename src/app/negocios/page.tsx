@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, BarChart3, Megaphone, Search, Store } from "lucide-react";
+import { SealCheck as BadgeCheck, ChartBar as BarChart3, Megaphone, MagnifyingGlass as Search, Storefront as Store } from "@phosphor-icons/react/dist/ssr";
 import { PageHeader } from "@/components/common/section";
 import { ClaimForm } from "@/components/business/claim-form";
 import { getPlaceBySlug, getPlaces } from "@/lib/data/places";

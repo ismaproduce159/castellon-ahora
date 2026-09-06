@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle } from "@phosphor-icons/react/dist/ssr";
 import { EmptyState } from "@/components/common/empty-state";
 import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
 import { CardGrid, PageHeader } from "@/components/common/section";

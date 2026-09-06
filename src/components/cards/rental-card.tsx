@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bath, BedDouble, Home, MapPin, Ruler } from "lucide-react";
+import { Bathtub as Bath, Bed as BedDouble, House as Home, MapPin, Ruler } from "@phosphor-icons/react/dist/ssr";
 import { DemoBadge, FeaturedBadge, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { formatDistance } from "@/lib/geo";

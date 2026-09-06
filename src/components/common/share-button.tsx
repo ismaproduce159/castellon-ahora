@@ -1,5 +1,5 @@
 "use client";
-import { Check, Share2 } from "lucide-react";
+import { Check, ShareNetwork as Share2 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Sparkles } from "lucide-react";
+import { Sparkle as Sparkles } from "@phosphor-icons/react/dist/ssr";
 import { EmptyState } from "@/components/common/empty-state";
 import { CardGrid, PageHeader } from "@/components/common/section";
 import { PromotionCard } from "@/components/cards/promotion-card";

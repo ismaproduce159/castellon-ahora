@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarClock, MapPin, Tag } from "lucide-react";
+import { CalendarCheck as CalendarClock, MapPin, Tag } from "@phosphor-icons/react/dist/ssr";
 import { DemoBadge, SponsoredBadge, WebExclusiveBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { formatDistance } from "@/lib/geo";

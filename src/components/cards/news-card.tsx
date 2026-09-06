@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ExternalLink, Newspaper } from "lucide-react";
+import { ArrowSquareOut as ExternalLink, Newspaper } from "@phosphor-icons/react/dist/ssr";
 import type { News } from "@/lib/schemas";
 import { formatDate } from "@/lib/time";
 import { cn } from "@/lib/utils";

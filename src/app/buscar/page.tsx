@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Home, Key, MapPin, Newspaper, Tag, Umbrella, Bus } from "lucide-react";
+import { CalendarBlank as CalendarDays, House as Home, Key, MapPin, Newspaper, Tag, Umbrella, Bus } from "@phosphor-icons/react/dist/ssr";
 import { EmptyState } from "@/components/common/empty-state";
 import { SearchBar } from "@/components/common/search-bar";
 import { PageHeader } from "@/components/common/section";

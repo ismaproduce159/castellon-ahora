@@ -1,5 +1,5 @@
 "use client";
-import { Flag, X } from "lucide-react";
+import { Flag, X } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Captcha, captchaToken } from "@/components/common/captcha";
 import { REPORT_REASON_LABELS } from "@/lib/schemas";

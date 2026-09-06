@@ -24,7 +24,7 @@ export function RouteChip({ route, className }: { route: Pick<TransportRoute, "i
 
 export function RouteCard({ route, className }: { route: TransportRoute; className?: string }) {
   return (
-    <Link href={`/transporte/lineas/${encodeURIComponent(route.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
+    <Link href={`/transporte/lineas/${encodeURIComponent(route.id)}`} className={cn("flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <RouteChip route={route} className="h-8 min-w-10 text-sm" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{route.long_name}</p>
@@ -39,7 +39,7 @@ export function RouteCard({ route, className }: { route: TransportRoute; classNa
 
 export function StopCard({ stop, distance, className }: { stop: TransportStop; distance?: number; className?: string }) {
   return (
-    <Link href={`/transporte/paradas/${encodeURIComponent(stop.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
+    <Link href={`/transporte/paradas/${encodeURIComponent(stop.id)}`} className={cn("flex min-w-0 items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", KIND_COLOR[stop.kind])}>{kindIcon(stop.kind)}</div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{stop.name}</p>

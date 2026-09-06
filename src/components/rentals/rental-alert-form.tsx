@@ -1,5 +1,5 @@
 "use client";
-import { Bell, Loader2 } from "lucide-react";
+import { Bell, CircleNotch as Loader2 } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Captcha, captchaToken } from "@/components/common/captcha";

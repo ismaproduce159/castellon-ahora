@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Check, CaretLeft as ChevronLeft, CaretRight as ChevronRight, ImageSquare as ImagePlus, CircleNotch as Loader2, Trash as Trash2 } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import { Captcha } from "@/components/common/captcha";
 import { LIMITS } from "@/lib/config";

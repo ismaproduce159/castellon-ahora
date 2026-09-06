@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, XCircle } from "lucide-react";
+import { SealCheck as BadgeCheck, XCircle } from "@phosphor-icons/react/dist/ssr";
 import { getRedemptionByToken } from "@/lib/data/promotions";
 import { describeDiscount, isPromotionActive } from "@/lib/schemas";
 import { buildMetadata } from "@/lib/seo/metadata";

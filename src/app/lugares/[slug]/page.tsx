@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSign, Clock, Globe, MapPin, Navigation, Phone } from "lucide-react";
+import { At as AtSign, Clock, Globe, MapPin, NavigationArrow as Navigation, Phone } from "@phosphor-icons/react/dist/ssr";
 import { FeaturedBadge, FreshnessIndicator, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
 import { CategoryPlaceholder } from "@/components/common/category-placeholder";
 import { FavoriteButton } from "@/components/common/favorite-button";
@@ -47,7 +47,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
         <Link href="/lugares" className="hover:underline">Lugares</Link> / <Link href={`/lugares?category=${place.category}`} className="hover:underline">{placeCategoryLabel(place.category)}</Link>
       </div>
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
             {place.image_url ? <Image src={place.image_url} alt={place.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <CategoryPlaceholder category={place.category} iconClassName="size-16" />}
             <div className="absolute top-3 left-3 flex gap-1.5">{place.sponsored ? <SponsoredBadge /> : place.featured ? <FeaturedBadge /> : null}</div>
@@ -67,7 +67,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
           {place.description ? <p className="mt-5 text-[15px] leading-relaxed">{place.description}</p> : null}
           <FreshnessIndicator className="mt-4" date={place.source_last_updated ?? place.updated_at} sourceName={place.source_name} sourceUrl={place.source_url} />
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
             <dl className="space-y-3 text-sm">
               {place.address || place.district ? (
@@ -110,7 +110,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
           {stops.length ? (
             <div>
               <h2 className="mb-2 text-sm font-semibold">Paradas cercanas</h2>
-              <div className="grid gap-2">{stops.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div>
+              <div className="grid grid-cols-1 gap-2">{stops.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div>
             </div>
           ) : null}
           {!place.business_id ? (

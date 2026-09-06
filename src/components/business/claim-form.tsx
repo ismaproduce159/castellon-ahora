@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { CircleNotch as Loader2 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Captcha, captchaToken } from "@/components/common/captcha";
 

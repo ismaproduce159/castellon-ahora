@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Accessibility, Bus, Car, LifeBuoy, Umbrella, Waves } from "lucide-react";
+import { Wheelchair as Accessibility, Bus, Car, Lifebuoy as LifeBuoy, Umbrella, Waves } from "@phosphor-icons/react/dist/ssr";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { ShareButton } from "@/components/common/share-button";
@@ -48,7 +48,7 @@ export default async function BeachDetailPage({ params }: PageProps<"/playas/[sl
       <JsonLdScript data={[beachJsonLd(beach), breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Playas", href: "/playas" }, { name: beach.name, href: `/playas/${beach.slug}` }])]} />
       <div className="container-app pt-4 text-xs text-muted-foreground"><Link href="/playas" className="hover:underline">Playas</Link> / {beach.name}</div>
       <div className="container-app mt-2 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <div>
+        <div className="min-w-0">
           {beach.image_url ? (
             <figure className="mb-4">
               <div className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-muted">
@@ -87,9 +87,9 @@ export default async function BeachDetailPage({ params }: PageProps<"/playas/[sl
           )}
           <FreshnessIndicator className="mt-3" date={beach.last_updated} sourceName={beach.source_name ?? "Fuente oficial"} sourceUrl={beach.source_url} />
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <MapViewLazy className="h-72" cluster={false} showUserLocation={false} markers={[{ id: beach.id, latitude: beach.latitude, longitude: beach.longitude, title: beach.name, category: "playas" }, ...stops.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, subtitle: s.route_short_names.join(", "), href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))]} />
-          {stops.length ? <div><h2 className="mb-2 text-sm font-semibold">Cómo llegar en transporte público</h2><div className="grid gap-2">{stops.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div></div> : null}
+          {stops.length ? <div><h2 className="mb-2 text-sm font-semibold">Cómo llegar en transporte público</h2><div className="grid grid-cols-1 gap-2">{stops.map((s) => <StopCard key={s.id} stop={s} distance={s.distance_m} />)}</div></div> : null}
           {promos.length ? <div><h2 className="mb-2 text-sm font-semibold">Promociones cerca de la playa</h2><div className="grid gap-3">{promos.map((p) => <PromotionCard key={p.id} promotion={p} distance={p.distance_m} />)}</div></div> : null}
         </aside>
       </div>

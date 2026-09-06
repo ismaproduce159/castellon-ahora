@@ -1,5 +1,5 @@
 "use client";
-import { Loader2, Send } from "lucide-react";
+import { CircleNotch as Loader2, PaperPlaneTilt as Send } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Captcha, captchaToken } from "@/components/common/captcha";
 

@@ -1,4 +1,4 @@
-import { CloudOff, SearchX } from "lucide-react";
+import { CloudSlash as CloudOff, MagnifyingGlassMinus as SearchX } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({ title = "No hay resultados", description, className, children }: { title?: string; description?: string; className?: string; children?: React.ReactNode }) {

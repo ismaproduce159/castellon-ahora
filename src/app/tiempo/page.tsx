@@ -1,4 +1,4 @@
-import { Droplets, Sun, Waves, Wind } from "lucide-react";
+import { Drop as Droplets, Sun, Waves, Wind } from "@phosphor-icons/react/dist/ssr";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { Unavailable } from "@/components/common/empty-state";
 import { PageHeader } from "@/components/common/section";

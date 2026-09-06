@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { WifiOff } from "lucide-react";
+import { WifiSlash as WifiOff } from "@phosphor-icons/react/dist/ssr";
 import { FavoritesList } from "@/components/common/favorites-list";
 
 export const metadata = { title: "Sin conexión", robots: { index: false } };

@@ -76,7 +76,7 @@ export default async function TransportPage({ searchParams }: PageProps<"/transp
             <LiveTransportMap kind={liveKinds.length === 1 ? liveKinds[0] : undefined} initial={live ?? undefined} stops={[]} />
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">Avisos de servicio</h3>
-              {alerts.length ? <div className="grid gap-2">{alerts.slice(0, 4).map((a) => <AlertCard key={a.id} alert={a} />)}</div> : <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/[0.07] shadow-sm">Sin avisos publicados por TUCS o Renfe ahora mismo.</p>}
+              {alerts.length ? <div className="grid grid-cols-1 gap-2">{alerts.slice(0, 4).map((a) => <AlertCard key={a.id} alert={a} />)}</div> : <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/[0.07] shadow-sm">Sin avisos publicados por TUCS o Renfe ahora mismo.</p>}
             </div>
           </div>
         </section>

@@ -1,5 +1,5 @@
 "use client";
-import { Languages } from "lucide-react";
+import { Translate as Languages } from "@phosphor-icons/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { LOCALE_LABELS } from "@/i18n/dictionaries";

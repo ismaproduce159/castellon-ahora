@@ -29,7 +29,7 @@ export default async function TramPage() {
         {alerts.length ? <div className="grid gap-2 md:grid-cols-2">{alerts.map((a) => <AlertCard key={a.id} alert={a} />)}</div> : null}
         {routes.length ? (
           <div className="grid gap-6 lg:grid-cols-[1fr_1.3fr]">
-            <div className="grid gap-2">{routes.map((r) => <RouteCard key={r.id} route={r} />)}</div>
+            <div className="grid grid-cols-1 gap-2">{routes.map((r) => <RouteCard key={r.id} route={r} />)}</div>
             <MapViewLazy className="h-[420px] lg:h-full" cluster={false} line={details.find((d) => d?.geometry.length)?.geometry} markers={[...stops.values()].map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, subtitle: s.routes.join(", "), href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))} />
           </div>
         ) : (

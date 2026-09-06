@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Heart, Trash2 } from "lucide-react";
+import { Heart, Trash as Trash2 } from "@phosphor-icons/react";
 import { removeFavorite, useFavorites, type FavoriteType } from "@/lib/favorites";
 
 const HREF: Record<FavoriteType, (slug: string) => string> = {

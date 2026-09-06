@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, MapPin, Store, Tag } from "lucide-react";
+import { CalendarCheck as CalendarClock, MapPin, Storefront as Store, Tag } from "@phosphor-icons/react/dist/ssr";
 import { DemoBadge, SponsoredBadge, WebExclusiveBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { ShareButton } from "@/components/common/share-button";
@@ -39,7 +39,7 @@ export default async function PromotionDetailPage({ params }: PageProps<"/promoc
       <JsonLdScript data={[promotionJsonLd(promo), breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Promociones", href: "/promociones" }, { name: promo.title, href: `/promociones/${promo.slug}` }])]} />
       <div className="container-app pt-4 text-xs text-muted-foreground"><Link href="/promociones" className="hover:underline">Promociones</Link> / {promo.business_name}</div>
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <div>
+        <div className="min-w-0">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
             {promo.image_url ? <Image src={promo.image_url} alt={promo.title} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <div className="flex h-full flex-col items-center justify-center gradient-sun text-white"><Tag className="size-12" aria-hidden /><p className="mt-2 text-3xl font-bold">{offer}</p></div>}
             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">{promo.web_exclusive ? <WebExclusiveBadge /> : null}{promo.sponsored ? <SponsoredBadge /> : null}{promo.is_demo ? <DemoBadge /> : null}</div>
@@ -59,7 +59,7 @@ export default async function PromotionDetailPage({ params }: PageProps<"/promoc
           {promo.conditions ? <div className="mt-4 rounded-2xl bg-muted/60 p-4 text-sm"><h2 className="font-semibold">Condiciones</h2><p className="mt-1 whitespace-pre-line text-muted-foreground">{promo.conditions}</p></div> : null}
           {promo.terms ? <p className="mt-3 text-xs text-muted-foreground">{promo.terms}</p> : null}
         </div>
-        <aside className="space-y-4">
+        <aside className="min-w-0 space-y-4">
           <PromoClaim promotionId={promo.id} offer={offer} businessName={promo.business_name} endAt={promo.end_at} conditions={promo.conditions} methods={promo.redemption_methods} redirectUrl={promo.redirect_url} />
           {lat !== null && lng !== null ? <MapViewLazy className="h-52" cluster={false} showUserLocation={false} markers={[{ id: promo.id, latitude: lat, longitude: lng, title: promo.business_name, subtitle: offer, category: "promociones" }]} /> : null}
         </aside>
