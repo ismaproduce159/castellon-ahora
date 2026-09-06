@@ -64,9 +64,9 @@ export default async function NearPage({ searchParams }: PageProps<"/cerca">) {
         <section>
           <h2 className="inline-flex items-center gap-2 text-xl font-semibold"><Bus size={22} weight="duotone" className="text-sea" aria-hidden /> Próximas salidas</h2>
           {departures.length ? (
-            <div className="mt-3 grid gap-4 lg:grid-cols-2">
+            <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
               {departures.map(({ stop, live }) => (
-                <div key={stop.id} className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
+                <div key={stop.id} className="min-w-0 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <Link href={`/transporte/paradas/${encodeURIComponent(stop.id)}`} className="font-semibold hover:underline">{stop.name}</Link>
                     <span className="text-xs text-muted-foreground">a {formatDistance(stop.distance_m)}</span>
