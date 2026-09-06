@@ -50,3 +50,31 @@ describe("GTFS", () => {
     expect(near[0].distance_m).toBe(0);
   });
 });
+
+describe("GTFS — lectura en streaming del zip", () => {
+  it("lista las entradas del zip sin descomprimir", async () => {
+    const { listZipEntries } = await import("@/lib/sources/gtfs/parse");
+    const names = listZipEntries(zip);
+    expect(names.has("stop_times.txt")).toBe(true);
+    expect(names.has("routes.txt")).toBe(true);
+  });
+  it("parsea una entrada filtrando por columna y devuelve null si no existe", async () => {
+    const { parseZipCsvEntry } = await import("@/lib/sources/gtfs/parse");
+    const all = parseZipCsvEntry(zip, "stop_times.txt")!;
+    const tripId = all[0].trip_id;
+    const some = parseZipCsvEntry(zip, "stop_times.txt", { column: "trip_id", values: new Set([tripId]) })!;
+    expect(some.length).toBeGreaterThan(0);
+    expect(some.length).toBeLessThan(all.length);
+    expect(some.every((r) => r.trip_id === tripId)).toBe(true);
+    expect(parseZipCsvEntry(zip, "stop_times.txt", { column: "trip_id", values: new Set() })).toEqual([]);
+    expect(parseZipCsvEntry(zip, "no-existe.txt")).toBeNull();
+    // Una columna desconocida no filtra (se conservan todas las filas)
+    expect(parseZipCsvEntry(zip, "stop_times.txt", { column: "inexistente", values: new Set() })!.length).toBe(all.length);
+  });
+  it("el filtro por columna equivale al filtro por función", () => {
+    const byFn = parseCsv("a,b\n1,x\n2,y\n3,x\n", (r) => r.b === "x");
+    const byCol = parseCsv("a,b\n1,x\n2,y\n3,x\n", { column: "b", values: new Set(["x"]) });
+    expect(byCol).toEqual(byFn);
+    expect(byCol.map((r) => r.a)).toEqual(["1", "3"]);
+  });
+});

@@ -26,7 +26,7 @@ export default async function WeatherPage() {
         ) : (
           <>
             <div className="rounded-3xl gradient-sea p-6 text-white">
-              <div className="flex flex-wrap items-center gap-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6">
                 <div className="flex items-center gap-4">
                   <div className="rounded-2xl bg-white/15 p-3">{skyIcon(weather.current_sky ?? weather.days[0]?.sky, "size-12")}</div>
                   <div>
@@ -34,7 +34,7 @@ export default async function WeatherPage() {
                     <p className="mt-1 text-white/85">{weather.current_sky ?? weather.days[0]?.sky ?? "—"}</p>
                   </div>
                 </div>
-                <dl className="grid flex-1 grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+                <dl className="grid w-full grid-cols-2 gap-x-4 gap-y-3 border-t border-white/15 pt-4 text-sm sm:w-auto sm:flex-1 sm:grid-cols-4 sm:border-0 sm:pt-0">
                   <div><dt className="inline-flex items-center gap-1 text-white/70"><Wind className="size-3.5" aria-hidden /> Viento</dt><dd className="font-semibold">{weather.current_wind_kmh !== null ? `${Math.round(weather.current_wind_kmh)} km/h ${weather.current_wind_direction ?? ""}` : "—"}</dd></div>
                   <div><dt className="inline-flex items-center gap-1 text-white/70"><Droplets className="size-3.5" aria-hidden /> Humedad</dt><dd className="font-semibold">{weather.current_humidity !== null ? `${Math.round(weather.current_humidity)} %` : "—"}</dd></div>
                   <div><dt className="inline-flex items-center gap-1 text-white/70"><Sun className="size-3.5" aria-hidden /> UV máx.</dt><dd className="font-semibold">{weather.days[0]?.uv_index ?? "—"}</dd></div>

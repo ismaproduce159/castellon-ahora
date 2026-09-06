@@ -29,7 +29,7 @@ export default async function HomePage() {
           </p>
           <h1 className="mt-2 max-w-2xl text-3xl font-semibold text-balance sm:text-5xl">{dict.home.heroTitle}</h1>
           <p className="mt-3 max-w-xl text-white/85">{dict.home.heroSubtitle}</p>
-          <div className="mt-6 max-w-2xl">
+          <div className="mt-6 max-w-2xl" data-hero-search>
             <SearchBar placeholder={dict.home.searchPlaceholder} />
           </div>
           <ul className="mt-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">

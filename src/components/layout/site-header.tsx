@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Heart, PlusCircle, Search } from "lucide-react";
-import { Logo } from "@/components/common/logo";
+import { Heart, PlusCircle } from "lucide-react";
+import { Logo, LogoMark } from "@/components/common/logo";
 import { LocaleSwitcher } from "@/components/common/locale-switcher";
+import { HeaderSearch } from "@/components/layout/header-search";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/lib/schemas/common";
 
@@ -20,9 +21,11 @@ export function SiteHeader({ dict, locale }: { dict: Dictionary; locale: Locale 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="container-app flex h-14 items-center justify-between gap-3">
-        <Link href="/" className="shrink-0">
-          <Logo />
+        <Link href="/" className="shrink-0" aria-label={dict.nav.home}>
+          <span className="lg:hidden"><LogoMark /></span>
+          <span className="hidden lg:inline-flex"><Logo /></span>
         </Link>
+        <HeaderSearch placeholder={dict.home.searchPlaceholder} />
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="rounded-full px-3 py-1.5 text-sm font-medium text-foreground/80 transition hover:bg-muted hover:text-foreground">
@@ -30,13 +33,10 @@ export function SiteHeader({ dict, locale }: { dict: Dictionary; locale: Locale 
             </Link>
           ))}
         </nav>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <div className="hidden sm:block">
             <LocaleSwitcher current={locale} />
           </div>
-          <Link href="/buscar" aria-label={dict.nav.search} className="inline-flex size-9 items-center justify-center rounded-full hover:bg-muted lg:hidden">
-            <Search className="size-5" aria-hidden />
-          </Link>
           <Link href="/favoritos" aria-label={dict.nav.favorites} className="hidden size-9 items-center justify-center rounded-full hover:bg-muted sm:inline-flex">
             <Heart className="size-5" aria-hidden />
           </Link>

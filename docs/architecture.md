@@ -47,6 +47,11 @@ tests/                 Vitest + fixtures reales
 - `/business-dashboard`: negocios con `owner_user_id` = usuario (creados al aprobar una reclamación): edición limitada de la ficha (`updateOwnedPlace`, nunca categoría/destacado/verificación), alta de promociones en **PENDING** con límite por plan, estadísticas por entidad (`business_analytics`).
 - Pagos: `POST /api/billing/checkout` (solo negocios propios; 503 si no hay proveedor) y `POST /api/billing/webhook` (firma HMAC verificada sin SDK, idempotente por `billing_events.id`; aplica plan/destacado). Precios por `STRIPE_PRICE_<PRODUCTO|PLAN>`.
 
+## Móvil
+
+- La cabecera sticky integra un buscador compacto en pantallas < lg (`HeaderSearch`), que se oculta mientras el buscador grande de la portada (`data-hero-search`) está a la vista (IntersectionObserver), en `/buscar` y en `/admin`. En escritorio se mantiene la navegación completa.
+- Navegación inferior fija (`BottomNav`) con cinco destinos; el `main` reserva `pb-20` para no taparla.
+
 ## Rutas localizadas (fase 16)
 
 - Español en la raíz; `/va/...` y `/en/...` se reescriben en `proxy.ts` a la misma página con cabecera `x-locale` (y cookie `lang`). `getLocale()` prioriza la cabecera.
@@ -55,7 +60,7 @@ tests/                 Vitest + fixtures reales
 
 ## Fase final: Renfe, alertas activas, push y RGPD
 
-- `gtfs_renfe`: GTFS estático de Cercanías (C6 València–Castelló) con el parser CSV incremental (`parseCsvBytes`, trozos de 4 MB, filtrado al vuelo) para que `stop_times.txt` (1,9 M filas) quepa en una función serverless.
+- `gtfs_renfe`: GTFS estático de Cercanías (C6 València–Castelló). Cada fichero del zip se descomprime **en streaming** (`parseZipCsvEntry`: fflate `Unzip` en trozos de 16 KB → `TextDecoder` → parser CSV incremental) y las filas se filtran por columna (`{ column, values }`) antes de crear objetos, de modo que `stop_times.txt` (284 MB, 1,9 M filas) nunca se materializa. Pico medido con el zip real de Renfe: ~240 MB de RSS frente a ~540 MB con `unzipSync` (`npx tsx scripts/bench/measure-renfe.ts <zip>`), holgado para la función de Vercel.
 - Alertas de alquiler activas: al **publicar** un anuncio (`updateRental` → PUBLISHED) se avisa por email a las alertas que encajan (`notifyRentalAlerts`) y se envía un push al tema `rentals`.
 - Web push (`lib/push`): suscripciones VAPID con opt-in explícito en `/cuenta` (`PushOptIn`), `POST/DELETE /api/push/subscribe`, manejadores `push`/`notificationclick` en el service worker, `sendPush(topic, payload)` que elimina suscripciones caducadas. Activo solo con `NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`).
 - RGPD: `/admin/usuarios` → «Eliminar cuenta y datos» (`deleteUserAndData`: anuncios, imágenes, leads, reclamaciones, suscripciones push, desvinculación de negocios y borrado en Auth).
