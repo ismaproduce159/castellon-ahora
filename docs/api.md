@@ -35,9 +35,9 @@ Protecciones en escrituras públicas: honeypot `website`, rate limit por IP (has
 `GET /api/health` (público, `Cache-Control: no-store`) devuelve el estado para monitorización externa:
 
 ```json
-{ "status": "ok | degraded | down", "mode": "db | memory", "db": { "ok": true, "latency_ms": 42 }, "sources": [{ "id": "castello_tourism_agenda", "status": "ONLINE", "last_success": "…", "age_minutes": 35, "frequency_minutes": 120 }], "problems": [], "version": { "commit": "3d72c7d", "env": "production", "region": "cdg1" } }
+{ "status": "ok | degraded | down", "mode": "db | memory", "db": { "ok": true, "latency_ms": 42 }, "sources": [{ "id": "castello_tourism_agenda", "status": "ONLINE", "last_success": "…", "age_minutes": 35, "frequency_minutes": 120 }], "problems": [], "warnings": ["castello_agenda", "gtfs_urban"], "version": { "commit": "3d72c7d", "env": "production", "region": "cdg1" } }
 ```
 
-- `ok`: base de datos accesible y todas las fuentes al día. `degraded` (HTTP 200): alguna fuente `OFFLINE`/`DEGRADED`; la web sigue sirviendo el último dato válido. `down` (HTTP 503): la base de datos no responde.
+- `ok`: base de datos accesible y todas las fuentes no opcionales al día. `degraded` (HTTP 200): alguna fuente no opcional `OFFLINE`/`DEGRADED`; las opcionales (`optional: true` en su definición: agenda.castello.es caída, GTFS urbano sin URL) solo aparecen en `warnings`; la web sigue sirviendo el último dato válido. `down` (HTTP 503): la base de datos no responde.
 - Recomendado: un monitor gratuito (UptimeRobot, Better Stack) que consulte `/api/health` cada 5 minutos y alerte si el HTTP no es 200 o si el cuerpo no contiene `"status":"ok"`.
 

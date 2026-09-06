@@ -22,6 +22,7 @@ export const URBAN_GTFS_SOURCE: SourceDefinition = {
   frequency_minutes: 1440,
   restrictions: "Requiere URL configurada (URBAN_GTFS_URL). No asumir URL permanente.",
   enabled: true,
+  optional: true,
   last_reviewed: "2026-09-06",
 };
 

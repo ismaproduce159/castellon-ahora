@@ -78,5 +78,7 @@ describe("API interna (modo memoria)", () => {
     expect(body.sources.length).toBeGreaterThan(0);
     expect(body.sources.every((s: { id: string; status: string }) => typeof s.id === "string" && typeof s.status === "string")).toBe(true);
     expect(JSON.stringify(body)).not.toMatch(/sb_secret|service_role/i);
+    // Las fuentes opcionales nunca degradan el estado global
+    expect(body.problems.every((id: string) => !["castello_agenda", "gtfs_urban"].includes(id))).toBe(true);
   });
 });

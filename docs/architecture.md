@@ -52,6 +52,16 @@ tests/                 Vitest + fixtures reales
 - La cabecera sticky integra un buscador compacto en pantallas < lg (`HeaderSearch`), que se oculta mientras el buscador grande de la portada (`data-hero-search`) está a la vista (IntersectionObserver), en `/buscar` y en `/admin`. En escritorio se mantiene la navegación completa.
 - Navegación inferior fija (`BottomNav`) con cinco destinos; el `main` reserva `pb-20` para no taparla.
 
+## Rendimiento medido (Lighthouse móvil, producción, 2026-09-06)
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+| --- | --- | --- | --- | --- |
+| / | 91 | 100 | 100 | 100 |
+| /eventos | 98 | 100 | 100 | 100 |
+| /restaurantes | 99 | 100 | 100 | 100 |
+
+Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), placeholder del botón «Cerca de mí» durante la hidratación (CLS 0,17 → 0), token `sun-ink` para texto naranja pequeño (contraste ≥ 4,5:1), `hreflang` del valenciano como `ca-ES-valencia` y `h2` en los listados. La portada se queda en 91 porque la imagen LCP pertenece a la sección de eventos de hoy, que llega por streaming (Suspense) y el navegador la descubre ~2 s después del HTML inicial; es el coste de servir la agenda en tiempo real y se acepta.
+
 ## Cache Components (Next 16): evaluado y aplazado
 
 Experimento del 2026-09-06 con `cacheComponents: true` y sin los cuatro `export const dynamic = "force-dynamic"` (incompatibles con la opción):

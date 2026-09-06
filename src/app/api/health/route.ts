@@ -9,7 +9,8 @@ export const dynamic = "force-dynamic";
 /**
  * Salud del servicio para monitorización externa (UptimeRobot, Better Stack, Vercel Checks…).
  * Público y sin secretos: estado global, base de datos y frescura de cada fuente oficial.
- * - `ok`: todo en orden · `degraded`: alguna fuente caída o caducada (la web sigue sirviendo el último dato)
+ * - `ok`: todo en orden · `degraded`: alguna fuente no opcional caída o caducada (la web sigue sirviendo el último dato)
+ * - `warnings`: fuentes marcadas `optional` (caída conocida o sin URL) con problemas; no cambian el estado
  * - `down` (HTTP 503): la base de datos no responde en modo Supabase.
  */
 export async function GET() {
@@ -26,7 +27,7 @@ export async function GET() {
     }
   }
 
-  let sources: Array<{ id: string; status: string; last_success: string | null; age_minutes: number | null; frequency_minutes: number }> = [];
+  let sources: Array<{ id: string; status: string; optional: boolean; last_success: string | null; age_minutes: number | null; frequency_minutes: number }> = [];
   try {
     const health = db.ok ? await getSourceHealth() : [];
     sources = health
@@ -36,6 +37,7 @@ export async function GET() {
         return {
           id: h.source.id,
           status: h.status,
+          optional: Boolean(h.source.optional),
           last_success: at,
           age_minutes: at ? Math.round((Date.now() - new Date(at).getTime()) / 60000) : null,
           frequency_minutes: h.source.frequency_minutes,
@@ -45,17 +47,21 @@ export async function GET() {
     logger.error("health.sources", { error: err instanceof Error ? err.message : String(err) });
   }
 
-  const problems = sources.filter((s) => s.status === "OFFLINE" || s.status === "DEGRADED").map((s) => s.id);
+  const unhealthy = sources.filter((s) => s.status === "OFFLINE" || s.status === "DEGRADED");
+  // Las fuentes opcionales (caída conocida, sin URL configurada) se informan como avisos, no degradan el estado
+  const problems = unhealthy.filter((s) => !s.optional).map((s) => s.id);
+  const warnings = unhealthy.filter((s) => s.optional).map((s) => s.id);
   const status = !db.ok ? "down" : problems.length ? "degraded" : "ok";
   return ok(
     {
       status,
       time: new Date().toISOString(),
       mode,
-      version: { commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? null, env: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? null, region: process.env.VERCEL_REGION ?? null },
+      version: { commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || null, env: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? null, region: process.env.VERCEL_REGION ?? null },
       db,
       sources,
       problems,
+      warnings,
       duration_ms: Date.now() - started,
     },
     { status: status === "down" ? 503 : 200, cache: "no-store" },

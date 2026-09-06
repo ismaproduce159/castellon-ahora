@@ -13,6 +13,8 @@ export const SourceDefinitionSchema = z.object({
   frequency_minutes: z.number().int().positive(),
   restrictions: z.string().nullable(),
   enabled: z.boolean().default(true),
+  /** Fuente deseable pero no garantizada (caída conocida o sin URL configurada): no degrada la salud global. */
+  optional: z.boolean().optional(),
   last_reviewed: z.string().nullable(),
 });
 export type SourceDefinition = z.infer<typeof SourceDefinitionSchema>;

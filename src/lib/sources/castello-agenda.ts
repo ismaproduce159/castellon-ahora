@@ -32,6 +32,7 @@ export const CASTELLO_AGENDA_SOURCE: SourceDefinition = {
   frequency_minutes: 120,
   restrictions: "Fuente caída/sin TLS válido en la fecha de revisión. Pendiente de inspección de estructura.",
   enabled: true,
+  optional: true,
   last_reviewed: "2026-09-06",
 };
 
