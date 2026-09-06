@@ -77,6 +77,10 @@ Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), place
 - Navegación: Transporte segundo en la cabecera y pestaña propia en la barra inferior; `/explorar` agrupa el resto. Portada: tarjeta «Cercanías C6 en directo» con el recuento real.
 - Límite honesto: el bus urbano no tiene tiempo real oficial; la web lo dice así y muestra horario programado + avisos de TUCS. En cuanto exista un feed, basta la variable de entorno.
 
+## Identidad visual (fases 25 y 28)
+
+- Fase 28: migración completa de iconos a Phosphor (41 ficheros; `@phosphor-icons/react/dist/ssr` en componentes de servidor y `@phosphor-icons/react` en cliente). Lucide ya no se usa. Barrido de desbordamiento horizontal a 375 px en 28 páginas: columnas de fichas con `min-w-0`, tarjetas de parada/línea acotadas, listas de una columna explícitas.
+
 ## Identidad visual (fase 25)
 
 - Fotografía real con licencia libre en la portada (Plaça Major, CC BY-SA) y en fichas/guías; placeholders por categoría con iconos Phosphor duotone donde no hay foto verificada.
