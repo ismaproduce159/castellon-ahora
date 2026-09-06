@@ -210,7 +210,8 @@ export function createAemetAdapter(options: { apiKey?: string; municipioId?: str
           ctx.warnings.push(`AEMET no disponible, usando Open-Meteo: ${err instanceof Error ? err.message : String(err)}`);
         }
       } else {
-        ctx.warnings.push("AEMET_API_KEY no configurada: usando Open-Meteo como fuente meteorológica");
+        // Estado de configuración, no una incidencia: no debe marcar la ejecución como PARTIAL
+        ctx.log.info("aemet.no_api_key", { fallback: "open-meteo" });
       }
       const { data, marine } = await fetchOpenMeteo();
       return { kind: "open_meteo", data, marine };
