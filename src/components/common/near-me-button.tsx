@@ -1,0 +1,48 @@
+"use client";
+import { LocateFixed, Loader2 } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+/**
+ * "Cerca de mí": pide geolocalización con consentimiento explícito del navegador y
+ * añade lat/lng a la URL (no se almacena la ubicación en servidor).
+ */
+export function NearMeButton({ basePath, className, label = "Cerca de mí" }: { basePath: string; className?: string; label?: string }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [state, setState] = useState<"idle" | "loading" | "denied">("idle");
+  const active = params.has("lat");
+  return (
+    <button
+      type="button"
+      disabled={state === "loading"}
+      onClick={() => {
+        if (active) {
+          const next = new URLSearchParams(params.toString());
+          next.delete("lat");
+          next.delete("lng");
+          router.push(`${basePath}?${next.toString()}`);
+          return;
+        }
+        if (!navigator.geolocation) return setState("denied");
+        setState("loading");
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const next = new URLSearchParams(params.toString());
+            next.set("lat", pos.coords.latitude.toFixed(5));
+            next.set("lng", pos.coords.longitude.toFixed(5));
+            setState("idle");
+            router.push(`${basePath}?${next.toString()}`);
+          },
+          () => setState("denied"),
+          { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
+        );
+      }}
+      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition", active ? "border-sea bg-sea/10 text-sea" : "border-border bg-card hover:bg-muted", className)}
+    >
+      {state === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
+      {state === "denied" ? "Ubicación no disponible" : active ? "Quitar ubicación" : label}
+    </button>
+  );
+}

@@ -1,0 +1,154 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API 0.7.62.11 87bfad18",
+ "osm3s": {
+  "timestamp_osm_base": "2026-09-06T12:45:06Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 597681782,
+   "lat": 39.9949681,
+   "lon": -0.0707191,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Cantina",
+    "name:ca": "Cantina"
+   }
+  },
+  {
+   "type": "node",
+   "id": 992959760,
+   "lat": 39.9707297,
+   "lon": 0.0086444,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Rincón del Marinero",
+    "phone": "+34 902095590"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1108080151,
+   "lat": 39.9938432,
+   "lon": -0.0241016,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Café Auditori",
+    "phone": "+34 964 231440"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1419000647,
+   "lat": 39.9949948,
+   "lon": 0.0202313,
+   "tags": {
+    "amenity": "restaurant",
+    "name": "Tres Banderas",
+    "phone": "+34 695 025 503"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1477718943,
+   "lat": 39.9905263,
+   "lon": -0.073981,
+   "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "microbrewery": "no",
+    "name": "Bar restaurante Cava",
+    "opening_hours": "Tu-Su 08:00-00:00"
+   }
+  },
+  {
+   "type": "node",
+   "id": 388223070,
+   "lat": 39.9871798,
+   "lon": -0.0364289,
+   "tags": {
+    "fee": "no",
+    "name": "Museu d'Etnologia",
+    "name:ca": "Museu d'Etnologia",
+    "name:es": "Museo Etnológico Provincial",
+    "opening_hours": "Tu-Sa 10:00-13:00,17:00-20:00;Su,PH 10:00-14:00",
+    "operator": "Ajuntament de Castelló",
+    "phone": "+34 964 23 98 78",
+    "tourism": "museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1844298574,
+   "lat": 40.0522717,
+   "lon": 0.0571548,
+   "tags": {
+    "name": "Museo Bodegas Carmelitano",
+    "tourism": "museum",
+    "wikidata": "Q6033184"
+   }
+  },
+  {
+   "type": "way",
+   "id": 24003296,
+   "center": {
+    "lat": 40.0529261,
+    "lon": 0.0675823
+   },
+   "tags": {
+    "barrier": "fence",
+    "fence_type": "wire",
+    "leisure": "park",
+    "name": "Parc Públic del Baix Maestrat",
+    "name:ca": "Parc Públic del Baix Maestrat",
+    "name:es": "Parque del Bajo Maestrazgo",
+    "source:name": "survey"
+   }
+  },
+  {
+   "type": "way",
+   "id": 25442754,
+   "center": {
+    "lat": 39.9945546,
+    "lon": -0.0608909
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parc de Palmira Pla"
+   }
+  },
+  {
+   "type": "way",
+   "id": 24003296,
+   "center": {
+    "lat": 40.0529261,
+    "lon": 0.0675823
+   },
+   "tags": {
+    "barrier": "fence",
+    "fence_type": "wire",
+    "leisure": "park",
+    "name": "Parc Públic del Baix Maestrat",
+    "name:ca": "Parc Públic del Baix Maestrat",
+    "name:es": "Parque del Bajo Maestrazgo",
+    "source:name": "survey"
+   }
+  },
+  {
+   "type": "way",
+   "id": 25442754,
+   "center": {
+    "lat": 39.9945546,
+    "lon": -0.0608909
+   },
+   "tags": {
+    "leisure": "park",
+    "name": "Parc de Palmira Pla"
+   }
+  }
+ ]
+}

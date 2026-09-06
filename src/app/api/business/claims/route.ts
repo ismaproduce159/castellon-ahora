@@ -1,0 +1,17 @@
+import { fail, ok, rateKeyFromRequest, withHandler } from "@/lib/api";
+import { createBusinessClaim } from "@/lib/data/businesses";
+import { isHoneypotFilled, rateLimit } from "@/lib/data/leads";
+import { getCurrentUser } from "@/lib/supabase/server";
+
+export async function POST(req: Request) {
+  return withHandler("business.claims", async () => {
+    const body = await req.json().catch(() => null);
+    if (!body) return fail("JSON inválido");
+    if (isHoneypotFilled(body)) return ok({ ok: true });
+    if (!rateLimit(`claims:${rateKeyFromRequest(req)}`, 5, 60 * 60000)) return fail("Demasiadas solicitudes. Inténtalo más tarde.", 429);
+    const user = await getCurrentUser().catch(() => null);
+    const result = await createBusinessClaim(body, user?.id ?? null);
+    if (!result.ok) return fail(result.error, 422);
+    return ok({ ok: true, id: result.claim.id }, { status: 201 });
+  });
+}

@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# uploads locales (solo desarrollo sin Supabase)
+/public/uploads
+
+# worker de MapLibre copiado en postinstall
+/public/maplibre

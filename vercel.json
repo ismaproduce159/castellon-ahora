@@ -1,0 +1,11 @@
+{
+  "crons": [
+    { "path": "/api/admin/sync/tourism", "schedule": "15 */2 * * *" },
+    { "path": "/api/admin/sync/castello_agenda", "schedule": "45 */2 * * *" },
+    { "path": "/api/admin/sync/news", "schedule": "5 * * * *" },
+    { "path": "/api/admin/sync/transport", "schedule": "*/30 * * * *" },
+    { "path": "/api/admin/sync/weather", "schedule": "*/30 * * * *" },
+    { "path": "/api/admin/sync/gtfs", "schedule": "30 4 * * *" },
+    { "path": "/api/admin/sync/places", "schedule": "0 5 * * 1" }
+  ]
+}

@@ -1,0 +1,36 @@
+"use client";
+import { Compass, Home, Key, Map, Tag } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
+
+const ITEMS = [
+  { href: "/", label: "Inicio", icon: Home, match: (p: string) => p === "/" },
+  { href: "/eventos", label: "Explorar", icon: Compass, match: (p: string) => /^\/(eventos|lugares|restaurantes|playas|noticias|buscar)/.test(p) },
+  { href: "/mapa", label: "Mapa", icon: Map, match: (p: string) => p.startsWith("/mapa") },
+  { href: "/promociones", label: "Promos", icon: Tag, match: (p: string) => p.startsWith("/promociones") },
+  { href: "/alquileres", label: "Alquiler", icon: Key, match: (p: string) => p.startsWith("/alquileres") || p.startsWith("/publicar") },
+];
+
+export function BottomNav() {
+  const pathname = usePathname() ?? "/";
+  if (pathname.startsWith("/admin")) return null;
+  return (
+    <nav aria-label="Navegación móvil" className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur safe-bottom lg:hidden">
+      <ul className="grid grid-cols-5">
+        {ITEMS.map((it) => {
+          const active = it.match(pathname);
+          const Icon = it.icon;
+          return (
+            <li key={it.href}>
+              <Link href={it.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "text-sea" : "text-muted-foreground hover:text-foreground")}>
+                <Icon className={cn("size-5", active && "fill-sea/15")} aria-hidden />
+                {it.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

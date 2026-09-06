@@ -1,0 +1,48 @@
+# Arquitectura
+
+```
+src/
+  app/                 Rutas (App Router), API interna (/api/*), admin, SEO (sitemap, robots, OG)
+  components/          UI (cards, layout, map, rentals, promotions, admin, common)
+  lib/
+    schemas/           Modelos de dominio (Zod). snake_case = columnas SQL = JSON de la API
+    sources/           Adaptadores de fuentes (fetch → parse → normalize → validate → save)
+      gtfs/            Parser GTFS (fflate + CSV) y consultas (salidas, paradas cercanas)
+      memory-sink.ts   Persistencia en memoria (dev/tests)   supabase-sink.ts  Persistencia real
+      run.ts           Orquestador con registro de ejecuciones y errores   registry.ts  Catálogo
+    data/              Capa de acceso a datos (modo Supabase o memoria), caché TTL, búsqueda, sync
+    supabase/          Clientes (server con cookies, browser, admin service-role)
+    seo/               JSON-LD y metadata     i18n/  Diccionarios es/va/en
+  proxy.ts             Refresco de sesión Supabase y protección de /admin
+supabase/migrations/   SQL (PostGIS, pg_trgm, RLS, funciones)
+scripts/               CLI: sync, seed, iconos
+tests/                 Vitest + fixtures reales
+```
+
+## Decisiones
+
+- **Desacoplamiento**: la UI nunca toca HTML externo; solo consume tipos de dominio devueltos por la capa `data/`. Los adaptadores son intercambiables.
+- **Dos modos de datos**: `isDbMode()` (service role de Supabase) usa la base de datos; si no, `MemoryStore` + `ensureFresh()` sincroniza bajo demanda con TTL. Mismo código de adaptadores en ambos.
+- **Tipos de dominio en snake_case**: una sola forma DB → servidor → API → futura app móvil (Flutter/React Native) sin mapeos.
+- **Renderizado**: páginas dinámicas (SSR) con streaming por secciones (`Suspense`) y caché TTL en proceso (`memo`); API con `Cache-Control` s-maxage para CDN. No se ha activado `cacheComponents` para no bloquear el MVP; se puede migrar sección a sección con `'use cache'`.
+- **Tiempo local**: `getTodayInCastellon()` (Europe/Madrid) es la única fuente de verdad para hoy/mañana/fin de semana; fechas civiles `YYYY-MM-DD`.
+- **Geo**: PostGIS en Supabase (`places_within_radius`, `rentals_within_radius`, `events_near`, `stops_near`) y Haversine en memoria.
+- **i18n**: diccionarios es/va/en para la interfaz, idioma por cookie `lang`; el contenido externo conserva su idioma. (Rutas localizadas no incluidas en el MVP.)
+- **PWA**: `manifest.ts` + `public/sw.js` (shell offline, cache-first para estáticos, network-first para páginas; nunca cachea tiempo/transporte/promociones).
+- **Seguridad**: secretos solo en servidor; RLS; honeypot + rate limit en formularios; sanitización de HTML externo (`htmlToText`); cabeceras de seguridad; `/admin` protegido por Supabase Auth (bypass solo en desarrollo sin Supabase).
+- **Monetización preparada**: campos `featured`/`sponsored`/`verified`, tabla `featured_content`, planes en `businesses.plan`, abstracción `BillingProvider` pendiente de Stripe.
+- **Observabilidad**: logging estructurado (`lib/logger`) con redacción de secretos; `source_sync_runs` y `source_errors`; Sentry opcional (`SENTRY_DSN`).
+
+## Servicios transversales (fase 2)
+
+- `lib/notifications`: `NotificationProvider` (Resend con `RESEND_API_KEY`; si no, `LogProvider`). `notifyLeadToAdvertiser()` entrega cada lead solo al email del anunciante. Preparado para web push.
+- `lib/billing`: `BillingProvider` (`NoopBillingProvider` por defecto; `StripeBillingProvider` con `STRIPE_SECRET_KEY`, checkout pendiente de activar) y `PLAN_LIMITS` FREE/PRO/AGENCY/PREMIUM.
+- Analítica de clics: `POST /api/analytics` (beacon desde `TrackedLink`) solo con consentimiento (`ca_consent=all`); eventos `whatsapp_click`, `phone_click`, `directions_click`, `website_click`, `map_click`.
+- Alertas de alquiler: `POST /api/rentals/alerts` (tabla `rental_alerts`); envío automático pendiente del proveedor de notificaciones.
+- Reclamación de fichas: `POST /api/business/claims` → `/admin/negocios` (verificar/aprobar/rechazar). Al aprobar se crea `businesses`, se vincula `places.business_id` y la ficha queda verificada.
+
+## Cuentas, portal de negocios y pagos (fase 3)
+
+- `/cuenta`: acceso por enlace mágico; con sesión, `FavoritesSync` fusiona favoritos locales ↔ `user_favorites` (RLS propia; `mergeFavorites` es pura y testeada).
+- `/business-dashboard`: negocios con `owner_user_id` = usuario (creados al aprobar una reclamación): edición limitada de la ficha (`updateOwnedPlace`, nunca categoría/destacado/verificación), alta de promociones en **PENDING** con límite por plan, estadísticas por entidad (`business_analytics`).
+- Pagos: `POST /api/billing/checkout` (solo negocios propios; 503 si no hay proveedor) y `POST /api/billing/webhook` (firma HMAC verificada sin SDK, idempotente por `billing_events.id`; aplica plan/destacado). Precios por `STRIPE_PRICE_<PRODUCTO|PLAN>`.
