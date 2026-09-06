@@ -38,3 +38,10 @@ Proyecto en la nube conectado (región eu-west-2). Migraciones 0001–0004 aplic
 Pendiente en el dashboard de Supabase: **Authentication → URL Configuration** → *Site URL* `http://localhost:3000` (o tu dominio) y *Redirect URLs* `http://localhost:3000/**` y `https://tu-dominio/**`, para que los enlaces mágicos vuelvan a `/auth/callback`. Sin ello, el enlace vuelve a la raíz y la app captura la sesión igualmente (`AuthHashHandler`).
 
 Claves nuevas de Supabase: `sb_publishable_…` → `NEXT_PUBLIC_SUPABASE_ANON_KEY`/`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; `sb_secret_…` → `SUPABASE_SERVICE_ROLE_KEY`. Node 20 requiere `ws` para supabase-js (ya incluido); recomendado Node 22+.
+
+## Producción (2026-09-06)
+
+- Proyecto Vercel `castellon-ahora` (cuenta ismael-8215, plan Hobby). Producción: **https://castellon-ahora.vercel.app**. Variables de entorno cargadas en Production y Preview (Supabase, ADMIN_EMAIL, CRON_SECRET, user-agent). `DATABASE_URL` solo en local (migraciones).
+- Despliegues: `npx vercel deploy` (preview, protegido por Vercel Authentication; verificar con `npx vercel curl <url>/ruta`) y `npx vercel deploy --prod`.
+- Dominio propio: Vercel → Project → Settings → Domains → Add; apuntar DNS (CNAME `cname.vercel-dns.com` o los registros A que indique Vercel) y actualizar `NEXT_PUBLIC_APP_URL` (`npx vercel env rm NEXT_PUBLIC_APP_URL production && printf 'https://tu-dominio' | npx vercel env add NEXT_PUBLIC_APP_URL production`) y las Redirect URLs de Supabase.
+- Supabase Auth → URL Configuration: *Site URL* `https://castellon-ahora.vercel.app`, *Redirect URLs* `https://castellon-ahora.vercel.app/**` (y `http://localhost:3000/**`).
