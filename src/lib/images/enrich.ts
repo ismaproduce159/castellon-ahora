@@ -34,9 +34,14 @@ export function rankCandidates(places: Place[]): Place[] {
 export function createSupabaseImageStore(db: SupabaseClient): ImageStore {
   return {
     async candidates(limit, cutoff) {
-      const { data, error } = await db.from("places").select("*").eq("status", "PUBLISHED").is("image_url", null).or(`image_checked_at.is.null,image_checked_at.lt.${cutoff}`).limit(2000);
-      if (error) throw new Error(error.message);
-      const places = (data ?? []).map((r) => PlaceSchema.safeParse(r)).filter((r) => r.success).map((r) => r.data);
+      // Sin foto y no revisados recientemente; además, siempre los que traen referencias de OSM
+      // (wikidata / wikimedia_commons), porque una nueva sincronización puede haberlas añadido.
+      const base = db.from("places").select("*").eq("status", "PUBLISHED").is("image_url", null);
+      const [a, b] = await Promise.all([base.or(`image_checked_at.is.null,image_checked_at.lt.${cutoff}`).limit(2000), db.from("places").select("*").eq("status", "PUBLISHED").is("image_url", null).neq("external_refs", "{}").limit(500)]);
+      if (a.error) throw new Error(a.error.message);
+      if (b.error) throw new Error(b.error.message);
+      const seen = new Set<string>();
+      const places = [...(a.data ?? []), ...(b.data ?? [])].map((r) => PlaceSchema.safeParse(r)).filter((r) => r.success).map((r) => r.data).filter((p) => !seen.has(p.id) && seen.add(p.id));
       return rankCandidates(places).slice(0, limit);
     },
     async save(place, patch) {
@@ -49,7 +54,7 @@ export function createSupabaseImageStore(db: SupabaseClient): ImageStore {
 export function createMemoryImageStore(map: Map<string, Place>): ImageStore {
   return {
     async candidates(limit, cutoff) {
-      return rankCandidates([...map.values()].filter((p) => p.status === "PUBLISHED" && !p.image_url && (!p.image_checked_at || p.image_checked_at < cutoff))).slice(0, limit);
+      return rankCandidates([...map.values()].filter((p) => p.status === "PUBLISHED" && !p.image_url && (!p.image_checked_at || p.image_checked_at < cutoff || Object.keys(p.external_refs ?? {}).length > 0))).slice(0, limit);
     },
     async save(place, patch) {
       map.set(place.id, { ...place, ...patch });
