@@ -138,9 +138,21 @@ export async function getDepartures(stopId: string, opts: { limit?: number; wind
  * Si hoy no hay salidas programadas (p. ej. el feed oficial no recoge servicio ese día), busca el
  * próximo día con horario (hasta 7 días) para no mostrar un «sin salidas» engañoso.
  */
-export async function getNextServiceDepartures(stopId: string, opts: { limit?: number; days?: number } = {}): Promise<{ items: Departure[]; service_date: string } | null> {
+export async function getNextServiceDepartures(stopId: string, opts: { limit?: number; days?: number } = {}): Promise<{ items: Departure[]; service_date: string; reason: "ended" | "no_service" } | null> {
   const limit = opts.limit ?? 14;
   const today = toMadridParts().isoDate;
+  // ¿Hubo servicio hoy (aunque ya haya pasado)? Cambia el mensaje: «ha terminado» frente a «el feed no recoge hoy»
+  let hadToday = false;
+  if (isDbMode()) {
+    const { data } = await getSupabaseAdmin()!.rpc("transport_departures", { p_stop_id: stopId, p_service_date: today.replace(/-/g, ""), p_from_seconds: 60, p_window_seconds: 30 * 3600, max_rows: 1 });
+    hadToday = Array.isArray(data) && data.length > 0;
+  } else {
+    await ensureFeeds();
+    const st = getMemoryStore().stops.get(stopId);
+    const fd = st ? getMemoryStore().feeds.get(st.feed_id) : null;
+    hadToday = Boolean(st && fd && departuresOnDate(fd, st.stop_id, today, 1).length);
+  }
+  const reason = hadToday ? ("ended" as const) : ("no_service" as const);
   for (let d = 1; d <= (opts.days ?? 7); d++) {
     const date = addDays(today, d);
     if (isDbMode()) {
@@ -150,6 +162,7 @@ export async function getNextServiceDepartures(stopId: string, opts: { limit?: n
       if (rows.length) {
         return {
           service_date: date,
+          reason,
           items: parseRows(DepartureSchema, rows.map((r) => ({ stop_id: stopId, route_id: r.route_id, route_short_name: r.route_short_name, route_long_name: r.route_long_name, kind: r.kind, headsign: r.headsign, trip_id: r.trip_id, time: secondsToHHMM(r.seconds), seconds: r.seconds, service_date: date, realtime: false })), "departures"),
         };
       }
@@ -161,7 +174,7 @@ export async function getNextServiceDepartures(stopId: string, opts: { limit?: n
     const feed = stop ? store.feeds.get(stop.feed_id) : null;
     if (!stop || !feed) return null;
     const items = departuresOnDate(feed, stop.stop_id, date, limit);
-    if (items.length) return { items, service_date: date };
+    if (items.length) return { items, service_date: date, reason };
   }
   return null;
 }
