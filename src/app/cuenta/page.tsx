@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FavoritesSync } from "@/components/account/favorites-sync";
+import { PushOptIn } from "@/components/account/push-opt-in";
 import { MagicLinkLogin } from "@/components/account/magic-link-login";
 import { FavoritesList } from "@/components/common/favorites-list";
 import { PageHeader } from "@/components/common/section";
@@ -26,6 +27,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/cuenta">
               <div className="flex flex-wrap gap-2">
                 <Link href="/business-dashboard" className="rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted">Panel de negocio</Link>
                 <Link href="/cuenta?logout=1" className="rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted">Cerrar sesión</Link>
+                <PushOptIn />
               </div>
               <p className="text-xs text-muted-foreground">Puedes solicitar la eliminación de tu cuenta y datos desde <Link href="/contacto" className="underline">contacto</Link> (RGPD).</p>
             </div>

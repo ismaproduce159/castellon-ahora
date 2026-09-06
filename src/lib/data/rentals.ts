@@ -4,6 +4,7 @@ import { approximateLocation, withinRadius, type LatLng } from "@/lib/geo";
 import { logger } from "@/lib/logger";
 import { RentalImageSchema, RentalListingSchema, RentalZoneSchema, type RentalFilters, type RentalListing, type RentalStatus, type RentalZone } from "@/lib/schemas";
 import { normalizeRentalSubmission } from "@/lib/sources/manual";
+import { notifyRentalAlerts } from "@/lib/notifications";
 import { normalizeForSearch } from "@/lib/text";
 import { getTodayInCastellon } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -230,14 +231,29 @@ export async function updateRental(id: string, patch: Partial<RentalListing>): P
     const { error } = await getSupabaseAdmin()!.from("rental_listings").update(row).eq("id", id);
     if (error) throw new Error(error.message);
     invalidateMemo("rentals:");
-    return getRentalById(id);
+    const updated = await getRentalById(id);
+    if (patch.status === "PUBLISHED" && updated) void notifyAlertsFor(updated);
+    return updated;
   }
   const store = ensureSeeded();
   const prev = store.rentals.get(id);
   if (!prev) return null;
   const next = { ...prev, ...changes };
   store.rentals.set(id, next);
+  if (patch.status === "PUBLISHED" && prev.status !== "PUBLISHED") void notifyAlertsFor(next);
   return next;
+}
+
+async function notifyAlertsFor(listing: RentalListing): Promise<void> {
+  try {
+    const { listRentalAlerts } = await import("./alerts");
+    const alerts = (await listRentalAlerts()).filter((a) => a.active);
+    if (alerts.length) await notifyRentalAlerts(listing, alerts);
+    const { sendPush } = await import("@/lib/push");
+    await sendPush("rentals", { title: "Nuevo alquiler en Castellón", body: ` —  €/mes`, url: `/alquileres/` });
+  } catch (err) {
+    logger.warn("rental.alerts.failed", { id: listing.id, error: String(err) });
+  }
 }
 
 export async function addRentalImage(image: Omit<RentalListing["images"][number], "id" | "created_at">): Promise<void> {

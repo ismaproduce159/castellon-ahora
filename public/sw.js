@@ -5,7 +5,7 @@
  * - NUNCA se cachean de forma persistente: /api/weather, /api/transport, /api/promotions
  *   ni páginas de tiempo/transporte (datos perecederos).
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const SHELL_CACHE = `shell-${VERSION}`;
 const PAGES_CACHE = `pages-${VERSION}`;
 const STATIC_CACHE = `static-${VERSION}`;
@@ -63,4 +63,23 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => (await caches.match(request)) || (await caches.match(OFFLINE_URL)) || Response.error()),
     );
   }
+});
+
+// Web push: notificaciones con opt-in del usuario (ver /cuenta)
+self.addEventListener("push", (event) => {
+  let data = { title: "Castellón Ahora", body: "", url: "/" };
+  try {
+    data = { ...data, ...event.data.json() };
+  } catch {
+    /* payload no JSON */
+  }
+  event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: "/icons/icon-192.png", badge: "/icons/icon-192.png", data: { url: data.url } }));
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = event.notification.data?.url || "/";
+  event.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    const existing = list.find((c) => "focus" in c);
+    return existing ? existing.navigate(url).then((c) => c && c.focus()) : self.clients.openWindow(url);
+  }));
 });

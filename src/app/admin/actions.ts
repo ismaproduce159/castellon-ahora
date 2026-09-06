@@ -148,3 +148,13 @@ export async function businessClaimAction(fd: FormData) {
   revalidatePath("/admin/negocios");
   revalidatePath("/lugares");
 }
+
+/** RGPD: elimina la cuenta y todos sus datos (perfil, favoritos, anuncios, leads asociados, negocios) */
+export async function deleteUserAction(fd: FormData) {
+  const admin = await requireAdmin();
+  const userId = z.string().uuid().parse(fd.get("user_id"));
+  const { deleteUserAndData } = await import("@/lib/data/gdpr");
+  await deleteUserAndData(userId);
+  logger.info("admin.user.deleted", { userId, by: admin.email });
+  revalidatePath("/admin/usuarios");
+}

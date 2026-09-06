@@ -8,6 +8,7 @@ Migraciones en `supabase/migrations/`:
 - `0004_favorites_meta_billing.sql`: `user_favorites.meta`, tabla `billing_events`, `businesses.plan_expires_at`.
 - `0005_osm_places_source.sql`: fuente `osm_places`.
 - `0006_search_places_category.sql`: `search_all` también busca por categoría/subcategoría de lugar.
+- `0007_renfe_push.sql`: fuente `gtfs_renfe` y tabla `push_subscriptions`.
 
 Tablas: `sources`, `source_sync_runs`, `source_errors`, `place_categories`, `event_categories`, `events`, `businesses`, `places`, `business_claims`, `news`, `beaches`, `weather_snapshots`, `transport_agencies|routes|stops|trips|stop_times|calendar|calendar_dates|shapes|alerts`, `rental_zones`, `rental_listings`, `rental_images`, `rental_leads`, `rental_reports`, `rental_favorites`, `rental_alerts`, `promotions`, `promotion_redemptions`, `user_profiles`, `admin_users`, `user_favorites`, `business_analytics`, `featured_content`.
 

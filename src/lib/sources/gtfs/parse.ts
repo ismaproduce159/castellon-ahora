@@ -32,41 +32,80 @@ export interface ParsedGtfsFeed {
   fetched_at: string;
 }
 
-/** CSV RFC4180 mínimo (comillas, comas escapadas, saltos de línea CRLF). */
-export function parseCsv(text: string): Record<string, string>[] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = "";
-  let inQuotes = false;
-  const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  for (let i = 0; i < src.length; i++) {
-    const c = src[i];
-    if (inQuotes) {
-      if (c === '"') {
-        if (src[i + 1] === '"') {
-          field += '"';
-          i++;
-        } else inQuotes = false;
-      } else field += c;
-    } else if (c === '"') inQuotes = true;
-    else if (c === ",") {
-      row.push(field);
-      field = "";
-    } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && src[i + 1] === "\n") i++;
-      row.push(field);
-      field = "";
-      if (row.some((f) => f !== "")) rows.push(row);
-      row = [];
-    } else field += c;
+/**
+ * Parser CSV RFC4180 mínimo (comillas, comas escapadas, CRLF) incremental: acepta texto por
+ * trozos y convierte cada fila en objeto al cerrarse, descartándola al instante si `keep` la
+ * rechaza. Así stop_times.txt de Renfe (1,9 M filas) se procesa sin materializar el fichero.
+ */
+class CsvStream {
+  private header: string[] | null = null;
+  private row: string[] = [];
+  private field = "";
+  private inQuotes = false;
+  private first = true;
+  readonly out: Record<string, string>[] = [];
+  constructor(private readonly keep?: (row: Record<string, string>) => boolean) {}
+
+  private endRow() {
+    this.row.push(this.field);
+    this.field = "";
+    if (this.row.some((f) => f !== "")) {
+      if (!this.header) this.header = this.row.map((h) => h.trim());
+      else {
+        const obj: Record<string, string> = {};
+        for (let j = 0; j < this.header.length; j++) obj[this.header[j]] = (this.row[j] ?? "").trim();
+        if (!this.keep || this.keep(obj)) this.out.push(obj);
+      }
+    }
+    this.row = [];
   }
-  if (field !== "" || row.length) {
-    row.push(field);
-    if (row.some((f) => f !== "")) rows.push(row);
+
+  push(chunk: string) {
+    let src = chunk;
+    if (this.first) {
+      this.first = false;
+      if (src.charCodeAt(0) === 0xfeff) src = src.slice(1);
+    }
+    for (let i = 0; i < src.length; i++) {
+      const c = src[i];
+      if (this.inQuotes) {
+        if (c === '"') {
+          if (src[i + 1] === '"') {
+            this.field += '"';
+            i++;
+          } else this.inQuotes = false;
+        } else this.field += c;
+      } else if (c === '"') this.inQuotes = true;
+      else if (c === ",") {
+        this.row.push(this.field);
+        this.field = "";
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && src[i + 1] === "\n") i++;
+        this.endRow(); // un "\r" al final del trozo y "\n" al inicio del siguiente no crean fila: las vacías se ignoran
+      } else this.field += c;
+    }
   }
-  if (rows.length === 0) return [];
-  const header = rows[0].map((h) => h.trim());
-  return rows.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? "").trim()])));
+  end() {
+    if (this.field !== "" || this.row.length) this.endRow();
+    return this.out;
+  }
+}
+
+export function parseCsv(text: string, keep?: (row: Record<string, string>) => boolean): Record<string, string>[] {
+  const p = new CsvStream(keep);
+  p.push(text);
+  return p.end();
+}
+
+const CHUNK = 4 * 1024 * 1024;
+
+/** Decodifica y parsea bytes UTF-8 por trozos de 4 MB. */
+export function parseCsvBytes(bytes: Uint8Array, keep?: (row: Record<string, string>) => boolean): Record<string, string>[] {
+  const decoder = new TextDecoder("utf-8");
+  const p = new CsvStream(keep);
+  for (let i = 0; i < bytes.length; i += CHUNK) p.push(decoder.decode(bytes.subarray(i, Math.min(i + CHUNK, bytes.length)), { stream: true }));
+  p.push(decoder.decode());
+  return p.end();
 }
 
 export interface ParseGtfsOptions {
@@ -81,13 +120,16 @@ export interface ParseGtfsOptions {
   fetchedAt?: Date;
 }
 
-const dec = new TextDecoder("utf-8");
-
 export function parseGtfsZip(zip: Uint8Array, opts: ParseGtfsOptions): ParsedGtfsFeed {
-  const files = unzipSync(zip);
-  const read = (name: string) => {
+  // Solo se descomprimen los ficheros necesarios (shapes.txt puede pesar cientos de MB)
+  const wanted = new Set(["agency.txt", "routes.txt", "trips.txt", "stop_times.txt", "stops.txt", "calendar.txt", "calendar_dates.txt", "fare_attributes.txt", ...(opts.includeShapes ? ["shapes.txt"] : [])]);
+  const files = unzipSync(zip, { filter: (f) => wanted.has(f.name.split("/").pop() ?? f.name) });
+  const read = (name: string, keep?: (row: Record<string, string>) => boolean) => {
     const key = Object.keys(files).find((k) => k === name || k.endsWith(`/${name}`));
-    return key ? parseCsv(dec.decode(files[key])) : [];
+    if (!key) return [];
+    const rows = parseCsvBytes(files[key], keep);
+    delete files[key]; // el zip descomprimido no se necesita más
+    return rows;
   };
 
   let agencies: GtfsAgency[] = read("agency.txt").map((r) => ({
@@ -114,27 +156,22 @@ export function parseGtfsZip(zip: Uint8Array, opts: ParseGtfsOptions): ParsedGtf
   if (opts.routeFilter) routes = routes.filter((r) => opts.routeFilter!(r, agencyById.get(r.agency_id)));
   const routeIds = new Set(routes.map((r) => r.route_id));
 
-  const trips: GtfsTrip[] = read("trips.txt")
-    .filter((t) => routeIds.has(t.route_id))
+  const trips: GtfsTrip[] = read("trips.txt", (t) => routeIds.has(t.route_id))
     .map((t) => ({ route_id: t.route_id, service_id: t.service_id, trip_id: t.trip_id, trip_headsign: t.trip_headsign || undefined, direction_id: t.direction_id || undefined, shape_id: t.shape_id || undefined }));
   const tripIds = new Set(trips.map((t) => t.trip_id));
   const serviceIds = new Set(trips.map((t) => t.service_id));
 
-  const stop_times: GtfsStopTime[] = read("stop_times.txt")
-    .filter((s) => tripIds.has(s.trip_id))
+  const stop_times: GtfsStopTime[] = read("stop_times.txt", (s) => tripIds.has(s.trip_id))
     .map((s) => ({ trip_id: s.trip_id, arrival_time: s.arrival_time, departure_time: s.departure_time || s.arrival_time, stop_id: s.stop_id, stop_sequence: Number(s.stop_sequence) }));
   const usedStops = new Set(stop_times.map((s) => s.stop_id));
 
-  const stops: GtfsStop[] = read("stops.txt")
-    .filter((s) => usedStops.has(s.stop_id))
+  const stops: GtfsStop[] = read("stops.txt", (s) => usedStops.has(s.stop_id))
     .map((s) => ({ stop_id: s.stop_id, stop_name: s.stop_name, stop_lat: Number(s.stop_lat), stop_lon: Number(s.stop_lon) }))
     .filter((s) => Number.isFinite(s.stop_lat) && Number.isFinite(s.stop_lon));
 
-  const calendar: GtfsCalendar[] = read("calendar.txt")
-    .filter((c) => serviceIds.has(c.service_id))
+  const calendar: GtfsCalendar[] = read("calendar.txt", (c) => serviceIds.has(c.service_id))
     .map((c) => ({ service_id: c.service_id, monday: +c.monday, tuesday: +c.tuesday, wednesday: +c.wednesday, thursday: +c.thursday, friday: +c.friday, saturday: +c.saturday, sunday: +c.sunday, start_date: c.start_date, end_date: c.end_date }));
-  const calendar_dates: GtfsCalendarDate[] = read("calendar_dates.txt")
-    .filter((c) => serviceIds.has(c.service_id))
+  const calendar_dates: GtfsCalendarDate[] = read("calendar_dates.txt", (c) => serviceIds.has(c.service_id))
     .map((c) => ({ service_id: c.service_id, date: c.date, exception_type: Number(c.exception_type) }));
 
   const shapes = new Map<string, Array<[number, number]>>();

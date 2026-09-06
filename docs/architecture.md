@@ -52,3 +52,11 @@ tests/                 Vitest + fixtures reales
 - Español en la raíz; `/va/...` y `/en/...` se reescriben en `proxy.ts` a la misma página con cabecera `x-locale` (y cookie `lang`). `getLocale()` prioriza la cabecera.
 - `buildMetadata` y el sitemap emiten `hreflang` (es, va, en, x-default). El selector de idioma navega a la URL localizada.
 - Alcance actual: la interfaz (navegación, secciones, pie) está traducida; los textos editoriales de las páginas y el contenido de fuentes externas se muestran en su idioma original. Los enlaces internos no conservan el prefijo (el idioma persiste por cookie).
+
+## Fase final: Renfe, alertas activas, push y RGPD
+
+- `gtfs_renfe`: GTFS estático de Cercanías (C6 València–Castelló) con el parser CSV incremental (`parseCsvBytes`, trozos de 4 MB, filtrado al vuelo) para que `stop_times.txt` (1,9 M filas) quepa en una función serverless.
+- Alertas de alquiler activas: al **publicar** un anuncio (`updateRental` → PUBLISHED) se avisa por email a las alertas que encajan (`notifyRentalAlerts`) y se envía un push al tema `rentals`.
+- Web push (`lib/push`): suscripciones VAPID con opt-in explícito en `/cuenta` (`PushOptIn`), `POST/DELETE /api/push/subscribe`, manejadores `push`/`notificationclick` en el service worker, `sendPush(topic, payload)` que elimina suscripciones caducadas. Activo solo con `NEXT_PUBLIC_VAPID_PUBLIC_KEY` + `VAPID_PRIVATE_KEY` (`npx web-push generate-vapid-keys`).
+- RGPD: `/admin/usuarios` → «Eliminar cuenta y datos» (`deleteUserAndData`: anuncios, imágenes, leads, reclamaciones, suscripciones push, desvinculación de negocios y borrado en Auth).
+- Captcha opcional (Turnstile) y `instrumentation.ts` (errores de servidor → logs JSON y Sentry sin SDK).

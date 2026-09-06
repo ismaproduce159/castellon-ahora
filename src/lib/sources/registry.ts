@@ -4,6 +4,7 @@ import { CASTELLO_AGENDA_SOURCE, createCastelloAgendaAdapter } from "./castello-
 import { CASTELLO_NEWS_SOURCE, createCastelloNewsAdapter } from "./castello-news";
 import { CASTELLO_TOURISM_SOURCE, createCastelloTourismAdapter } from "./castello-tourism";
 import { GVA_GTFS_SOURCE, createGvaGtfsAdapter } from "./gtfs-gva";
+import { RENFE_GTFS_SOURCE, createRenfeGtfsAdapter } from "./gtfs-renfe";
 import { URBAN_GTFS_SOURCE, createUrbanGtfsAdapter } from "./gtfs-urban";
 import { BUSINESS_PROMOTION_SOURCE, RENTAL_MANUAL_SOURCE } from "./manual";
 import { RENFE_SOURCE, createRenfeAlertsAdapter } from "./renfe";
@@ -19,6 +20,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   TUCS_ALERTS_SOURCE,
   GVA_GTFS_SOURCE,
   URBAN_GTFS_SOURCE,
+  RENFE_GTFS_SOURCE,
   AEMET_SOURCE,
   OPEN_METEO_SOURCE,
   RENFE_SOURCE,
@@ -34,6 +36,7 @@ export type SyncableSourceId =
   | "tucs_alerts"
   | "gtfs_gva"
   | "gtfs_urban"
+  | "gtfs_renfe"
   | "aemet"
   | "renfe_alerts"
   | "osm_places";
@@ -58,6 +61,8 @@ export function createAdapter(id: SyncableSourceId, opts: AdapterFactoryOptions 
       return createGvaGtfsAdapter({ includeShapes: !opts.light });
     case "gtfs_urban":
       return createUrbanGtfsAdapter({ includeShapes: !opts.light });
+    case "gtfs_renfe":
+      return createRenfeGtfsAdapter();
     case "aemet":
       return createAemetAdapter();
     case "renfe_alerts":
@@ -72,10 +77,10 @@ export const SYNC_GROUPS: Record<string, SyncableSourceId[]> = {
   tourism: ["castello_tourism_agenda"],
   news: ["castello_news"],
   transport: ["tucs_alerts", "renfe_alerts"],
-  gtfs: ["gtfs_gva", "gtfs_urban"],
+  gtfs: ["gtfs_gva", "gtfs_urban", "gtfs_renfe"],
   weather: ["aemet"],
   places: ["osm_places"],
-  all: ["castello_tourism_agenda", "castello_agenda", "castello_news", "tucs_alerts", "renfe_alerts", "aemet", "gtfs_gva", "gtfs_urban", "osm_places"],
+  all: ["castello_tourism_agenda", "castello_agenda", "castello_news", "tucs_alerts", "renfe_alerts", "aemet", "gtfs_gva", "gtfs_urban", "gtfs_renfe", "osm_places"],
 };
 
 export function getSourceDefinition(id: string): SourceDefinition | undefined {

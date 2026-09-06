@@ -13,7 +13,7 @@ import { parseRow, parseRows } from "./util";
 
 async function ensureFeeds(): Promise<void> {
   if (isDbMode()) return;
-  await Promise.all([ensureFresh("gtfs_gva", 1440), ensureFresh("gtfs_urban", 1440)]);
+  await Promise.all([ensureFresh("gtfs_gva", 1440), ensureFresh("gtfs_urban", 1440), ensureFresh("gtfs_renfe", 1440)]);
 }
 
 export async function getRoutes(kind?: TransportKind): Promise<TransportRoute[]> {
