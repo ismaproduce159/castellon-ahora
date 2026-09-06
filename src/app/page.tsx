@@ -56,6 +56,9 @@ export default async function HomePage() {
       <Suspense fallback={<RowSkeleton />}>
         <TodayEventsSection />
       </Suspense>
+      <Suspense fallback={<div className="container-app"><BlockSkeleton className="h-40" /></div>}>
+        <TransportSection />
+      </Suspense>
       <Suspense fallback={<RowSkeleton />}>
         <PromotionsSection />
       </Suspense>
@@ -73,9 +76,6 @@ export default async function HomePage() {
       </Suspense>
       <Suspense fallback={<RowSkeleton />}>
         <GraoSection />
-      </Suspense>
-      <Suspense fallback={<div className="container-app"><BlockSkeleton className="h-40" /></div>}>
-        <TransportSection />
       </Suspense>
       <Suspense fallback={<RowSkeleton />}>
         <FreePlansSection />

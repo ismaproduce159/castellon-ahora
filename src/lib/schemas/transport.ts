@@ -67,8 +67,37 @@ export const DepartureSchema = z.object({
   seconds: z.number().int(),
   service_date: isoDate,
   realtime: z.boolean().default(false),
+  /** Retraso en segundos según GTFS-RT (negativo = adelanto); null si no hay dato */
+  delay_seconds: z.number().int().nullable().default(null),
+  /** Hora prevista HH:MM con el retraso aplicado */
+  expected_time: z.string().nullable().default(null),
+  expected_seconds: z.number().int().nullable().default(null),
+  cancelled: z.boolean().default(false),
 });
 export type Departure = z.infer<typeof DepartureSchema>;
+
+export const LiveVehicleSchema = z.object({
+  id: z.string(),
+  feed_id: z.string(),
+  kind: TransportKind,
+  route_id: z.string().nullable(),
+  route_short_name: z.string().nullable(),
+  route_long_name: z.string().nullable(),
+  route_color: z.string().nullable(),
+  headsign: z.string().nullable(),
+  trip_id: z.string().nullable(),
+  label: z.string().nullable(),
+  latitude,
+  longitude,
+  bearing: z.number().nullable(),
+  speed_kmh: z.number().nullable(),
+  status: z.enum(["INCOMING_AT", "STOPPED_AT", "IN_TRANSIT_TO"]).nullable(),
+  stop_id: z.string().nullable(),
+  stop_name: z.string().nullable(),
+  delay_seconds: z.number().int().nullable(),
+  timestamp: isoDateTime.nullable(),
+});
+export type LiveVehicle = z.infer<typeof LiveVehicleSchema>;
 
 export const TransportAlertSchema = z.object({
   id: z.string(),

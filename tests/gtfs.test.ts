@@ -78,3 +78,37 @@ describe("GTFS — lectura en streaming del zip", () => {
     expect(byCol.map((r) => r.a)).toEqual(["1", "3"]);
   });
 });
+
+describe("GTFS-Realtime (JSON)", () => {
+  it("normaliza posiciones de vehículos en camelCase y snake_case", async () => {
+    const { parseVehiclePositions } = await import("@/lib/realtime/gtfs-rt");
+    const camel = parseVehiclePositions({ header: { timestamp: "1788720033" }, entity: [{ id: "VP_1", vehicle: { trip: { tripId: "4047D24354C6" }, position: { latitude: 39.93, longitude: -0.09, bearing: 30, speed: 20 }, currentStatus: "IN_TRANSIT_TO", timestamp: "1788720028", stopId: "65200", vehicle: { id: "24354", label: "C6-24354" } } }] }, "renfe");
+    expect(camel.items).toHaveLength(1);
+    expect(camel.items[0]).toMatchObject({ trip_id: "4047D24354C6", stop_id: "65200", status: "IN_TRANSIT_TO", speed_kmh: 72, vehicle_id: "24354" });
+    expect(camel.feed_timestamp).toBe(new Date(1788720033 * 1000).toISOString());
+    const snake = parseVehiclePositions({ entity: [{ id: "v2", vehicle: { trip: { trip_id: "T1" }, position: { latitude: "39.98", longitude: "-0.03" }, current_status: "STOPPED_AT", stop_id: "S1" } }] }, "urban");
+    expect(snake.items[0]).toMatchObject({ trip_id: "T1", stop_id: "S1", status: "STOPPED_AT", latitude: 39.98 });
+    // sin posición → se descarta
+    expect(parseVehiclePositions({ entity: [{ id: "x", vehicle: { trip: { tripId: "T" } } }] }, "renfe").items).toHaveLength(0);
+  });
+  it("aplica el retraso de la parada, el global o la cancelación", async () => {
+    const { parseTripUpdates, delayForStop } = await import("@/lib/realtime/gtfs-rt");
+    const tu = parseTripUpdates({ entity: [{ id: "TU1", tripUpdate: { trip: { tripId: "T1", scheduleRelationship: "SCHEDULED" }, delay: 60, stopTimeUpdate: [{ stopId: "A", arrival: { delay: 120 } }, { stopId: "B", scheduleRelationship: "SKIPPED" }] } }, { id: "TU2", tripUpdate: { trip: { tripId: "T2", scheduleRelationship: "CANCELED" } } }] }, "renfe");
+    const byId = new Map(tu.items.map((u) => [u.trip_id, u]));
+    expect(delayForStop(byId.get("T1"), "A")).toEqual({ delay: 120, skipped: false, cancelled: false });
+    expect(delayForStop(byId.get("T1"), "B").skipped).toBe(true);
+    expect(delayForStop(byId.get("T1"), "Z").delay).toBe(120); // se propaga el último conocido
+    expect(delayForStop(byId.get("T2"), "A").cancelled).toBe(true);
+    expect(delayForStop(undefined, "A")).toEqual({ delay: null, skipped: false, cancelled: false });
+  });
+});
+
+describe("destino de una salida", () => {
+  it("usa el headsign o el final del nombre de la ruta", async () => {
+    const { destinationOf } = await import("@/components/transport/live-departures");
+    expect(destinationOf({ headsign: "Grau", route_long_name: "UJI – Grau" })).toBe("Grau");
+    expect(destinationOf({ headsign: null, route_long_name: "Valencia Nord -Castello de la Plana" })).toBe("Castello de la Plana");
+    expect(destinationOf({ headsign: null, route_long_name: "Castello de la Plana -Valencia Nord" })).toBe("Valencia Nord");
+    expect(destinationOf({ headsign: null, route_long_name: "Circular" })).toBe("Circular");
+  });
+});

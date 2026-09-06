@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, Bus, Map as MapIcon, TramFront } from "lucide-react";
+import { Bus, Map as MapIcon, TrainFront, TramFront } from "lucide-react";
+import { getLiveVehicles } from "@/lib/data/realtime";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState, Unavailable } from "@/components/common/empty-state";
 import { CardRow, Section } from "@/components/common/section";
@@ -10,7 +11,7 @@ import { NewsCard } from "@/components/cards/news-card";
 import { PlaceCard } from "@/components/cards/place-card";
 import { PromotionCard } from "@/components/cards/promotion-card";
 import { RentalCard } from "@/components/cards/rental-card";
-import { AlertCard, RouteChip } from "@/components/cards/transport-card";
+import { RouteChip } from "@/components/cards/transport-card";
 import { getBeaches } from "@/lib/data/beaches";
 import { getEventsLastSync, getFreeEvents, getTodayEvents, getWeekEvents, getWeekendEvents } from "@/lib/data/events";
 import { getNews, getNewsLastSync } from "@/lib/data/news";
@@ -175,21 +176,26 @@ export async function GraoSection() {
 }
 
 export async function TransportSection() {
-  const [routes, alerts] = await Promise.all([getRoutes().catch(() => []), getTransportAlerts()]);
+  const [routes, alerts, live] = await Promise.all([getRoutes().catch(() => []), getTransportAlerts(), getLiveVehicles().catch(() => null)]);
   const tram = routes.filter((r) => r.kind === "TRAM");
-  const urban = routes.filter((r) => r.kind === "URBANO");
-  const inter = routes.filter((r) => r.kind === "INTERURBANO");
+  const cercanias = routes.find((r) => r.kind === "CERCANIAS");
+  const trains = live?.vehicles.filter((v) => v.kind === "CERCANIAS") ?? [];
   return (
-    <Section title="Transporte" subtitle="TRAM, autobús urbano e interurbano con horarios oficiales" href="/transporte">
-      <div className="container-app grid gap-3 md:grid-cols-2">
+    <Section title="Transporte" subtitle="Próximas salidas por parada, trenes en directo y avisos oficiales" href="/transporte" linkLabel="Ver todo el transporte">
+      <div className="container-app grid gap-3 md:grid-cols-3">
+        <form action="/transporte" method="get" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+          <h3 className="inline-flex items-center gap-2 font-semibold"><Bus className="size-4 text-sea" aria-hidden /> ¿Cuándo pasa mi bus o TRAM?</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Busca tu parada y verás las próximas salidas con cuenta atrás.</p>
+          <div className="mt-3 flex gap-2">
+            <input type="search" name="q" placeholder="Parada, calle o municipio" aria-label="Buscar parada" className="h-10 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-sm" />
+            <button className="h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
+          </div>
+          <Link href="/transporte" className="mt-2 inline-block text-xs font-semibold text-sea hover:underline">Paradas cerca de mí →</Link>
+        </form>
         <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
           <div className="flex items-center justify-between">
-            <h3 className="inline-flex items-center gap-2 font-semibold">
-              <TramFront className="size-4 text-coral" aria-hidden /> TRAM de Castelló
-            </h3>
-            <Link href="/transporte/tram" className="text-xs font-semibold text-sea">
-              Ver líneas
-            </Link>
+            <h3 className="inline-flex items-center gap-2 font-semibold"><TramFront className="size-4 text-coral" aria-hidden /> TRAM</h3>
+            <Link href="/transporte/tram" className="text-xs font-semibold text-sea">Ver líneas</Link>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             {tram.length ? tram.map((r) => (
@@ -198,21 +204,14 @@ export async function TransportSection() {
               </Link>
             )) : <p className="text-sm text-muted-foreground">Horarios TRAM temporalmente no disponibles.</p>}
           </div>
-          <p className="mt-3 inline-flex items-center gap-2 text-xs text-muted-foreground">
-            <Bus className="size-3.5" aria-hidden /> {urban.length ? `${urban.length} líneas urbanas` : "Urbano: horarios oficiales pendientes de publicación en abierto"} · {inter.length} interurbanas
-          </p>
+          {alerts.length ? <p className="mt-3 text-xs text-sun-ink">{alerts.length} aviso{alerts.length > 1 ? "s" : ""} de servicio activos · <Link href="/transporte#en-directo" className="underline">ver</Link></p> : <p className="mt-3 text-xs text-muted-foreground">Sin avisos de servicio ahora mismo.</p>}
         </div>
-        <div className="space-y-2">
-          {alerts.slice(0, 2).map((a) => (
-            <AlertCard key={a.id} alert={a} />
-          ))}
-          {!alerts.length ? (
-            <div className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">Sin avisos de servicio publicados por TUCS o Renfe ahora mismo.</div>
-          ) : null}
-          <Link href="/transporte" className="inline-flex items-center gap-1 text-sm font-semibold text-sea hover:underline">
-            Buscar parada y próximas salidas <ArrowRight className="size-4" aria-hidden />
-          </Link>
-        </div>
+        <Link href={cercanias ? `/transporte/lineas/${encodeURIComponent(cercanias.id)}` : "/transporte"} className="rounded-2xl bg-[#7b2d8e] p-4 text-white shadow-md transition hover:brightness-110">
+          <h3 className="inline-flex items-center gap-2 font-semibold"><TrainFront className="size-4" aria-hidden /> Cercanías C6 en directo</h3>
+          <p className="mt-2 text-3xl font-semibold">{trains.length}<span className="ml-1 text-base font-normal text-white/80">{trains.length === 1 ? "tren en circulación" : "trenes en circulación"}</span></p>
+          <p className="mt-1 text-sm text-white/85">{trains.length ? trains.slice(0, 2).map((t) => `${t.headsign ? `→ ${t.headsign}` : "C6"}${t.stop_name ? ` (${t.stop_name})` : ""}`).join(" · ") : "Posición de los trenes publicada por Renfe. Ahora no hay ninguno en la línea."}</p>
+          <p className="mt-3 text-xs font-semibold text-white/90">Ver mapa en directo →</p>
+        </Link>
       </div>
     </Section>
   );

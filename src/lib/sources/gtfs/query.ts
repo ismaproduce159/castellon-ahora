@@ -144,6 +144,10 @@ export function nextDepartures(feed: ParsedGtfsFeed, stopId: string, opts: Depar
         seconds: relSec,
         service_date: date,
         realtime: false,
+        delay_seconds: null,
+        expected_time: null,
+        expected_seconds: null,
+        cancelled: false,
       });
     }
   }

@@ -55,7 +55,9 @@ export async function resolveCommonsFile(fileTitle: string, width = 1200): Promi
   if (!info?.thumburl) return null;
   const license = info.extmetadata?.LicenseShortName?.value ?? "";
   if (!isFreeLicense(license)) return null;
-  return { url: info.thumburl.split("?")[0], credit: formatCredit(info.extmetadata?.Artist?.value ?? null, license), credit_url: info.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(title)}`, title: page.title };
+  // Commons devuelve a veces el host thumb.wikimedia.org; el canónico (y el permitido por next/image) es upload.wikimedia.org
+  const url = info.thumburl.split("?")[0].replace("https://thumb.wikimedia.org/", "https://upload.wikimedia.org/");
+  return { url, credit: formatCredit(info.extmetadata?.Artist?.value ?? null, license), credit_url: info.descriptionurl ?? `https://commons.wikimedia.org/wiki/${encodeURIComponent(title)}`, title: page.title };
 }
 
 interface WikidataEntity {

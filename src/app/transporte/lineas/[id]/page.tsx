@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { AlertCard, RouteChip } from "@/components/cards/transport-card";
 import { MapViewLazy } from "@/components/map/map-view-lazy";
+import { LiveTransportMap } from "@/components/transport/live-map";
+import { realtimeFeeds } from "@/lib/realtime/gtfs-rt";
 import { getRouteById, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
 import { TRANSPORT_KIND_LABELS } from "@/lib/schemas";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/seo/jsonld";
@@ -42,9 +44,13 @@ export default async function RoutePage({ params }: PageProps<"/transporte/linea
             ))}
           </ol>
         </section>
-        <MapViewLazy className="h-[420px] lg:h-full lg:min-h-[520px]" cluster={false} line={geometry} markers={stops.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))} />
+        {realtimeFeeds().some((f) => f.feed_id === route.feed_id && f.vehicles_url) ? (
+            <LiveTransportMap kind={route.kind} line={geometry} stops={stops.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))} />
+          ) : (
+            <MapViewLazy className="h-[420px] lg:h-full lg:min-h-[520px]" cluster={false} line={geometry} markers={stops.map((s) => ({ id: s.id, latitude: s.latitude, longitude: s.longitude, title: s.name, href: `/transporte/paradas/${encodeURIComponent(s.id)}`, category: "transporte" }))} />
+          )}
       </div>
-      <FreshnessIndicator className="mt-4" date={summary?.feedsUpdatedAt} sourceName={route.feed_id === "urban" ? "TUCS (GTFS)" : "Generalitat Valenciana (GTFS, CC-BY)"} sourceUrl="https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes" />
+      <FreshnessIndicator className="mt-4" date={summary?.feedsUpdatedAt} sourceName={route.feed_id === "urban" ? "TUCS (GTFS)" : route.feed_id === "renfe" ? "Renfe (GTFS y GTFS-RT, datos abiertos)" : "Generalitat Valenciana (GTFS, CC-BY)"} sourceUrl={route.feed_id === "renfe" ? "https://data.renfe.com/dataset/horarios-cercanias" : "https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes"} />
     </article>
   );
 }

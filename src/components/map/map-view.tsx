@@ -15,6 +15,8 @@ export interface MapMarker {
   href?: string;
   category?: string;
   color?: string;
+  /** Radio del punto en px (por defecto 8); los vehículos en directo usan 11 */
+  size?: number;
 }
 
 export interface MapViewProps {
@@ -27,6 +29,8 @@ export interface MapViewProps {
   fitBounds?: boolean;
   showUserLocation?: boolean;
   interactive?: boolean;
+  /** Volver a encajar el mapa cuando cambian los marcadores (false para mapas en directo) */
+  refit?: boolean;
 }
 
 /** Estilo vectorial libre (OpenFreeMap, datos OpenStreetMap). Configurable por NEXT_PUBLIC_MAP_STYLE_URL. */
@@ -41,7 +45,7 @@ export function markerColor(category?: string) {
   return (category && CATEGORY_COLORS[category]) || "#1d3f5c";
 }
 
-export function MapView({ markers, center, zoom = 13, className, cluster = true, line, fitBounds = true, showUserLocation = true, interactive = true }: MapViewProps) {
+export function MapView({ markers, center, zoom = 13, className, cluster = true, line, fitBounds = true, showUserLocation = true, interactive = true, refit = true }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const markersRef = useRef(markers);
@@ -83,7 +87,7 @@ export function MapView({ markers, center, zoom = 13, className, cluster = true,
         map.addLayer({ id: "clusters", type: "circle", source: "points", filter: ["has", "point_count"], paint: { "circle-color": "#1d3f5c", "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26], "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
         map.addLayer({ id: "cluster-count", type: "symbol", source: "points", filter: ["has", "point_count"], layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12 }, paint: { "text-color": "#fff" } });
       }
-      map.addLayer({ id: "unclustered", type: "circle", source: "points", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["get", "color"], "circle-radius": 8, "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
+      map.addLayer({ id: "unclustered", type: "circle", source: "points", filter: ["!", ["has", "point_count"]], paint: { "circle-color": ["get", "color"], "circle-radius": ["coalesce", ["get", "size"], 8], "circle-stroke-width": 2, "circle-stroke-color": "#fff" } });
       if (line?.length) {
         map.addSource("line", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: line } } });
         map.addLayer({ id: "line", type: "line", source: "line", paint: { "line-color": "#e0653a", "line-width": 4, "line-opacity": 0.85 } }, cluster ? "clusters" : "unclustered");
@@ -123,12 +127,12 @@ export function MapView({ markers, center, zoom = 13, className, cluster = true,
       const src = map.getSource("points") as GeoJSONSource | undefined;
       if (src) {
         src.setData(toGeoJson(markers));
-        fit(map, markers, line, fitBounds, center);
+        if (refit) fit(map, markers, line, fitBounds, center);
       }
     };
     if (map.isStyleLoaded()) apply();
     else map.once("load", apply);
-  }, [markers, line, fitBounds, center]);
+  }, [markers, line, fitBounds, center, refit]);
 
   return <div ref={containerRef} className={cn("h-[60vh] w-full overflow-hidden rounded-2xl bg-muted", className)} role="region" aria-label="Mapa" />;
 }
@@ -138,7 +142,7 @@ function toGeoJson(markers: MapMarker[]): GeoJSON.FeatureCollection {
     type: "FeatureCollection",
     features: markers.map((m) => ({
       type: "Feature",
-      properties: { id: m.id, title: m.title, subtitle: m.subtitle ?? "", href: m.href ?? "", color: m.color ?? markerColor(m.category) },
+      properties: { id: m.id, title: m.title, subtitle: m.subtitle ?? "", href: m.href ?? "", color: m.color ?? markerColor(m.category), size: m.size ?? 8 },
       geometry: { type: "Point", coordinates: [m.longitude, m.latitude] },
     })),
   };

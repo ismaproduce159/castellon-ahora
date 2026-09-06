@@ -1,15 +1,15 @@
 "use client";
-import { Compass, Home, Key, Map, Tag } from "lucide-react";
+import { Bus, Compass, House, MapTrifold, Tag } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
-  { href: "/", label: "Inicio", icon: Home, match: (p: string) => p === "/" },
-  { href: "/eventos", label: "Explorar", icon: Compass, match: (p: string) => /^\/(eventos|lugares|restaurantes|playas|noticias|buscar|guias)/.test(p) },
-  { href: "/mapa", label: "Mapa", icon: Map, match: (p: string) => p.startsWith("/mapa") },
+  { href: "/", label: "Inicio", icon: House, match: (p: string) => p === "/" },
+  { href: "/transporte", label: "Transporte", icon: Bus, match: (p: string) => p.startsWith("/transporte") },
+  { href: "/explorar", label: "Explorar", icon: Compass, match: (p: string) => /^\/(explorar|eventos|lugares|restaurantes|playas|noticias|buscar|guias|alquileres|publicar)/.test(p) },
+  { href: "/mapa", label: "Mapa", icon: MapTrifold, match: (p: string) => p.startsWith("/mapa") },
   { href: "/promociones", label: "Promos", icon: Tag, match: (p: string) => p.startsWith("/promociones") },
-  { href: "/alquileres", label: "Alquiler", icon: Key, match: (p: string) => p.startsWith("/alquileres") || p.startsWith("/publicar") },
 ];
 
 export function BottomNav() {
@@ -24,7 +24,7 @@ export function BottomNav() {
           return (
             <li key={it.href}>
               <Link href={it.href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium transition", active ? "text-sea" : "text-muted-foreground hover:text-foreground")}>
-                <Icon className={cn("size-5", active && "fill-sea/15")} aria-hidden />
+                <Icon size={24} weight={active ? "fill" : "duotone"} aria-hidden />
                 {it.label}
               </Link>
             </li>
