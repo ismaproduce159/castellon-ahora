@@ -6,7 +6,7 @@ import { getTodayInCastellon, overlaps } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
 import { getMemoryStore } from "./memory-store";
-import { ensureFresh, isDbMode } from "./sync";
+import { ensureFresh, ensureFreshDb, isDbMode } from "./sync";
 import { likeEscape, parseRow, parseRows } from "./util";
 
 const EVENT_TTL_MINUTES = 120;
@@ -24,6 +24,7 @@ export async function getEvents(query: Partial<EventQuery> = {}): Promise<Event[
   const q = query.q ? normalizeForSearch(query.q) : null;
 
   if (isDbMode()) {
+    await ensureFreshDb("castello_tourism_agenda", EVENT_TTL_MINUTES);
     const db = getSupabaseAdmin()!;
     return memo(`events:${JSON.stringify({ ...query, from, to })}`, TTL.short, async () => {
       let sel = db.from("events").select("*").eq("status", "PUBLISHED").lte("start_date", to).order("start_date").order("start_time", { nullsFirst: false }).limit(limit);

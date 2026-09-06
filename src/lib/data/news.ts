@@ -3,7 +3,7 @@ import { NewsSchema, type News } from "@/lib/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
 import { getMemoryStore } from "./memory-store";
-import { ensureFresh, isDbMode } from "./sync";
+import { ensureFresh, ensureFreshDb, isDbMode } from "./sync";
 import { parseRows } from "./util";
 
 export interface NewsQuery {
@@ -16,6 +16,7 @@ export async function getNews(q: NewsQuery = {}): Promise<News[]> {
   const limit = q.limit ?? 20;
   let items: News[];
   if (isDbMode()) {
+    await ensureFreshDb("castello_news", 60);
     items = await memo("news:all", TTL.medium, async () => {
       const { data, error } = await getSupabaseAdmin()!.from("news").select("*").order("published_at", { ascending: false }).limit(200);
       if (error) throw new Error(error.message);

@@ -8,7 +8,7 @@ import { secondsToHHMM, toMadridParts } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
 import { getMemoryStore } from "./memory-store";
-import { ensureFresh, isDbMode } from "./sync";
+import { ensureFresh, ensureFreshDb, isDbMode } from "./sync";
 import { parseRow, parseRows } from "./util";
 
 async function ensureFeeds(): Promise<void> {
@@ -142,6 +142,7 @@ export async function getTransportAlerts(kind?: TransportKind): Promise<Transpor
   try {
     let alerts: TransportAlert[];
     if (isDbMode()) {
+      await Promise.all([ensureFreshDb("tucs_alerts", 30), ensureFreshDb("renfe_alerts", 30)]);
       alerts = await memo("transport:alerts", TTL.short, async () => {
         const { data, error } = await getSupabaseAdmin()!.from("transport_alerts").select("*").order("published_at", { ascending: false }).limit(100);
         if (error) throw new Error(error.message);
