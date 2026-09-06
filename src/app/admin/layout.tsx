@@ -12,6 +12,7 @@ const NAV = [
   ["/admin/lugares", "Lugares"],
   ["/admin/leads", "Leads"],
   ["/admin/negocios", "Negocios"],
+  ["/admin/captacion", "Captación"],
   ["/admin/reportes", "Reportes"],
   ["/admin/fuentes", "Fuentes"],
   ["/admin/categorias", "Categorías"],

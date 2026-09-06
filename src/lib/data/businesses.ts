@@ -72,13 +72,13 @@ export async function listBusinessClaims(): Promise<BusinessClaim[]> {
 }
 
 /** Aprobar: crea el negocio, lo vincula a la ficha y la marca verificada. Rechazar/verificar: cambia estado. */
-export async function resolveBusinessClaim(id: string, status: "VERIFYING" | "APPROVED" | "REJECTED"): Promise<void> {
+export async function resolveBusinessClaim(id: string, status: "VERIFYING" | "APPROVED" | "REJECTED"): Promise<BusinessClaim | null> {
   const now = new Date().toISOString();
   if (isDbMode()) {
     const db = getSupabaseAdmin()!;
     const { data } = await db.from("business_claims").select("*").eq("id", id).maybeSingle();
     const claim = data ? BusinessClaimSchema.safeParse(data).data : null;
-    if (!claim) return;
+    if (!claim) return null;
     let businessId = claim.business_id;
     if (status === "APPROVED" && !businessId) {
       const { data: b, error } = await db.from("businesses").insert({ name: claim.business_name, contact_email: claim.requester_email, contact_phone: claim.requester_phone, owner_user_id: claim.user_id, verified: true }).select("id").single();
@@ -87,14 +87,15 @@ export async function resolveBusinessClaim(id: string, status: "VERIFYING" | "AP
       if (claim.place_id) await setPlaceBusiness(claim.place_id, businessId);
     }
     await db.from("business_claims").update({ status, business_id: businessId, resolved_at: status === "VERIFYING" ? null : now }).eq("id", id);
-    return;
+    return { ...claim, status, business_id: businessId, resolved_at: status === "VERIFYING" ? null : now };
   }
   const claim = memory().find((c) => c.id === id);
-  if (!claim) return;
+  if (!claim) return null;
   claim.status = status;
   claim.resolved_at = status === "VERIFYING" ? null : now;
   if (status === "APPROVED") {
     claim.business_id = claim.business_id ?? randomUUID();
     if (claim.place_id) await setPlaceBusiness(claim.place_id, claim.business_id);
   }
+  return claim;
 }

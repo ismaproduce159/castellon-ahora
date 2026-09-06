@@ -130,6 +130,14 @@ export function rentalJsonLd(r: RentalListing): JsonLd {
   };
 }
 
+export function faqJsonLd(items: Array<{ question: string; answer: string }>): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((i) => ({ "@type": "Question", name: i.question, acceptedAnswer: { "@type": "Answer", text: i.answer } })),
+  };
+}
+
 export function JsonLdScript({ data }: { data: JsonLd | JsonLd[] }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }

@@ -3,6 +3,8 @@ import { verifyCaptcha } from "@/lib/security/captcha";
 import { createBusinessClaim } from "@/lib/data/businesses";
 import { isHoneypotFilled, rateLimit } from "@/lib/data/leads";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { notifyClaim } from "@/lib/notifications";
+import { getPlaceById } from "@/lib/data/places";
 
 export async function POST(req: Request) {
   return withHandler("business.claims", async () => {
@@ -15,6 +17,8 @@ export async function POST(req: Request) {
     const user = await getCurrentUser().catch(() => null);
     const result = await createBusinessClaim(body, user?.id ?? null);
     if (!result.ok) return fail(result.error, 422);
+    const place = result.claim.place_id ? await getPlaceById(result.claim.place_id) : null;
+    await notifyClaim(result.claim, place?.name ?? null);
     return ok({ ok: true, id: result.claim.id }, { status: 201 });
   });
 }

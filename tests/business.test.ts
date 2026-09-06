@@ -4,7 +4,9 @@ import { ensureSeeded } from "@/lib/data/bootstrap";
 import { createBusinessClaim, listBusinessClaims, resolveBusinessClaim } from "@/lib/data/businesses";
 import { createRentalAlert, listRentalAlerts } from "@/lib/data/alerts";
 import { getBillingProvider, planAllows } from "@/lib/billing";
-import { getNotificationProvider } from "@/lib/notifications";
+import { claimEmails, getNotificationProvider } from "@/lib/notifications";
+import { outreachFor } from "@/lib/outreach";
+import { faqJsonLd } from "@/lib/seo/jsonld";
 
 describe("negocios, alertas, billing y notificaciones (modo memoria)", () => {
   beforeEach(() => {
@@ -19,7 +21,9 @@ describe("negocios, alertas, billing y notificaciones (modo memoria)", () => {
     const claim = (await listBusinessClaims())[0];
     expect(claim.place_id).toBe("curated:tourist-info-castello");
     expect(claim.requester_phone).toBe("+34964229813");
-    await resolveBusinessClaim(claim.id, "APPROVED");
+    const resolved = await resolveBusinessClaim(claim.id, "APPROVED");
+    expect(resolved?.status).toBe("APPROVED");
+    expect(resolved?.business_id).toBeTruthy();
     expect(store.places.get("curated:tourist-info-castello")?.business_id).toBeTruthy();
     expect((await listBusinessClaims())[0].status).toBe("APPROVED");
   });
@@ -47,4 +51,32 @@ describe("negocios, alertas, billing y notificaciones (modo memoria)", () => {
     const r = await p.sendEmail({ to: "a@example.com", subject: "x", text: "y" });
     expect(r.ok).toBe(false);
   });
+  it("redacta los emails del ciclo de reclamación con el enlace al panel", () => {
+    const base = { business_name: "Bar Pepe", requester_name: "Pepe García", requester_email: "pepe@example.com", requester_phone: "+34600000000", message: null };
+    const pending = claimEmails({ ...base, status: "PENDING" }, "Bar Pepe (OSM)");
+    expect(pending.requester?.subject).toMatch(/Hemos recibido/);
+    expect(pending.requester?.text).toMatch(/Hola Pepe,/);
+    expect(pending.requester?.text).toMatch(/business-dashboard/);
+    const approved = claimEmails({ ...base, status: "APPROVED" }, null);
+    expect(approved.requester?.subject).toMatch(/ya es tuya/);
+    expect(approved.requester?.text).toMatch(/primera promoción/);
+    expect(approved.admins).toEqual([]);
+    expect(claimEmails({ ...base, status: "VERIFYING" }, null).requester).toBeNull();
+    expect(claimEmails({ ...base, status: "REJECTED" }, null).requester?.text).toMatch(/no la hemos aprobado/);
+  });
+  it("genera mensajes de captación con los enlaces de la ficha y de reclamación", () => {
+    const m = outreachFor({ name: "Bar Pepe", slug: "bar-pepe", category: "bares" }, { senderName: "Ismael" });
+    expect(m.claimUrl).toContain("/negocios?place=bar-pepe");
+    expect(m.publicUrl).toContain("/lugares/bar-pepe");
+    expect(m.whatsapp).toMatch(/soy Ismael/);
+    expect(m.email).toContain(m.claimUrl);
+    expect(m.emailSubject).toContain("Bar Pepe");
+    expect(m.visit).toMatch(/Guion de visita/);
+  });
+  it("construye el JSON-LD de preguntas frecuentes", () => {
+    const ld = faqJsonLd([{ question: "¿Cuánto cuesta?", answer: "Nada." }]) as { "@type": string; mainEntity: Array<{ name: string }> };
+    expect(ld["@type"]).toBe("FAQPage");
+    expect(ld.mainEntity[0].name).toBe("¿Cuánto cuesta?");
+  });
 });
+

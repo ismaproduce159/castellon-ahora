@@ -144,8 +144,14 @@ export async function runSyncAction(fd: FormData) {
 export async function businessClaimAction(fd: FormData) {
   await requireAdmin();
   const { resolveBusinessClaim } = await import("@/lib/data/businesses");
-  await resolveBusinessClaim(z.string().parse(fd.get("id")), z.enum(["VERIFYING", "APPROVED", "REJECTED"]).parse(fd.get("status")));
+  const claim = await resolveBusinessClaim(z.string().parse(fd.get("id")), z.enum(["VERIFYING", "APPROVED", "REJECTED"]).parse(fd.get("status")));
+  if (claim && claim.status !== "VERIFYING") {
+    const [{ notifyClaim }, { getPlaceById }] = await Promise.all([import("@/lib/notifications"), import("@/lib/data/places")]);
+    const place = claim.place_id ? await getPlaceById(claim.place_id) : null;
+    await notifyClaim(claim, place?.name ?? null);
+  }
   revalidatePath("/admin/negocios");
+  revalidatePath("/admin/captacion");
   revalidatePath("/lugares");
 }
 

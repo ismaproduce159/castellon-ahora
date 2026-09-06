@@ -59,6 +59,16 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
                 <div><h2 className="text-xl font-semibold">{b.name}</h2><p className="text-xs text-muted-foreground">Plan {b.plan} · {limits.promotions} promociones · {limits.rentals} anuncios{b.plan_expires_at ? ` · vence ${b.plan_expires_at.slice(0, 10)}` : ""}</p></div>
                 {billing.enabled ? <form action="/api/billing/checkout" method="post" className="text-xs"><span className="text-muted-foreground">Mejora tu plan desde la API de pagos (activada).</span></form> : <span className="rounded-full bg-muted px-3 py-1 text-xs">Pagos: próximamente</span>}
               </div>
+              {!bPromos.length ? (
+                <div className="rounded-2xl bg-sea/5 p-4 text-sm ring-1 ring-sea/20">
+                  <p className="font-semibold">Primeros pasos (5 minutos)</p>
+                  <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-muted-foreground">
+                    <li>Abre tu ficha (abajo) y revisa teléfono, web, horario y una foto.</li>
+                    <li>Crea tu primera promoción exclusiva web: un porcentaje, un detalle gratis o un precio especial, con fechas y condiciones claras.</li>
+                    <li>La revisamos y la publicamos con la etiqueta «EXCLUSIVO WEB». Los clientes la canjean enseñando la web o el QR; aquí verás vistas y canjes.</li>
+                  </ol>
+                </div>
+              ) : null}
               {bPlaces.map((p) => (
                 <details key={p.id} className="rounded-2xl border border-border p-4">
                   <summary className="cursor-pointer font-medium">Ficha: {p.name} <span className="text-xs text-muted-foreground">· {stats[p.id]?.views ?? 0} visitas · tel {stats[p.id]?.clicks.phone_click ?? 0} · web {stats[p.id]?.clicks.website_click ?? 0} · cómo llegar {stats[p.id]?.clicks.directions_click ?? 0}</span></summary>

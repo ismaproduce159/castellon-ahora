@@ -108,7 +108,11 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
             </div>
           ) : null}
           {!place.business_id ? (
-            <p className="text-xs text-muted-foreground">¿Es tu negocio? <Link href={`/negocios?place=${place.slug}`} className="font-medium text-sea underline">Reclama esta ficha</Link> para actualizar datos y crear promociones.</p>
+            <div className="rounded-2xl border border-dashed border-border p-3 text-sm">
+              <p className="font-medium">¿Es tu negocio?</p>
+              <p className="text-xs text-muted-foreground">Reclama la ficha gratis para corregir datos, añadir foto y horario y publicar promociones exclusivas web.</p>
+              <Link href={`/negocios?place=${place.slug}#buscar`} className="mt-2 inline-flex h-9 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground">Reclamar esta ficha</Link>
+            </div>
           ) : null}
         </aside>
       </div>

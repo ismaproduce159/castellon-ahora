@@ -1,6 +1,8 @@
 import "server-only";
 import { logger } from "@/lib/logger";
 import type { RentalLead, RentalListing } from "@/lib/schemas";
+import type { BusinessClaim } from "@/lib/data/businesses";
+import { adminEmails } from "@/lib/env.server";
 import { APP_NAME, APP_URL } from "@/lib/config";
 
 /**
@@ -91,3 +93,85 @@ export async function notifyRentalAlerts(listing: RentalListing, alerts: Array<{
   logger.info("rental.alerts.notified", { listing: listing.id, matches: matches.length, sent });
   return sent;
 }
+
+/** Emails (puros, testables) del ciclo de reclamación de una ficha de negocio. */
+export function claimEmails(claim: Pick<BusinessClaim, "business_name" | "requester_name" | "requester_email" | "requester_phone" | "message" | "status">, placeName: string | null): { requester: EmailMessage | null; admins: EmailMessage[] } {
+  const dashboard = `${APP_URL}/business-dashboard`;
+  const firstName = claim.requester_name.trim().split(/\s+/)[0] || claim.requester_name;
+  let requester: EmailMessage | null = null;
+  if (claim.status === "PENDING") {
+    requester = {
+      to: claim.requester_email,
+      subject: `Hemos recibido tu solicitud para «${claim.business_name}»`,
+      text: [
+        `Hola ${firstName},`,
+        "",
+        `Hemos recibido tu solicitud para gestionar la ficha de «${claim.business_name}» en ${APP_NAME}.`,
+        "Antes de aprobarla comprobaremos que la solicitud viene del negocio (te llamaremos o te escribiremos). Suele tardar menos de 48 horas laborables.",
+        "",
+        `Cuando esté aprobada podrás entrar en ${dashboard} con este mismo email (sin contraseña: te enviamos un enlace de acceso) para editar la ficha y publicar promociones exclusivas web.`,
+        "",
+        `Un saludo,\nEl equipo de ${APP_NAME}`,
+      ].join("\n"),
+    };
+  } else if (claim.status === "APPROVED") {
+    requester = {
+      to: claim.requester_email,
+      subject: `Tu ficha de «${claim.business_name}» ya es tuya en ${APP_NAME}`,
+      text: [
+        `Hola ${firstName},`,
+        "",
+        `Hemos verificado tu solicitud: ya gestionas «${claim.business_name}» en ${APP_NAME}.`,
+        "",
+        "Tus primeros pasos (5 minutos):",
+        `1. Entra en ${dashboard} con este email. Te llegará un enlace de acceso; ábrelo en el mismo navegador.`,
+        "2. Revisa la ficha: descripción, teléfono, web, horario y una foto.",
+        "3. Crea tu primera promoción exclusiva web (por ejemplo, un 10 % o un detalle gratis). La revisamos y la publicamos con la etiqueta «EXCLUSIVO WEB»: solo se puede canjear mostrando la web, así sabrás qué clientes vienen por nosotros.",
+        "",
+        "Todo esto es gratis. Si necesitas ayuda, responde a este email.",
+        "",
+        `Un saludo,\nEl equipo de ${APP_NAME}`,
+      ].join("\n"),
+    };
+  } else if (claim.status === "REJECTED") {
+    requester = {
+      to: claim.requester_email,
+      subject: `Sobre tu solicitud para «${claim.business_name}»`,
+      text: [
+        `Hola ${firstName},`,
+        "",
+        `No hemos podido verificar que la solicitud para «${claim.business_name}» proceda del negocio, así que por ahora no la hemos aprobado.`,
+        "Si eres el titular o trabajas en él, responde a este email con un teléfono del negocio o un email de su dominio y lo revisamos de nuevo.",
+        "",
+        `Un saludo,\nEl equipo de ${APP_NAME}`,
+      ].join("\n"),
+    };
+  }
+  const admins: EmailMessage[] =
+    claim.status === "PENDING"
+      ? adminEmails.map((to) => ({
+          to,
+          subject: `Nueva solicitud de ficha: ${claim.business_name}`,
+          text: [
+            `${claim.requester_name} (${claim.requester_email}${claim.requester_phone ? `, ${claim.requester_phone}` : ""}) solicita gestionar «${claim.business_name}»${placeName ? ` (ficha: ${placeName})` : " (sin ficha vinculada)"}.`,
+            claim.message ? `Mensaje: ${claim.message}` : "",
+            "",
+            "Verifica la solicitud (llamada o email al negocio) y resuélvela en:",
+            `${APP_URL}/admin/negocios`,
+          ]
+            .filter((l) => l !== null)
+            .join("\n"),
+          replyTo: claim.requester_email,
+        }))
+      : [];
+  return { requester, admins };
+}
+
+/** Avisa al solicitante y a la administración según el estado de la reclamación. Nunca lanza: los fallos se registran. */
+export async function notifyClaim(claim: Pick<BusinessClaim, "business_name" | "requester_name" | "requester_email" | "requester_phone" | "message" | "status">, placeName: string | null): Promise<void> {
+  const provider = getNotificationProvider();
+  const { requester, admins } = claimEmails(claim, placeName);
+  const results = await Promise.allSettled([...(requester ? [requester] : []), ...admins].map((m) => provider.sendEmail(m)));
+  for (const r of results) if (r.status === "rejected") logger.error("notify.claim.failed", { error: String(r.reason) });
+}
+
