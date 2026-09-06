@@ -127,3 +127,19 @@ describe("próximo día con horario", () => {
     expect(departuresOnDate(feed, st.stop_id, "2031-01-01")).toEqual([]);
   });
 });
+
+describe("GTFS urbano vía NAP", () => {
+  it("elige URL y cabeceras según las variables de entorno", async () => {
+    const { urbanGtfsRequest, NAP_DOWNLOAD_URL } = await import("@/lib/sources/gtfs-urban");
+    const prev = { key: process.env.NAP_API_KEY, url: process.env.URBAN_GTFS_URL };
+    delete process.env.NAP_API_KEY;
+    delete process.env.URBAN_GTFS_URL;
+    expect(urbanGtfsRequest()).toBeNull();
+    process.env.NAP_API_KEY = "clave";
+    expect(urbanGtfsRequest()).toEqual({ url: NAP_DOWNLOAD_URL, headers: { ApiKey: "clave", "X-Api-Key": "clave" } });
+    process.env.URBAN_GTFS_URL = "https://ejemplo.test/gtfs.zip";
+    expect(urbanGtfsRequest()).toEqual({ url: "https://ejemplo.test/gtfs.zip", headers: {} });
+    if (prev.key) process.env.NAP_API_KEY = prev.key; else delete process.env.NAP_API_KEY;
+    if (prev.url) process.env.URBAN_GTFS_URL = prev.url; else delete process.env.URBAN_GTFS_URL;
+  });
+});

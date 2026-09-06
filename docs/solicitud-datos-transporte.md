@@ -41,6 +41,14 @@ Castellón Ahora
 
 El conjunto «tra-hyr-atmv-horaris-i-rutes» (GTFS) incluye el TRAM de Castelló (agency 5999), pero en la ventana actual (6 al 20 de septiembre de 2026) la línea T1 no tiene servicio los domingos y la línea T2 no tiene ningún viaje, aunque ambas circulan. Agradeceríamos que se revisara la exportación del operador para incluir el horario completo.
 
+## Vía rápida: Punto de Acceso Nacional (sin esperar a TUCS)
+
+El GTFS urbano ya está publicado en el NAP: https://nap.transportes.gob.es/Files/Detail/1374 (Ajuntament de Castelló, actualizado el 2/9/2026). Pasos:
+1. Regístrate gratis en https://nap.transportes.gob.es (Registrarse) y confirma el email.
+2. En tu perfil de usuario genera la **API Key**.
+3. Añade `NAP_API_KEY` en Vercel (Production y Preview) y en `.env.local`. La descarga diaria (`/api/admin/sync/gtfs`) empieza a traer el bus urbano; la primera vez ejecuta `/api/admin/sync/gtfs_urban` a mano.
+4. Ya con sesión, revisa en el listado del NAP si el Ayuntamiento o TUCS han publicado también un conjunto de **tiempo real (GTFS-RT)** para Castellón: si existe, sus URL van en `URBAN_GTFS_RT_VEHICLES_URL` y `URBAN_GTFS_RT_TRIP_UPDATES_URL`.
+
 ## Después de recibir los datos
 
 - GTFS: poner la URL en `URBAN_GTFS_URL` (Vercel) y ejecutar `/api/admin/sync/gtfs`.
