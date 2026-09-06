@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/common/section";
+import { PhotoHeader } from "@/components/common/section";
+import { TRANSPORT_PHOTOS } from "@/content/transport-media";
 import { AlertCard, RouteCard } from "@/components/cards/transport-card";
 import { getRoutes, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/seo/jsonld";
@@ -24,14 +25,14 @@ export default async function BusesPage({ searchParams }: PageProps<"/transporte
   return (
     <>
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Transporte", href: "/transporte" }, { name: "Autobuses", href: "/transporte/autobuses" }])} />
-      <PageHeader eyebrow="Transporte" title="Autobuses en Castellón" subtitle="Urbano (TUCS) e interurbano de la provincia con horarios oficiales.">
+      <PhotoHeader eyebrow="Transporte" title="Autobuses en Castellón" subtitle="Urbano TUCS con tiempo real e interurbanos de la provincia." photo={TRANSPORT_PHOTOS.bus}>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
-          <Link href="/transporte/autobuses" className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-medium", !muni ? "bg-foreground text-background" : "bg-muted")}>Todos</Link>
+          <Link href="/transporte/autobuses" className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-medium backdrop-blur", !muni ? "bg-white text-sea-deep" : "bg-white/15 text-white hover:bg-white/25")}>Todos</Link>
           {munis.map((m) => (
-            <Link key={m} href={`/transporte/autobuses?municipio=${encodeURIComponent(m)}`} className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-medium", muni === m ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>{m}</Link>
+            <Link key={m} href={`/transporte/autobuses?municipio=${encodeURIComponent(m)}`} className={cn("shrink-0 rounded-full px-3 py-1 text-xs font-medium backdrop-blur", muni === m ? "bg-white text-sea-deep" : "bg-white/15 text-white hover:bg-white/25")}>{m}</Link>
           ))}
         </div>
-      </PageHeader>
+      </PhotoHeader>
       <div className="container-app space-y-8">
         <section>
           <h2 className="mb-2 text-lg font-semibold">Urbano · TUCS</h2>

@@ -1,5 +1,5 @@
 import { FreshnessIndicator } from "@/components/common/badges";
-import { CardGrid, PageHeader } from "@/components/common/section";
+import { CardGrid, PageHeader, PhotoHeader } from "@/components/common/section";
 import { WeatherWidget } from "@/components/common/weather-widget";
 import { BeachCard } from "@/components/cards/beach-card";
 import { MapViewLazy } from "@/components/map/map-view-lazy";
@@ -19,10 +19,11 @@ export const metadata = buildMetadata({
 
 export default async function BeachesPage() {
   const [beaches, weather] = await Promise.all([getBeaches(), getWeather()]);
+  const pinar = beaches.find((b) => b.slug === "playa-del-pinar") ?? beaches[0];
   return (
     <>
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Playas", href: "/playas" }])} />
-      <PageHeader eyebrow="Mediterráneo" title="Playas de Castellón" subtitle="Tres playas urbanas y semiurbanas en el Grau y el litoral norte del municipio." />
+      {pinar?.image_url ? <PhotoHeader eyebrow="Mediterráneo" title="Playas de Castellón" subtitle="Tres playas urbanas y semiurbanas en el Grau y el litoral norte del municipio." photo={{ url: pinar.image_url, alt: pinar.name, credit: pinar.image_credit ?? "Wikimedia Commons", credit_url: pinar.image_credit_url ?? "https://commons.wikimedia.org/" }} /> : <PageHeader eyebrow="Mediterráneo" title="Playas de Castellón" subtitle="Tres playas urbanas y semiurbanas en el Grau y el litoral norte del municipio." />}
       <div className="container-app grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-4">
           <WeatherWidget weather={weather} />

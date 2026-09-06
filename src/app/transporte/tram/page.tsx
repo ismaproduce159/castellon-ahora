@@ -1,6 +1,7 @@
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/common/section";
+import { PhotoHeader } from "@/components/common/section";
+import { TRANSPORT_PHOTOS } from "@/content/transport-media";
 import { AlertCard, RouteCard } from "@/components/cards/transport-card";
 import { MapViewLazy } from "@/components/map/map-view-lazy";
 import { getRouteById, getRoutes, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
@@ -24,7 +25,7 @@ export default async function TramPage() {
   return (
     <>
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Transporte", href: "/transporte" }, { name: "TRAM", href: "/transporte/tram" }])} />
-      <PageHeader eyebrow="Transporte" title="TRAM de Castelló" subtitle="Plataforma reservada entre la UJI, el centro, el Grau y las playas. Horarios programados según el GTFS oficial de la Generalitat Valenciana." />
+      <PhotoHeader eyebrow="Transporte" title="TRAM de Castelló" subtitle="UJI, centro, Grau y playas por plataforma reservada. Horario oficial de la Generalitat." photo={TRANSPORT_PHOTOS.tram} />
       <div className="container-app space-y-6">
         {alerts.length ? <div className="grid gap-2 md:grid-cols-2">{alerts.map((a) => <AlertCard key={a.id} alert={a} />)}</div> : null}
         {routes.length ? (
