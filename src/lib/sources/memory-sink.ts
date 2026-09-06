@@ -1,5 +1,5 @@
 import { getMemoryStore, type MemoryStore } from "@/lib/data/memory-store";
-import type { Event, News, Place, SourceError, SourceSyncRun, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
+import type { Event, News, Place, SourceError, SourceSyncRun, TransportAlert, WeatherSnapshot, Address, Street } from "@/lib/schemas";
 import { stableHash } from "@/lib/text";
 import type { ParsedGtfsFeed } from "./gtfs/parse";
 import { feedToDomain } from "./gtfs/query";
@@ -33,6 +33,11 @@ export class MemorySink implements Sink {
   }
   async upsertNews(items: News[]): Promise<UpsertResult> {
     return upsertMap(this.store.news, items, hashIgnoringScrape);
+  }
+  async upsertAddresses(streets: Street[], addresses: Address[]): Promise<UpsertResult> {
+    this.store.streets = new Map(streets.map((x) => [x.id, x]));
+    this.store.addresses = new Map(addresses.map((x) => [x.id, x]));
+    return { created: streets.length + addresses.length, updated: 0, unchanged: 0 };
   }
   async mirrorImage(url: string): Promise<string | null> {
     return url; // sin almacenamiento en memoria: se usa la URL de la fuente

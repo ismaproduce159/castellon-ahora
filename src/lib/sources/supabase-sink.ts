@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Event, News, Place, SourceError, SourceSyncRun, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
+import type { Address, Event, News, Place, SourceError, SourceSyncRun, Street, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
 import { stableHash } from "@/lib/text";
 import type { ParsedGtfsFeed } from "./gtfs/parse";
 import { feedToDomain } from "./gtfs/query";
@@ -26,6 +26,14 @@ export class SupabaseSink implements Sink {
   constructor(private readonly db: SupabaseClient) {}
   mirrorImage(url: string, folder: string) {
     return mirrorImageToStorage(this.db, url, folder);
+  }
+  async upsertAddresses(streets: Street[], addresses: Address[]): Promise<UpsertResult> {
+    // Sustitución completa: el Catastro publica el callejero entero cada vez
+    fail("delete addresses", (await this.db.from("addresses").delete().neq("id", "")).error);
+    fail("delete streets", (await this.db.from("streets").delete().neq("id", "")).error);
+    await chunked(streets, async (c) => fail("insert streets", (await this.db.from("streets").insert(c)).error), 500);
+    await chunked(addresses, async (c) => fail("insert addresses", (await this.db.from("addresses").insert(c)).error), 1000);
+    return { created: streets.length + addresses.length, updated: 0, unchanged: 0 };
   }
 
   /**

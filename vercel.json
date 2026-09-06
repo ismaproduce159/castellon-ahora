@@ -7,6 +7,7 @@
     { "path": "/api/admin/sync/weather", "schedule": "40 6 * * *" },
     { "path": "/api/admin/sync/gtfs", "schedule": "30 4 * * *" },
     { "path": "/api/admin/sync/places", "schedule": "0 5 * * 1" },
-    { "path": "/api/admin/sync/images", "schedule": "0 3 * * *" }
+    { "path": "/api/admin/sync/images", "schedule": "0 3 * * *" },
+    { "path": "/api/admin/sync/addresses", "schedule": "30 2 * * 1" }
   ]
 }

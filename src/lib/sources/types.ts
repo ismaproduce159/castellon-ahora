@@ -1,5 +1,5 @@
 import type { logger as Logger } from "@/lib/logger";
-import type { Event, News, Place, SourceDefinition, SourceError, SourceSyncRun, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
+import type { Address, Event, News, Place, SourceDefinition, SourceError, SourceSyncRun, Street, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
 import type { ParsedGtfsFeed } from "@/lib/sources/gtfs/parse";
 
 /** Resultado de persistir un lote de elementos. */
@@ -26,6 +26,8 @@ export interface Sink {
   recordError(err: SourceError): Promise<void>;
   /** Copia una imagen de la fuente en nuestro almacenamiento y devuelve su URL pública (null si falla; memoria: la URL original). */
   mirrorImage(url: string, folder: string): Promise<string | null>;
+  /** Sustituye el callejero oficial (calles + direcciones) por el nuevo lote. */
+  upsertAddresses(streets: Street[], addresses: Address[]): Promise<UpsertResult>;
 }
 
 export interface SyncContext {

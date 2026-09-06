@@ -9,3 +9,4 @@ export * from "./weather";
 export * from "./transport";
 export * from "./leads";
 export * from "./sources";
+export * from "./addresses";

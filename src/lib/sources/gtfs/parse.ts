@@ -139,6 +139,32 @@ export function listZipEntries(zip: Uint8Array): Set<string> {
 }
 
 /**
+ * Descomprime en streaming una entrada del zip y entrega el texto por trozos (sin materializarlo).
+ * Devuelve false si la entrada no existe. `encoding` según la declaración del fichero (p. ej. ISO-8859-1).
+ */
+export function streamZipEntryText(zip: Uint8Array, name: string, onChunk: (text: string, final: boolean) => void, encoding = "utf-8"): boolean {
+  const decoder = new TextDecoder(encoding);
+  let found = false;
+  let failure: Error | null = null;
+  const u = new Unzip((file) => {
+    if (found || baseName(file.name) !== name) return;
+    found = true;
+    file.ondata = (err, data, final) => {
+      if (err) {
+        failure = err;
+        return;
+      }
+      onChunk(decoder.decode(data, { stream: !final }), final);
+    };
+    file.start();
+  });
+  u.register(UnzipInflate);
+  for (let i = 0; i < zip.length && !failure; i += ZIP_SLICE) u.push(zip.subarray(i, Math.min(i + ZIP_SLICE, zip.length)), i + ZIP_SLICE >= zip.length);
+  if (failure) throw failure;
+  return found;
+}
+
+/**
  * Descomprime en streaming un único fichero del zip y lo parsea fila a fila sin materializar
  * el CSV completo: stop_times.txt de Renfe (284 MB descomprimidos) se recorre con unos pocos
  * MB residentes, conservando solo las filas que `keep` acepta.

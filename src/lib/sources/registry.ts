@@ -10,6 +10,7 @@ import { BUSINESS_PROMOTION_SOURCE, RENTAL_MANUAL_SOURCE } from "./manual";
 import { METEOALARM_SOURCE } from "./meteoalarm";
 import { RENFE_SOURCE, createRenfeAlertsAdapter } from "./renfe";
 import { OSM_PLACES_SOURCE, createOsmPlacesAdapter } from "./osm-places";
+import { CATASTRO_ADDRESSES_SOURCE, createCatastroAddressesAdapter } from "./catastro-addresses";
 import { TUCS_ALERTS_SOURCE, createTucsAlertsAdapter } from "./tucs-alerts";
 import type { SourceAdapter } from "./types";
 
@@ -27,6 +28,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   METEOALARM_SOURCE,
   RENFE_SOURCE,
   OSM_PLACES_SOURCE,
+  CATASTRO_ADDRESSES_SOURCE,
   RENTAL_MANUAL_SOURCE,
   BUSINESS_PROMOTION_SOURCE,
 ];
@@ -41,7 +43,8 @@ export type SyncableSourceId =
   | "gtfs_renfe"
   | "aemet"
   | "renfe_alerts"
-  | "osm_places";
+  | "osm_places"
+  | "catastro_addresses";
 
 export interface AdapterFactoryOptions {
   /** Modo ligero (desarrollo sin Supabase): menos páginas de detalle. */
@@ -71,6 +74,8 @@ export function createAdapter(id: SyncableSourceId, opts: AdapterFactoryOptions 
       return createRenfeAlertsAdapter();
     case "osm_places":
       return createOsmPlacesAdapter();
+    case "catastro_addresses":
+      return createCatastroAddressesAdapter();
   }
 }
 
@@ -82,7 +87,8 @@ export const SYNC_GROUPS: Record<string, SyncableSourceId[]> = {
   gtfs: ["gtfs_gva", "gtfs_urban", "gtfs_renfe"],
   weather: ["aemet"],
   places: ["osm_places"],
-  all: ["castello_tourism_agenda", "castello_agenda", "castello_news", "tucs_alerts", "renfe_alerts", "aemet", "gtfs_gva", "gtfs_urban", "gtfs_renfe", "osm_places"],
+  addresses: ["catastro_addresses"],
+  all: ["castello_tourism_agenda", "castello_agenda", "castello_news", "tucs_alerts", "renfe_alerts", "aemet", "gtfs_gva", "gtfs_urban", "gtfs_renfe", "osm_places", "catastro_addresses"],
 };
 
 export function getSourceDefinition(id: string): SourceDefinition | undefined {

@@ -1,4 +1,5 @@
 import type {
+  Address,
   Event,
   News,
   Place,
@@ -9,6 +10,7 @@ import type {
   RentalReport,
   SourceError,
   SourceSyncRun,
+  Street,
   TransportAgency,
   TransportAlert,
   TransportRoute,
@@ -30,6 +32,8 @@ export interface MemoryStore {
   routes: Map<string, TransportRoute>;
   stops: Map<string, TransportStop>;
   feeds: Map<string, ParsedGtfsFeed>;
+  streets: Map<string, Street>;
+  addresses: Map<string, Address>;
   alerts: Map<string, TransportAlert>;
   weather: WeatherSnapshot | null;
   rentals: Map<string, RentalListing>;
@@ -61,6 +65,8 @@ export function createMemoryStore(): MemoryStore {
     routes: new Map(),
     stops: new Map(),
     feeds: new Map(),
+    streets: new Map(),
+    addresses: new Map(),
     alerts: new Map(),
     weather: null,
     rentals: new Map(),

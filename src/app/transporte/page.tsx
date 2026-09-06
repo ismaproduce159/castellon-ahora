@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Bus, Lightning, MagnifyingGlass, Train, Tram } from "@phosphor-icons/react/dist/ssr";
+import { Bus, Lightning, Train, Tram } from "@phosphor-icons/react/dist/ssr";
+import { SearchBar } from "@/components/common/search-bar";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState, Unavailable } from "@/components/common/empty-state";
 import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
@@ -43,14 +44,10 @@ export default async function TransportPage({ searchParams }: PageProps<"/transp
     <>
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Transporte", href: "/transporte" }])} />
       <PageHeader eyebrow="Movilidad" title="Transporte en Castellón" subtitle="Próximas salidas por parada, trenes en directo y avisos oficiales. Horarios del GTFS abierto de la Generalitat, TUCS y Renfe.">
-        <form action="/transporte" method="get" className="flex flex-wrap items-center gap-2">
-          <label className="relative flex-1 basis-64">
-            <MagnifyingGlass size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input type="search" name="q" defaultValue={q} placeholder="Buscar parada o estación (calle, plaza, municipio…)" className="h-11 w-full rounded-full border border-border bg-card pl-9 pr-3 text-sm" />
-          </label>
-          <button type="submit" className="h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
+        <div className="flex flex-wrap items-center gap-2">
+          <SearchBar size="md" defaultValue={q} placeholder="Tu dirección, parada o estación…" addressBasePath="/transporte" submitPath="/transporte" className="flex-1 basis-64" />
           <Suspense fallback={<NearMePlaceholder label="Paradas cerca de mí" />}><NearMeButton basePath="/transporte" label="Paradas cerca de mí" /></Suspense>
-        </form>
+        </div>
       </PageHeader>
       <div className="container-app space-y-10">
         {summary === null ? <Unavailable what="Datos de transporte" source="GVA Open Data / TUCS / Renfe" /> : null}
