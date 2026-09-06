@@ -29,7 +29,7 @@ export default async function AdminDashboard() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {cards.map(([label, value, href]) => (
-          <Link key={label} href={href} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 hover:bg-muted/40"><p className="text-xs text-muted-foreground">{label}</p><p className="text-3xl font-semibold">{value}</p></Link>
+          <Link key={label} href={href} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm hover:bg-muted/40"><p className="text-xs text-muted-foreground">{label}</p><p className="text-3xl font-semibold">{value}</p></Link>
         ))}
       </div>
       <section>
@@ -39,7 +39,7 @@ export default async function AdminDashboard() {
         </div>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {health.map((h) => (
-            <li key={h.source.id} className="flex items-center justify-between gap-3 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/10">
+            <li key={h.source.id} className="flex items-center justify-between gap-3 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/[0.07] shadow-sm">
               <div className="min-w-0"><p className="truncate text-sm font-medium">{h.source.name}</p><p className="text-xs text-muted-foreground">{h.last_run ? `Última: ${timeAgo(h.last_run.finished_at ?? h.last_run.started_at)} · ${h.last_run.items_created} nuevos / ${h.last_run.items_updated} act.` : "Nunca ejecutada"}</p></div>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_COLOR[h.status]}`}>{h.status.replace("_", " ")}</span>
             </li>

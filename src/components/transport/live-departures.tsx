@@ -94,7 +94,7 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
         {updatedAt && clock ? <span>Actualizado hace {Math.max(0, Math.round((clock - updatedAt) / 1000))} s</span> : null}
       </div>
       {items.length ? (
-        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+        <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
           {items.map((d) => {
             const ref = d.expected_seconds ?? d.seconds;
             const minutes = now === null ? null : Math.round((ref - now) / 60);

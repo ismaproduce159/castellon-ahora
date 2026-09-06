@@ -17,7 +17,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/cuenta">
     <>
       <PageHeader title="Mi cuenta" subtitle="Sin cuenta, tus favoritos se guardan en este dispositivo. Con cuenta, se sincronizan entre dispositivos." />
       <div className="container-app grid gap-6 lg:grid-cols-[1fr_1.4fr]">
-        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
           {!isSupabaseConfigured() ? (
             <p className="text-sm text-muted-foreground">Las cuentas requieren Supabase Auth (no configurado). Los favoritos funcionan igualmente en este dispositivo.</p>
           ) : user ? (

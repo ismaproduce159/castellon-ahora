@@ -17,7 +17,7 @@ export default async function AdminReportsPage() {
         {reports.map((r) => {
           const listing = byId.get(r.rental_listing_id);
           return (
-            <li key={r.id} className="rounded-xl bg-card p-3 ring-1 ring-foreground/10 text-sm">
+            <li key={r.id} className="rounded-xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm text-sm">
               <p className="font-medium">{REPORT_REASON_LABELS[r.reason]} — {listing ? <Link href={`/alquileres/${listing.slug}`} className="underline">{listing.title}</Link> : r.rental_listing_id}</p>
               <p className="text-xs text-muted-foreground">{r.created_at ? formatDateTime(r.created_at) : ""} · {r.status}{r.reporter_email ? ` · ${r.reporter_email}` : ""}</p>
               {r.details ? <p className="mt-1">{r.details}</p> : null}

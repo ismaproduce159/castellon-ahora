@@ -46,7 +46,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/buscar">)
             return (
               <section key={type}>
                 <h2 className="mb-2 inline-flex items-center gap-2 text-lg font-semibold"><Icon className="size-4 text-sea" aria-hidden /> {META[type].label}{items.length > 1 ? "s" : ""} <span className="text-sm font-normal text-muted-foreground">({items.length})</span></h2>
-                <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+                <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
                   {items.map((r) => (
                     <li key={`${r.type}-${r.id}`}>
                       <Link href={r.href} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/60" {...(r.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>

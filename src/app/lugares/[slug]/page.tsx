@@ -68,7 +68,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
           <FreshnessIndicator className="mt-4" date={place.source_last_updated ?? place.updated_at} sourceName={place.source_name} sourceUrl={place.source_url} />
         </div>
         <aside className="space-y-4">
-          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
             <dl className="space-y-3 text-sm">
               {place.address || place.district ? (
                 <div className="flex gap-3">

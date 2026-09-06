@@ -97,7 +97,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
 
   if (status === "done" && result) {
     return (
-      <div className="rounded-3xl bg-card p-6 text-center ring-1 ring-foreground/10">
+      <div className="rounded-3xl bg-card p-6 text-center ring-1 ring-foreground/[0.07] shadow-sm">
         <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-pine/15 text-pine"><Check className="size-7" aria-hidden /></div>
         <h2 className="mt-3 text-2xl font-semibold">¡Anuncio enviado a revisión!</h2>
         <p className="mt-2 text-muted-foreground">Lo revisaremos antes de publicarlo (normalmente en menos de 24 h). {result.uploaded} foto(s) subidas.</p>
@@ -111,7 +111,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
   }
 
   return (
-    <div className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10 sm:p-6">
+    <div className="rounded-3xl bg-card p-5 ring-1 ring-foreground/[0.07] shadow-sm sm:p-6">
       <ol className="mb-5 flex gap-1" aria-label="Progreso">
         {STEPS.map((s, i) => (
           <li key={s} className="flex-1">

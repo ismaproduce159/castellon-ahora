@@ -16,7 +16,7 @@ export function RentalCard({ rental, distance, className }: { rental: RentalList
   const cover = rental.images.find((i) => i.cover) ?? rental.images[0];
   const zone = rental.district ?? rental.zone_slug ?? rental.city;
   return (
-    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 card-hover", rental.featured && "ring-sun/50", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm card-hover", rental.featured && "ring-sun/50", className)}>
       <Link href={`/alquileres/${rental.slug}`} className="absolute inset-0 z-10" aria-label={rental.title} />
       <div className="relative aspect-[4/3] bg-muted">
         {cover ? (

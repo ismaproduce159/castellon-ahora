@@ -22,7 +22,7 @@ export default async function AdminRentalsPage({ searchParams }: PageProps<"/adm
         {rentals.map((r) => {
           const flags = computeFraudFlags(r, all);
           return (
-            <li key={r.id} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+            <li key={r.id} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-semibold"><Link href={`/alquileres/${r.slug}`} className="hover:underline">{r.title}</Link> {r.is_demo ? <span className="rounded bg-destructive/10 px-1.5 text-[10px] text-destructive">DEMO</span> : null}</p>

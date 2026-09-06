@@ -13,7 +13,7 @@ export default async function AdminPlacesPage({ searchParams }: PageProps<"/admi
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Lugares</h1>
-      <form action={savePlaceAction} className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:grid-cols-2">
+      <form action={savePlaceAction} className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">{editing ? `Editar: ${editing.name}` : "Nuevo lugar"}</h2>
         {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
         <label className="text-sm">Nombre *<input name="name" required defaultValue={editing?.name} className={input} /></label>
@@ -40,7 +40,7 @@ export default async function AdminPlacesPage({ searchParams }: PageProps<"/admi
       </form>
       <ul className="space-y-2">
         {places.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/10">
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/[0.07] shadow-sm">
             <div className="min-w-0"><p className="font-medium"><Link href={`/lugares/${p.slug}`} className="hover:underline">{p.name}</Link></p><p className="text-xs text-muted-foreground">{p.category} · {p.district ?? "—"} · {p.source_type} · {p.status}</p></div>
             <form action={placeFlagsAction} className="flex flex-wrap items-center gap-2 text-xs">
               <input type="hidden" name="id" value={p.id} />

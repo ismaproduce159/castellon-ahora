@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { AlertTriangle, Bus, MapPin, TrainFront, TramFront } from "lucide-react";
+import { Bus, MapPin, Train, Tram, Warning } from "@phosphor-icons/react/dist/ssr";
 import { TRANSPORT_KIND_LABELS, type TransportAlert, type TransportKind, type TransportRoute, type TransportStop } from "@/lib/schemas";
 import { formatDistance } from "@/lib/geo";
 import { formatDateTime } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export function kindIcon(kind: TransportKind, className = "size-4") {
-  const props = { className, "aria-hidden": true as const };
-  if (kind === "TRAM") return <TramFront {...props} />;
-  if (kind === "CERCANIAS") return <TrainFront {...props} />;
+  const props = { className, "aria-hidden": true as const, weight: "duotone" as const };
+  if (kind === "TRAM") return <Tram {...props} />;
+  if (kind === "CERCANIAS") return <Train {...props} />;
   return <Bus {...props} />;
 }
 
@@ -24,7 +24,7 @@ export function RouteChip({ route, className }: { route: Pick<TransportRoute, "i
 
 export function RouteCard({ route, className }: { route: TransportRoute; className?: string }) {
   return (
-    <Link href={`/transporte/lineas/${encodeURIComponent(route.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10 card-hover", className)}>
+    <Link href={`/transporte/lineas/${encodeURIComponent(route.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <RouteChip route={route} className="h-8 min-w-10 text-sm" />
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{route.long_name}</p>
@@ -39,7 +39,7 @@ export function RouteCard({ route, className }: { route: TransportRoute; classNa
 
 export function StopCard({ stop, distance, className }: { stop: TransportStop; distance?: number; className?: string }) {
   return (
-    <Link href={`/transporte/paradas/${encodeURIComponent(stop.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10 card-hover", className)}>
+    <Link href={`/transporte/paradas/${encodeURIComponent(stop.id)}`} className={cn("flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <div className={cn("flex size-9 shrink-0 items-center justify-center rounded-full", KIND_COLOR[stop.kind])}>{kindIcon(stop.kind)}</div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{stop.name}</p>
@@ -50,7 +50,7 @@ export function StopCard({ stop, distance, className }: { stop: TransportStop; d
       </div>
       {distance !== undefined ? (
         <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground">
-          <MapPin className="size-3.5" aria-hidden /> {formatDistance(distance)}
+          <MapPin className="size-3.5" weight="duotone" aria-hidden /> {formatDistance(distance)}
         </span>
       ) : null}
     </Link>
@@ -61,7 +61,7 @@ export function AlertCard({ alert, className }: { alert: TransportAlert; classNa
   return (
     <article className={cn("rounded-2xl border border-sun/40 bg-sun/10 p-3", className)}>
       <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
+        <Warning className="mt-0.5 size-4 shrink-0 text-sun-ink" weight="duotone" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-medium">{alert.title}</p>
           {alert.body ? <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{alert.body}</p> : null}

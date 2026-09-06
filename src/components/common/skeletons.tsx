@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function CardSkeleton({ ratio = "aspect-[4/3]" }: { ratio?: string }) {
   return (
-    <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+    <div className="overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
       <Skeleton className={`${ratio} w-full rounded-none`} />
       <div className="space-y-2 p-3">
         <Skeleton className="h-3 w-1/3" />

@@ -29,7 +29,7 @@ export function FavoritesList() {
       {groups.map((g) => (
         <section key={g.type}>
           <h2 className="mb-2 text-lg font-semibold">{LABEL[g.type]} <span className="text-sm font-normal text-muted-foreground">({g.items.length})</span></h2>
-          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10">
+          <ul className="divide-y divide-border overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
             {g.items.map((f) => (
               <li key={`${f.type}-${f.id}`} className="flex items-center gap-3 px-4 py-3">
                 <Link href={HREF[f.type](f.slug)} className="min-w-0 flex-1">

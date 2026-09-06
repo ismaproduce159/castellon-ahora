@@ -50,7 +50,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
           <h2 id="como-funciona" className="text-xl font-semibold">Cómo funciona</h2>
           <ol className="mt-3 grid gap-3 sm:grid-cols-3">
             {STEPS.map((s) => (
-              <li key={s.n} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+              <li key={s.n} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
                 <span className="inline-flex size-8 items-center justify-center rounded-full bg-sea text-sm font-bold text-white">{s.n}</span>
                 <h3 className="mt-2 font-semibold">{s.title}</h3>
                 <p className="text-sm text-muted-foreground">{s.text}</p>
@@ -63,7 +63,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
           <h2 id="ventajas" className="text-xl font-semibold">Qué obtienes</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {BENEFITS.map(([Icon, t, d]) => (
-              <div key={t} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+              <div key={t} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
                 <Icon className="size-6 text-sun-ink" aria-hidden />
                 <h3 className="mt-2 font-semibold">{t}</h3>
                 <p className="text-sm text-muted-foreground">{d}</p>
@@ -72,7 +72,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
           </div>
         </section>
 
-        <section id="buscar" className="rounded-3xl bg-card p-6 ring-1 ring-foreground/10">
+        <section id="buscar" className="rounded-3xl bg-card p-6 ring-1 ring-foreground/[0.07] shadow-sm">
           <h2 className="text-xl font-semibold">{linked ? `Solicitar el control de «${linked.name}»` : "Busca tu negocio y solicita el control de la ficha"}</h2>
           {!linked ? (
             <form action="/negocios#buscar" className="mt-3 flex max-w-lg gap-2" role="search">
@@ -86,7 +86,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
             <p className="mt-1 text-sm text-muted-foreground"><Link href={`/lugares/${linked.slug}`} className="underline">Ver la ficha pública</Link> · <Link href="/negocios#buscar" className="underline">No es mi negocio</Link></p>
           )}
           {q.length >= 2 && !linked ? (
-            <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-foreground/10">
+            <ul className="mt-3 divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-foreground/[0.07] shadow-sm">
               {matches.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
                   <div className="min-w-0"><p className="truncate font-medium">{m.name}</p><p className="truncate text-xs text-muted-foreground">{[m.address, m.district].filter(Boolean).join(" · ")}</p></div>
@@ -110,7 +110,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
               { name: "Agencia", price: "Próximamente", note: "para inmobiliarias", items: ["Hasta 100 anuncios", "Perfil de agencia verificada", "Leads centralizados"] },
               { name: "Premium", price: "Próximamente", note: "máxima visibilidad", items: ["Destacado en portada y categoría", "Publicidad geolocalizada", "Soporte dedicado"] },
             ].map((p) => (
-              <div key={p.name} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+              <div key={p.name} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
                 <p className="text-xs font-semibold tracking-widest text-sea uppercase">{p.name}</p>
                 <p className="text-2xl font-bold">{p.price}</p>
                 <p className="text-xs text-muted-foreground">{p.note}</p>
@@ -122,7 +122,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
 
         <section aria-labelledby="faq">
           <h2 id="faq" className="text-xl font-semibold">Preguntas frecuentes</h2>
-          <div className="mt-3 divide-y divide-border rounded-2xl bg-card ring-1 ring-foreground/10">
+          <div className="mt-3 divide-y divide-border rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
             {FAQ.map((f) => (
               <details key={f.question} className="group px-4 py-3">
                 <summary className="cursor-pointer list-none font-medium">{f.question}</summary>

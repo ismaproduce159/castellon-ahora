@@ -16,7 +16,7 @@ export default async function AdminBusinessesPage() {
         <p className="text-sm text-muted-foreground">Proceso: solicitud → verificación (llamar/escribir al negocio) → aprobación. Al aprobar se crea el negocio, se vincula la ficha y se marca verificada.</p>
         <ul className="space-y-2">
           {claims.map((c, i) => (
-            <li key={c.id} className="rounded-xl bg-card p-3 ring-1 ring-foreground/10 text-sm">
+            <li key={c.id} className="rounded-xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm text-sm">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium">{c.business_name} {places[i] ? <span className="text-xs text-muted-foreground">→ ficha «{places[i]!.name}»</span> : <span className="text-xs text-muted-foreground">(sin ficha; crear en Lugares)</span>}</p>
@@ -38,7 +38,7 @@ export default async function AdminBusinessesPage() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Alertas de alquiler ({alerts.length})</h2>
         <p className="text-xs text-muted-foreground">Arquitectura preparada: el envío automático se activa con el proveedor de notificaciones (RESEND_API_KEY).</p>
-        <ul className="space-y-1 text-sm">{alerts.map((a) => <li key={a.id} className="rounded-lg bg-card px-3 py-1.5 ring-1 ring-foreground/10">{a.email} · {a.zone_slug ?? "cualquier zona"} · {a.max_price ? `≤ ${a.max_price} €` : "sin tope"} · {a.min_bedrooms ?? 0}+ hab · {a.property_type ?? "cualquier tipo"}</li>)}</ul>
+        <ul className="space-y-1 text-sm">{alerts.map((a) => <li key={a.id} className="rounded-lg bg-card px-3 py-1.5 ring-1 ring-foreground/[0.07] shadow-sm">{a.email} · {a.zone_slug ?? "cualquier zona"} · {a.max_price ? `≤ ${a.max_price} €` : "sin tope"} · {a.min_bedrooms ?? 0}+ hab · {a.property_type ?? "cualquier tipo"}</li>)}</ul>
       </section>
     </div>
   );

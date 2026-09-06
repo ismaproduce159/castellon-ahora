@@ -29,7 +29,7 @@ export default function ExplorePage() {
             const Icon = s.icon;
             return (
               <li key={s.href}>
-                <Link href={s.href} className="flex h-full items-start gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition hover:bg-muted/40">
+                <Link href={s.href} className="flex h-full items-start gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm transition hover:bg-muted/40">
                   <span className={`inline-flex size-11 shrink-0 items-center justify-center rounded-xl ${s.tone}`}><Icon size={24} weight="duotone" aria-hidden /></span>
                   <span><span className="block font-semibold">{s.title}</span><span className="block text-sm text-muted-foreground">{s.text}</span></span>
                 </Link>

@@ -109,7 +109,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
         {g.faq ? (
           <section className="space-y-2">
             <h2 className="text-xl font-semibold sm:text-2xl">Preguntas frecuentes</h2>
-            <div className="divide-y divide-border rounded-2xl bg-card ring-1 ring-foreground/10">
+            <div className="divide-y divide-border rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm">
               {g.faq.map((f) => (
                 <details key={f.question} className="px-4 py-3">
                   <summary className="cursor-pointer list-none font-medium">{f.question}</summary>
@@ -135,7 +135,7 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {others.map((o) => (
               <li key={o.slug}>
-                <Link href={`/guias/${o.slug}`} className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10 hover:bg-muted/40">
+                <Link href={`/guias/${o.slug}`} className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm hover:bg-muted/40">
                   {o.image ? <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted"><Image src={o.image.url} alt="" fill sizes="64px" className="object-cover" /></span> : null}
                   <span><p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{o.eyebrow}</p><p className="font-medium">{o.title}</p></span>
                 </Link>

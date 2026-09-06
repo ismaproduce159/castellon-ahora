@@ -183,7 +183,7 @@ export async function TransportSection() {
   return (
     <Section title="Transporte" subtitle="Próximas salidas por parada, trenes en directo y avisos oficiales" href="/transporte" linkLabel="Ver todo el transporte">
       <div className="container-app grid gap-3 md:grid-cols-3">
-        <form action="/transporte" method="get" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+        <form action="/transporte" method="get" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
           <h3 className="inline-flex items-center gap-2 font-semibold"><Bus className="size-4 text-sea" aria-hidden /> ¿Cuándo pasa mi bus o TRAM?</h3>
           <p className="mt-1 text-sm text-muted-foreground">Busca tu parada y verás las próximas salidas con cuenta atrás.</p>
           <div className="mt-3 flex gap-2">
@@ -192,7 +192,7 @@ export async function TransportSection() {
           </div>
           <Link href="/transporte" className="mt-2 inline-block text-xs font-semibold text-sea hover:underline">Paradas cerca de mí →</Link>
         </form>
-        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
           <div className="flex items-center justify-between">
             <h3 className="inline-flex items-center gap-2 font-semibold"><TramFront className="size-4 text-coral" aria-hidden /> TRAM</h3>
             <Link href="/transporte/tram" className="text-xs font-semibold text-sea">Ver líneas</Link>

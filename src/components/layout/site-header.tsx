@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Heart, PlusCircle } from "lucide-react";
+import { Heart, PlusCircle } from "@phosphor-icons/react/dist/ssr";
 import { Logo, LogoMark } from "@/components/common/logo";
 import { LocaleSwitcher } from "@/components/common/locale-switcher";
 import { HeaderSearch } from "@/components/layout/header-search";
@@ -38,10 +38,10 @@ export function SiteHeader({ dict, locale }: { dict: Dictionary; locale: Locale 
             <LocaleSwitcher current={locale} />
           </div>
           <Link href="/favoritos" aria-label={dict.nav.favorites} className="hidden size-9 items-center justify-center rounded-full hover:bg-muted sm:inline-flex">
-            <Heart className="size-5" aria-hidden />
+            <Heart className="size-5" weight="duotone" aria-hidden />
           </Link>
           <Link href="/publicar-alquiler" className="hidden items-center gap-1.5 rounded-full bg-sun px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:brightness-105 sm:inline-flex">
-            <PlusCircle className="size-4" aria-hidden /> {dict.nav.publish}
+            <PlusCircle className="size-4" weight="fill" aria-hidden /> {dict.nav.publish}
           </Link>
         </div>
       </div>

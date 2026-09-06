@@ -89,7 +89,7 @@ export function LiveTransportMap({ kind, stops = [], line, className, refreshMs 
       {snap?.vehicles.length ? (
         <ul className="grid gap-1.5 sm:grid-cols-2">
           {snap.vehicles.slice(0, 12).map((v) => (
-            <li key={v.id} className="flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm ring-1 ring-foreground/10">
+            <li key={v.id} className="flex items-center gap-2 rounded-xl bg-card px-3 py-2 text-sm ring-1 ring-foreground/[0.07] shadow-sm">
               <span className="inline-flex h-6 min-w-8 items-center justify-center rounded-md px-1.5 text-xs font-bold text-white" style={{ backgroundColor: v.route_color ?? "#7b2d8e" }}>{v.route_short_name ?? "•"}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">→ {destination(v) ?? TRANSPORT_KIND_LABELS[v.kind]}</span>

@@ -17,9 +17,9 @@ export default async function PublishRentalPage() {
       <div className="container-app max-w-3xl">
         <RentalWizard zones={zones} />
         <div className="mt-6 grid gap-3 text-sm text-muted-foreground sm:grid-cols-3">
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="font-semibold text-foreground">Gratis para particulares</p>Publica sin coste. Planes para inmobiliarias próximamente.</div>
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="font-semibold text-foreground">Contacto directo</p>Los interesados te escriben por WhatsApp, teléfono o formulario.</div>
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="font-semibold text-foreground">Privacidad</p>Ubicación aproximada por defecto y sin datos innecesarios.</div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="font-semibold text-foreground">Gratis para particulares</p>Publica sin coste. Planes para inmobiliarias próximamente.</div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="font-semibold text-foreground">Contacto directo</p>Los interesados te escriben por WhatsApp, teléfono o formulario.</div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="font-semibold text-foreground">Privacidad</p>Ubicación aproximada por defecto y sin datos innecesarios.</div>
         </div>
       </div>
     </>

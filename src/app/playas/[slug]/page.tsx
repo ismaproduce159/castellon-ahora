@@ -70,7 +70,7 @@ export default async function BeachDetailPage({ params }: PageProps<"/playas/[sl
             {rows.map((r) => {
               const Icon = r.icon;
               return (
-                <div key={r.label} className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10">
+                <div key={r.label} className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
                   <Icon className="mt-0.5 size-4 shrink-0 text-sea" aria-hidden />
                   <div>
                     <dt className="text-xs text-muted-foreground">{r.label}</dt>

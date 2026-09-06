@@ -77,7 +77,7 @@ export default async function RentalDetailPage({ params }: PageProps<"/alquilere
           <dl className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-4">
             {[[BedDouble, "Habitaciones", r.bedrooms], [Bath, "Baños", r.bathrooms], [Ruler, "Superficie", r.area_m2 !== null ? `${r.area_m2} m²` : null], [Building2, "Planta", r.floor]].map(([Icon, label, value], i) => {
               const I = Icon as typeof BedDouble;
-              return <div key={i} className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><dt className="inline-flex items-center gap-1 text-xs text-muted-foreground"><I className="size-3.5" aria-hidden /> {label as string}</dt><dd className="text-sm font-semibold">{(value as string | number | null) ?? "—"}</dd></div>;
+              return <div key={i} className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><dt className="inline-flex items-center gap-1 text-xs text-muted-foreground"><I className="size-3.5" aria-hidden /> {label as string}</dt><dd className="text-sm font-semibold">{(value as string | number | null) ?? "—"}</dd></div>;
             })}
           </dl>
           {active.length ? <ul className="mt-4 flex flex-wrap gap-2">{active.map(([k, label]) => <li key={k} className="inline-flex items-center gap-1 rounded-full bg-pine/10 px-3 py-1 text-xs font-medium text-pine"><Check className="size-3.5" aria-hidden /> {label}</li>)}</ul> : null}
@@ -95,7 +95,7 @@ export default async function RentalDetailPage({ params }: PageProps<"/alquilere
           </div>
         </div>
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
             <p className="text-xs text-muted-foreground">{r.owner_type === "AGENCY" ? "Inmobiliaria" : r.owner_type === "BUSINESS" ? "Empresa" : r.owner_type === "ADMIN" ? "Publicado por la plataforma" : "Particular"}</p>
             <p className="font-semibold">{r.agency_name ?? r.contact_name}</p>
             <div className="mt-3 grid gap-2">

@@ -54,7 +54,7 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
           const bPromos = promotions.filter((p) => p.business_id === b.id);
           const limits = PLAN_LIMITS[b.plan];
           return (
-            <section key={b.id} className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
+            <section key={b.id} className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/[0.07] shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div><h2 className="text-xl font-semibold">{b.name}</h2><p className="text-xs text-muted-foreground">Plan {b.plan} · {limits.promotions} promociones · {limits.rentals} anuncios{b.plan_expires_at ? ` · vence ${b.plan_expires_at.slice(0, 10)}` : ""}</p></div>
                 {billing.enabled ? <form action="/api/billing/checkout" method="post" className="text-xs"><span className="text-muted-foreground">Mejora tu plan desde la API de pagos (activada).</span></form> : <span className="rounded-full bg-muted px-3 py-1 text-xs">Pagos: próximamente</span>}

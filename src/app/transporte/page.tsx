@@ -79,7 +79,7 @@ export default async function TransportPage({ searchParams }: PageProps<"/transp
             <LiveTransportMap kind={liveKinds.length === 1 ? liveKinds[0] : undefined} initial={live ?? undefined} stops={[]} />
             <div className="space-y-3">
               <h3 className="text-sm font-semibold">Avisos de servicio</h3>
-              {alerts.length ? <div className="grid gap-2">{alerts.slice(0, 4).map((a) => <AlertCard key={a.id} alert={a} />)}</div> : <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/10">Sin avisos publicados por TUCS o Renfe ahora mismo.</p>}
+              {alerts.length ? <div className="grid gap-2">{alerts.slice(0, 4).map((a) => <AlertCard key={a.id} alert={a} />)}</div> : <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground ring-1 ring-foreground/[0.07] shadow-sm">Sin avisos publicados por TUCS o Renfe ahora mismo.</p>}
             </div>
           </div>
         </section>
@@ -87,17 +87,17 @@ export default async function TransportPage({ searchParams }: PageProps<"/transp
         <section aria-labelledby="modos">
           <h2 id="modos" className="mb-3 text-xl font-semibold sm:text-2xl">Líneas</h2>
           <div className="grid gap-3 sm:grid-cols-3">
-            <Link href="/transporte/tram" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 card-hover">
+            <Link href="/transporte/tram" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm card-hover">
               <Tram size={28} weight="duotone" className="text-coral" aria-hidden />
               <h3 className="mt-2 font-semibold">TRAM de Castelló</h3>
               <p className="text-sm text-muted-foreground">{tram.length ? `${tram.length} líneas: ${tram.map((r) => r.short_name).join(", ")}` : "Horarios no disponibles"}</p>
             </Link>
-            <Link href="/transporte/autobuses" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 card-hover">
+            <Link href="/transporte/autobuses" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm card-hover">
               <Bus size={28} weight="duotone" className="text-sea" aria-hidden />
               <h3 className="mt-2 font-semibold">Autobuses</h3>
               <p className="text-sm text-muted-foreground">{summary ? `${summary.counts.URBANO} urbanas · ${summary.counts.INTERURBANO} interurbanas` : "—"}</p>
             </Link>
-            <Link href={cercanias[0] ? `/transporte/lineas/${encodeURIComponent(cercanias[0].id)}` : "https://www.renfe.com/es/es/cercanias/cercanias-valencia"} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10 card-hover">
+            <Link href={cercanias[0] ? `/transporte/lineas/${encodeURIComponent(cercanias[0].id)}` : "https://www.renfe.com/es/es/cercanias/cercanias-valencia"} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm card-hover">
               <Train size={28} weight="duotone" className="text-[#7b2d8e]" aria-hidden />
               <h3 className="mt-2 font-semibold">Cercanías C6</h3>
               <p className="text-sm text-muted-foreground">Castelló – Vila-real – Borriana – Nules – Sagunt – València. Estaciones, horarios y trenes en directo.</p>

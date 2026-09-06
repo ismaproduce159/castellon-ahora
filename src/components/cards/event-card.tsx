@@ -19,7 +19,7 @@ export function eventCategoryLabel(c: string) {
 export function EventCard({ event, className, compact = false, priority = false }: { event: Event; className?: string; compact?: boolean; priority?: boolean }) {
   const dateLabel = event.end_date && event.end_date !== event.start_date ? `${formatDate(event.start_date)} – ${formatDate(event.end_date)}` : formatDate(event.start_date, "es", { weekday: "long", day: "numeric", month: "long" });
   return (
-    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 card-hover", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <Link href={`/eventos/${event.slug}`} className="absolute inset-0 z-10" aria-label={event.title} />
       <div className={cn("relative bg-muted", compact ? "aspect-[16/9]" : "aspect-[4/3]")}>
         {event.image_url ? (

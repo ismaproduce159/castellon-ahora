@@ -49,7 +49,7 @@ export default async function WeatherPage() {
               <h2 className="mb-2 text-lg font-semibold">Previsión 7 días</h2>
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {weather.days.map((d) => (
-                  <li key={d.date} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10">
+                  <li key={d.date} className="flex items-center gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
                     <div className="text-sea">{skyIcon(d.sky, "size-8")}</div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold capitalize">{formatDate(d.date, "es", { weekday: "long", day: "numeric" })}</p>

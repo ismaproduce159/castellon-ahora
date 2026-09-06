@@ -12,7 +12,7 @@ export function RentalAlertForm() {
   if (state === "done") return <p className="rounded-2xl bg-pine/10 p-4 text-sm text-pine">Alerta guardada. Te avisaremos cuando publiquemos anuncios que encajen.</p>;
   return (
     <form
-      className="flex flex-col gap-2 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:flex-row sm:items-center"
+      className="flex flex-col gap-2 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm sm:flex-row sm:items-center"
       onSubmit={async (e) => {
         e.preventDefault();
         setState("loading");

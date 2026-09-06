@@ -62,6 +62,21 @@ tests/                 Vitest + fixtures reales
 
 Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), placeholder del botón «Cerca de mí» durante la hidratación (CLS 0,17 → 0), token `sun-ink` para texto naranja pequeño (contraste ≥ 4,5:1), `hreflang` del valenciano como `ca-ES-valencia` y `h2` en los listados. La portada se queda en 91 porque la imagen LCP pertenece a la sección de eventos de hoy, que llega por streaming (Suspense) y el navegador la descubre ~2 s después del HTML inicial; es el coste de servir la agenda en tiempo real y se acepta.
 
+## Transporte en tiempo real (fase 25)
+
+- `src/lib/realtime/gtfs-rt.ts`: parser GTFS-RT JSON (camelCase o snake_case) para `vehicle_positions` y `trip_updates`, con caché en proceso de 20 s y feeds configurables por entorno (`RENFE_GTFS_RT_*` activos por defecto; `URBAN_GTFS_RT_*` y `GVA_GTFS_RT_*` a la espera de que TUCS y la GVA publiquen).
+- `src/lib/data/realtime.ts`: `getLiveVehicles()` cruza los vehículos con `transport_trips` (solo nuestros viajes) y añade línea, destino, parada y retraso; `applyRealtime()` aplica a las salidas programadas el retraso de la parada (o el último conocido / global) y las cancelaciones.
+- API: `GET /api/transport/realtime?kind=` (s-maxage 15) y `GET /api/transport/stops/[id]/departures` con `realtime`, `delay_seconds`, `expected_time`, `cancelled`.
+- UI: `LiveTransportMap` (mapa MapLibre con vehículos, refresco 20 s, pausa en pestaña oculta, sin re-encajar) en `/transporte` y en las líneas con feed RT; `LiveDepartures` (refresco 30 s, cuenta atrás, hora prevista tachando la programada) en cada parada, con HTML inicial servido desde el servidor.
+- Navegación: Transporte segundo en la cabecera y pestaña propia en la barra inferior; `/explorar` agrupa el resto. Portada: tarjeta «Cercanías C6 en directo» con el recuento real.
+- Límite honesto: el bus urbano no tiene tiempo real oficial; la web lo dice así y muestra horario programado + avisos de TUCS. En cuanto exista un feed, basta la variable de entorno.
+
+## Identidad visual (fase 25)
+
+- Fotografía real con licencia libre en la portada (Plaça Major, CC BY-SA) y en fichas/guías; placeholders por categoría con iconos Phosphor duotone donde no hay foto verificada.
+- Iconografía Phosphor (duotone/fill) en navegación, cabecera, transporte, badges y placeholders; Lucide se mantiene en el resto hasta completar la migración.
+- Tarjetas con anillo suave (`ring-foreground/[0.07]`) y sombra sutil; badge «EXCLUSIVO WEB» sólido en `sun-ink` (sin degradados ni destellos).
+
 ## Fotos libres (fase 24b)
 
 - `src/lib/images/wikimedia.ts`: `findFreeImage()` resuelve una foto libre por referencia OSM (`wikimedia_commons`, `image` de Commons, `wikidata` → P18) o por búsqueda en Wikidata con verificación de coordenadas (≤ 400 m); `resolveCommonsFile()` acepta solo licencias libres y devuelve miniatura de 1200 px, autor, licencia y enlace.

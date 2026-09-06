@@ -38,9 +38,9 @@ export default async function AdminOutreachPage({ searchParams }: PageProps<"/ad
         <h1 className="text-2xl font-semibold">Captación de negocios</h1>
         <p className="text-sm text-muted-foreground">Fichas publicadas con datos abiertos que ningún negocio ha reclamado todavía. Prioridad: hostelería con teléfono o web. El argumento es honesto: la ficha ya existe, reclamarla es gratis y las promociones «exclusivo web» se miden.</p>
         <div className="grid gap-2 sm:grid-cols-3">
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="text-xs text-muted-foreground">Fichas en categorías prioritarias</p><p className="text-2xl font-semibold">{totals.total}</p></div>
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="text-xs text-muted-foreground">Reclamadas</p><p className="text-2xl font-semibold">{totals.claimed}</p></div>
-          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10"><p className="text-xs text-muted-foreground">Contactables (sin reclamar, con teléfono o web)</p><p className="text-2xl font-semibold">{totals.contactable}</p></div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="text-xs text-muted-foreground">Fichas en categorías prioritarias</p><p className="text-2xl font-semibold">{totals.total}</p></div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="text-xs text-muted-foreground">Reclamadas</p><p className="text-2xl font-semibold">{totals.claimed}</p></div>
+          <div className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm"><p className="text-xs text-muted-foreground">Contactables (sin reclamar, con teléfono o web)</p><p className="text-2xl font-semibold">{totals.contactable}</p></div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {summary.map((s) => (
@@ -66,7 +66,7 @@ export default async function AdminOutreachPage({ searchParams }: PageProps<"/ad
             const m = outreachFor(p, { senderName: sender || undefined });
             const wa = p.phone ? `https://wa.me/${p.phone.replace(/\D/g, "")}?text=${encodeURIComponent(m.whatsapp)}` : null;
             return (
-              <li key={p.id} className="rounded-xl bg-card p-3 text-sm ring-1 ring-foreground/10">
+              <li key={p.id} className="rounded-xl bg-card p-3 text-sm ring-1 ring-foreground/[0.07] shadow-sm">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="font-medium">{p.name}</p>
@@ -92,7 +92,7 @@ export default async function AdminOutreachPage({ searchParams }: PageProps<"/ad
         <p className="text-xs text-muted-foreground">Sustituye [NOMBRE DEL NEGOCIO] y usa el enlace de reclamación de cada ficha. Nunca prometas posicionamiento ni cifras de visitas que no tengamos.</p>
         <div className="grid gap-3 lg:grid-cols-3">
           {[["WhatsApp", generic.whatsapp], ["Email", `Asunto: ${generic.emailSubject}\n\n${generic.email}`], ["Visita en persona", generic.visit]].map(([title, text]) => (
-            <div key={title} className="flex flex-col rounded-2xl bg-card p-3 ring-1 ring-foreground/10">
+            <div key={title} className="flex flex-col rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
               <div className="flex items-center justify-between gap-2"><h3 className="font-medium">{title}</h3><CopyButton text={text} /></div>
               <pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-muted-foreground">{text}</pre>
             </div>

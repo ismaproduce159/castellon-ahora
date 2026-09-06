@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export function BeachCard({ beach, className }: { beach: Beach; className?: string }) {
   return (
-    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 card-hover", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <Link href={`/playas/${beach.slug}`} className="absolute inset-0 z-10" aria-label={beach.name} />
       <div className="relative aspect-[16/10] bg-muted">
         {beach.image_url ? (

@@ -14,7 +14,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Promociones</h1>
-      <form action={savePromotionAction} className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/10 sm:grid-cols-2">
+      <form action={savePromotionAction} className="grid gap-3 rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm sm:grid-cols-2">
         <h2 className="font-semibold sm:col-span-2">{editing ? `Editar: ${editing.title}` : "Nueva promoción"}</h2>
         {editing ? <input type="hidden" name="id" value={editing.id} /> : null}
         <label className="text-sm">Negocio *<input name="business_name" required defaultValue={editing?.business_name} className={input} /></label>
@@ -48,7 +48,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
       </form>
       <ul className="space-y-2">
         {promos.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/10">
+          <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-card px-3 py-2 ring-1 ring-foreground/[0.07] shadow-sm">
             <div className="min-w-0"><p className="font-medium"><Link href={`/promociones/${p.slug}`} className="hover:underline">{p.title}</Link> {p.is_demo ? <span className="rounded bg-destructive/10 px-1.5 text-[10px] text-destructive">DEMO</span> : null}</p><p className="text-xs text-muted-foreground">{p.business_name} · {describeDiscount(p)} · {p.current_redemptions} canjes{p.maximum_redemptions ? `/${p.maximum_redemptions}` : ""}</p></div>
             <div className="flex items-center gap-2 text-xs">
               <span className="rounded-full bg-muted px-2 py-0.5 font-semibold">{p.status}</span>

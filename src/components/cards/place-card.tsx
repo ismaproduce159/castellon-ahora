@@ -14,7 +14,7 @@ export function placeCategoryLabel(slug: string) {
 
 export function PlaceCard({ place, distance, className }: { place: Place; distance?: number; className?: string }) {
   return (
-    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 card-hover", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm card-hover", className)}>
       <Link href={`/lugares/${place.slug}`} className="absolute inset-0 z-10" aria-label={place.name} />
       <div className="relative aspect-[4/3] bg-muted">
         {place.image_url ? (

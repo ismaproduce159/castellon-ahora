@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function NewsCard({ news, className, horizontal = false }: { news: News; className?: string; horizontal?: boolean }) {
   return (
-    <article className={cn("group relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 card-hover", horizontal ? "flex gap-3 p-3" : "flex flex-col", className)}>
+    <article className={cn("group relative overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm card-hover", horizontal ? "flex gap-3 p-3" : "flex flex-col", className)}>
       <div className={cn("relative shrink-0 bg-muted", horizontal ? "size-24 rounded-xl" : "aspect-[16/9]")}>
         {news.image_url ? (
           <Image src={news.image_url} alt="" fill sizes={horizontal ? "96px" : "(max-width: 640px) 80vw, 33vw"} className={cn("object-cover", horizontal && "rounded-xl")} />

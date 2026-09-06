@@ -47,7 +47,7 @@ export function PromoClaim({ promotionId, offer, businessName, endAt, conditions
   };
 
   return (
-    <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+    <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
       {state !== "done" ? (
         <>
           <p className="text-sm text-muted-foreground">Genera tu código personal para <strong className="text-foreground">{offer}</strong> en {businessName}.</p>

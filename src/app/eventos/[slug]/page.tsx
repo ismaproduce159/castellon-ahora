@@ -74,7 +74,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
           <FreshnessIndicator className="mt-2" date={event.scraped_at} sourceName={event.source_name} sourceUrl={event.source_url} />
         </div>
         <aside className="space-y-4">
-          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
+          <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
             <dl className="space-y-3 text-sm">
               <div className="flex gap-3">
                 <CalendarDays className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />

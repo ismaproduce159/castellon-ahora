@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CalendarDays, Key, Sun, Tag, Umbrella, UtensilsCrossed } from "lucide-react";
+import { Bus, CalendarBlank, ForkKnife, Key, Sun, Tag, Umbrella } from "@phosphor-icons/react/dist/ssr";
 import { SearchBar } from "@/components/common/search-bar";
 import { BlockSkeleton, RowSkeleton } from "@/components/common/skeletons";
 import { BeachesSection, FeaturedPlacesSection, FreePlansSection, GraoSection, LatestRentalsSection, MapCta, NewsSection, PromotionsSection, TodayEventsSection, TransportSection, WeatherSection, WeekendSection } from "@/components/home/sections";
@@ -13,20 +13,31 @@ import { Section } from "@/components/common/section";
 
 const QUICK = [
   { href: "/eventos?when=today", label: "Hoy", icon: Sun },
-  { href: "/restaurantes", label: "Comer", icon: UtensilsCrossed },
-  { href: "/eventos", label: "Eventos", icon: CalendarDays },
+  { href: "/transporte", label: "Transporte", icon: Bus },
+  { href: "/restaurantes", label: "Comer", icon: ForkKnife },
+  { href: "/eventos", label: "Eventos", icon: CalendarBlank },
+  { href: "/playas", label: "Playas", icon: Umbrella },
   { href: "/promociones", label: "Promos", icon: Tag },
   { href: "/alquileres", label: "Alquileres", icon: Key },
-  { href: "/playas", label: "Playas", icon: Umbrella },
 ];
+
+/** Foto de portada: Plaça Major y Ayuntamiento de Castelló (Joanbanjo, CC BY-SA 3.0, Wikimedia Commons). */
+const HERO_PHOTO = {
+  url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG/1920px-Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG",
+  credit: "Joanbanjo · CC BY-SA 3.0 · Wikimedia Commons",
+  credit_url: "https://commons.wikimedia.org/wiki/File:Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG",
+};
 
 export default async function HomePage() {
   const dict = await getDictionary();
   const { today } = getTodayInCastellon();
   return (
     <>
-      <section className="gradient-sea text-white">
-        <div className="container-app pt-8 pb-10 sm:pt-14 sm:pb-16">
+      <section className="relative isolate overflow-hidden text-white">
+        <Image src={HERO_PHOTO.url} alt="Plaça Major de Castelló de la Plana con el Ayuntamiento y la fuente" fill priority sizes="100vw" className="object-cover object-[center_35%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-sea-deep/95 via-sea-deep/75 to-sea-deep/35" aria-hidden />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-sea-deep/60 to-transparent" aria-hidden />
+        <div className="container-app relative pt-8 pb-10 sm:pt-14 sm:pb-16">
           <p className="text-xs font-semibold tracking-widest text-white/70 uppercase">
             {CITY.name} · {formatDate(today, "es", { weekday: "long", day: "numeric", month: "long" })}
           </p>
@@ -41,13 +52,14 @@ export default async function HomePage() {
               return (
                 <li key={q.href} className="shrink-0">
                   <Link href={q.href} className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-sm font-medium backdrop-blur transition hover:bg-white/20">
-                    <Icon className="size-4" aria-hidden /> {q.label}
+                    <Icon size={16} weight="duotone" aria-hidden /> {q.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
         </div>
+        <p className="absolute right-3 bottom-1.5 text-[10px] text-white/70">Foto: <a href={HERO_PHOTO.credit_url} target="_blank" rel="noopener noreferrer" className="underline">{HERO_PHOTO.credit}</a></p>
       </section>
 
       <Suspense fallback={<div className="container-app py-2"><BlockSkeleton className="h-28" /></div>}>
@@ -85,7 +97,7 @@ export default async function HomePage() {
           <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-5">
             {GUIDES.map((g) => (
               <li key={g.slug} className="w-[70vw] shrink-0 sm:w-auto">
-                <Link href={`/guias/${g.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 transition hover:bg-muted/40">
+                <Link href={`/guias/${g.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm transition hover:bg-muted/40">
                   {g.image ? <span className="relative block aspect-[16/9] bg-muted"><Image src={g.image.url} alt="" fill sizes="(max-width: 640px) 70vw, 20vw" className="object-cover" /></span> : null}
                   <span className="flex flex-1 flex-col p-3">
                     <span className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{g.eyebrow}</span>

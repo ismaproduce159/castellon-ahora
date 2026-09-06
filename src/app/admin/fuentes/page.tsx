@@ -17,7 +17,7 @@ export default async function AdminSourcesPage() {
       </div>
       <ul className="grid gap-2 md:grid-cols-2">
         {health.map((h) => (
-          <li key={h.source.id} className="rounded-2xl bg-card p-3 ring-1 ring-foreground/10">
+          <li key={h.source.id} className="rounded-2xl bg-card p-3 ring-1 ring-foreground/[0.07] shadow-sm">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0"><p className="font-medium">{h.source.name}</p><p className="text-xs text-muted-foreground">{h.source.kind} · cada {h.source.frequency_minutes || "—"} min · {h.source.licence ?? ""}</p></div>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${STATUS_COLOR[h.status]}`}>{h.status.replace("_", " ")}</span>
@@ -30,11 +30,11 @@ export default async function AdminSourcesPage() {
       </ul>
       <section>
         <h2 className="text-lg font-semibold">Ejecuciones recientes</h2>
-        <div className="mt-2 overflow-x-auto rounded-2xl bg-card ring-1 ring-foreground/10"><table className="w-full text-xs"><thead><tr className="text-left text-muted-foreground"><th className="p-2">Fuente</th><th className="p-2">Estado</th><th className="p-2">Inicio</th><th className="p-2">Duración</th><th className="p-2">Obt./Cre./Act./Err.</th><th className="p-2">Por</th></tr></thead><tbody>{runs.map((r) => <tr key={r.id} className="border-t border-border"><td className="p-2">{r.source_id}</td><td className="p-2">{r.status}</td><td className="p-2">{formatDateTime(r.started_at)}</td><td className="p-2">{r.duration_ms ?? "—"} ms</td><td className="p-2">{r.items_fetched}/{r.items_created}/{r.items_updated}/{r.error_count}</td><td className="p-2">{r.triggered_by}</td></tr>)}</tbody></table></div>
+        <div className="mt-2 overflow-x-auto rounded-2xl bg-card ring-1 ring-foreground/[0.07] shadow-sm"><table className="w-full text-xs"><thead><tr className="text-left text-muted-foreground"><th className="p-2">Fuente</th><th className="p-2">Estado</th><th className="p-2">Inicio</th><th className="p-2">Duración</th><th className="p-2">Obt./Cre./Act./Err.</th><th className="p-2">Por</th></tr></thead><tbody>{runs.map((r) => <tr key={r.id} className="border-t border-border"><td className="p-2">{r.source_id}</td><td className="p-2">{r.status}</td><td className="p-2">{formatDateTime(r.started_at)}</td><td className="p-2">{r.duration_ms ?? "—"} ms</td><td className="p-2">{r.items_fetched}/{r.items_created}/{r.items_updated}/{r.error_count}</td><td className="p-2">{r.triggered_by}</td></tr>)}</tbody></table></div>
       </section>
       <section>
         <h2 className="text-lg font-semibold">Errores recientes</h2>
-        <ul className="mt-2 space-y-1 text-xs">{errors.map((e) => <li key={e.id} className="rounded-lg bg-card px-3 py-1.5 ring-1 ring-foreground/10"><span className="font-semibold">{e.source_id}</span> · {formatDateTime(e.created_at)} · {e.level}: {e.message}</li>)}{!errors.length ? <li className="text-muted-foreground">Sin errores.</li> : null}</ul>
+        <ul className="mt-2 space-y-1 text-xs">{errors.map((e) => <li key={e.id} className="rounded-lg bg-card px-3 py-1.5 ring-1 ring-foreground/[0.07] shadow-sm"><span className="font-semibold">{e.source_id}</span> · {formatDateTime(e.created_at)} · {e.level}: {e.message}</li>)}{!errors.length ? <li className="text-muted-foreground">Sin errores.</li> : null}</ul>
       </section>
     </div>
   );

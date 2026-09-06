@@ -1,4 +1,4 @@
-import { BadgeCheck, Clock, ExternalLink, FlaskConical, Megaphone, Sparkles, Star } from "lucide-react";
+import { ArrowSquareOut, Clock, Flask, Megaphone, SealCheck, Star, Ticket } from "@phosphor-icons/react/dist/ssr";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { timeAgo } from "@/lib/time";
@@ -7,7 +7,7 @@ export function SourceBadge({ name, url, className }: { name: string; url?: stri
   const content = (
     <span className={cn("inline-flex items-center gap-1 text-xs text-muted-foreground", className)}>
       Fuente: <span className="font-medium text-foreground/80">{name}</span>
-      {url ? <ExternalLink className="size-3" aria-hidden /> : null}
+      {url ? <ArrowSquareOut size={12} aria-hidden /> : null}
     </span>
   );
   return url ? (
@@ -22,7 +22,7 @@ export function SourceBadge({ name, url, className }: { name: string; url?: stri
 export function SponsoredBadge({ className }: { className?: string }) {
   return (
     <Badge variant="outline" className={cn("bg-background/80 text-muted-foreground", className)}>
-      <Megaphone /> Patrocinado
+      <Megaphone size={12} weight="duotone" aria-hidden /> Patrocinado
     </Badge>
   );
 }
@@ -30,7 +30,7 @@ export function SponsoredBadge({ className }: { className?: string }) {
 export function FeaturedBadge({ className }: { className?: string }) {
   return (
     <Badge className={cn("bg-sun text-white", className)}>
-      <Star /> Destacado
+      <Star size={12} weight="fill" aria-hidden /> Destacado
     </Badge>
   );
 }
@@ -38,15 +38,15 @@ export function FeaturedBadge({ className }: { className?: string }) {
 export function VerifiedBadge({ label = "Verificado", className }: { label?: string; className?: string }) {
   return (
     <Badge className={cn("bg-pine text-white", className)} title="La plataforma ha realizado comprobaciones administrativas básicas. No acredita titularidad.">
-      <BadgeCheck /> {label}
+      <SealCheck size={12} weight="fill" aria-hidden /> {label}
     </Badge>
   );
 }
 
 export function WebExclusiveBadge({ className }: { className?: string }) {
   return (
-    <Badge className={cn("gradient-sun text-white font-semibold tracking-wide", className)}>
-      <Sparkles /> EXCLUSIVO WEB
+    <Badge className={cn("bg-sun-ink text-white font-semibold tracking-wide", className)}>
+      <Ticket size={12} weight="fill" aria-hidden /> EXCLUSIVO WEB
     </Badge>
   );
 }
@@ -54,7 +54,7 @@ export function WebExclusiveBadge({ className }: { className?: string }) {
 export function DemoBadge({ className }: { className?: string }) {
   return (
     <Badge variant="destructive" className={cn("", className)} title="Dato ficticio de desarrollo">
-      <FlaskConical /> DEMO
+      <Flask size={12} weight="duotone" aria-hidden /> DEMO
     </Badge>
   );
 }
@@ -70,7 +70,7 @@ export function FreshnessIndicator({ date, sourceName, sourceUrl, className }: {
     <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground", className)}>
       {date ? (
         <span className="inline-flex items-center gap-1">
-          <Clock className="size-3" aria-hidden /> Actualizado {timeAgo(date)}
+          <Clock size={12} aria-hidden className="size-3" /> Actualizado {timeAgo(date)}
         </span>
       ) : null}
       {sourceName ? <SourceBadge name={sourceName} url={sourceUrl} /> : null}
