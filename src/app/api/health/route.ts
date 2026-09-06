@@ -3,6 +3,7 @@ import { getSourceHealth } from "@/lib/data/sources";
 import { isDbMode } from "@/lib/data/sync";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { logger } from "@/lib/logger";
+import { getTucsLiveStatus } from "@/lib/realtime/tucs-live";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,7 @@ export async function GET() {
       sources,
       problems,
       warnings,
+      realtime: { tucs_live: getTucsLiveStatus() },
       duration_ms: Date.now() - started,
     },
     { status: status === "down" ? 503 : 200, cache: "no-store" },
