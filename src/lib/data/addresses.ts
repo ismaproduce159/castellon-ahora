@@ -1,11 +1,10 @@
 import "server-only";
-import { StreetSchema, type Address, type AddressSuggestion, type Street } from "@/lib/schemas";
+import type { Address, AddressSuggestion, Street } from "@/lib/schemas";
 import { normalizeForSearch } from "@/lib/text";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
 import { getMemoryStore } from "./memory-store";
 import { isDbMode } from "./sync";
-import { parseRows } from "./util";
 import { fuzzyScore } from "./search";
 
 /** «carrer major 12», «Mayor, 12», «av del mar 5 bis» → { street: "major", number: "12" } */
@@ -18,6 +17,31 @@ export function parseAddressQuery(q: string): { street: string; number: string |
 
 const STOPWORDS = /^(calle|carrer|c\/|c|cl|av|avda|avenida|avinguda|plaza|placa|plaça|pl|pz|camino|cami|camí|cm|ronda|rd|paseo|passeig|ps|de|del|la|el|los|las|d)$/;
 
+/** Equivalencias valenciano ↔ castellano frecuentes en el callejero (el Catastro publica en castellano sin acentos). */
+const WORD_VARIANTS: string[][] = [
+  ["major", "mayor"], ["sant", "san"], ["santa", "santa"], ["nou", "nuevo"], ["nova", "nueva"], ["vell", "viejo"], ["vella", "vieja"], ["riu", "rio"], ["mar", "mar"], ["pintor", "pintor"],
+  ["escultor", "escultor"], ["metge", "medico"], ["mestre", "maestro"], ["bisbe", "obispo"], ["rei", "rey"], ["reina", "reina"], ["germans", "hermanos"], ["germanes", "hermanas"], ["joan", "juan"], ["josep", "jose"],
+  ["pere", "pedro"], ["vicent", "vicente"], ["francesc", "francisco"], ["miquel", "miguel"], ["jaume", "jaime"], ["lluis", "luis"], ["ferran", "fernando"], ["enric", "enrique"], ["antoni", "antonio"], ["esteve", "esteban"],
+  ["comte", "conde"], ["marques", "marques"], ["doctor", "doctor"], ["enginyer", "ingeniero"], ["arquitecte", "arquitecto"], ["poeta", "poeta"], ["cavallers", "caballeros"], ["ensenyança", "enseñanza"], ["ensenanca", "ensenanza"],
+];
+
+export function queryVariants(core: string): string[] {
+  const out = new Set<string>([core]);
+  const words = core.split(" ");
+  words.forEach((w, i) => {
+    for (const group of WORD_VARIANTS) {
+      if (!group.includes(w)) continue;
+      for (const alt of group) {
+        if (alt === w) continue;
+        const copy = [...words];
+        copy[i] = alt;
+        out.add(copy.join(" "));
+      }
+    }
+  });
+  return [...out].slice(0, 3);
+}
+
 /** Sugerencias de calles y direcciones a partir de lo que escribe el usuario (≥ 2 letras). */
 export async function suggestAddresses(q: string, limit = 6): Promise<AddressSuggestion[]> {
   const { street, number } = parseAddressQuery(q);
@@ -25,16 +49,26 @@ export async function suggestAddresses(q: string, limit = 6): Promise<AddressSug
   const core = (words.length ? words.join(" ") : street).trim();
   if (core.length < 2) return [];
 
+  const variants = queryVariants(core);
   let streets: Street[];
   if (isDbMode()) {
-    streets = await memo(`streets:${core}`, TTL.medium, async () => {
-      const { data, error } = await getSupabaseAdmin()!.rpc("suggest_streets", { q: core, max_rows: limit });
-      if (error) throw new Error(error.message);
-      return parseRows(StreetSchema.omit({ search: true, source_id: true }).extend({ score: StreetSchema.shape.addresses.optional() }).passthrough(), data, "streets").map((r) => ({ ...r, search: "", source_id: "catastro_addresses" }) as Street);
+    streets = await memo(`streets:${variants.join("|")}`, TTL.medium, async () => {
+      const merged = new Map<string, Street & { score: number }>();
+      for (const v of variants) {
+        const { data, error } = await getSupabaseAdmin()!.rpc("suggest_streets", { q: v, max_rows: limit });
+        if (error) throw new Error(error.message);
+        for (const r of (data ?? []) as Array<{ id: string; name: string; postcodes: string[] | null; addresses: number; latitude: number; longitude: number; score: number }>) {
+          const prev = merged.get(r.id);
+          if (!prev || prev.score < r.score) merged.set(r.id, { id: r.id, name: r.name, search: "", postcodes: r.postcodes ?? [], addresses: r.addresses, latitude: r.latitude, longitude: r.longitude, source_id: "catastro_addresses", score: r.score });
+        }
+      }
+      // Se descartan coincidencias débiles (ruido de trigramas) salvo que sean lo único disponible
+      const ranked = [...merged.values()].sort((a, b) => b.score - a.score || b.addresses - a.addresses);
+      return ranked.filter((r, i) => r.score >= 0.6 || (i === 0 && r.score >= 0.45)).slice(0, limit);
     });
   } else {
     streets = [...getMemoryStore().streets.values()]
-      .map((s) => ({ s, score: s.search.includes(core) ? (s.search.startsWith(core) ? 1 : 0.8) : fuzzyScore(s.search, core) }))
+      .map((s) => ({ s, score: Math.max(...variants.map((v) => (s.search.includes(v) ? (s.search.startsWith(v) ? 1 : 0.8) : fuzzyScore(s.search, v)))) }))
       .filter((x) => x.score >= 0.4)
       .sort((a, b) => b.score - a.score || b.s.addresses - a.s.addresses)
       .slice(0, limit)

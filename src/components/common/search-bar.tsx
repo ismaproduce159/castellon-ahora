@@ -44,10 +44,7 @@ export function SearchBar({ placeholder = "¿Qué buscas en Castellón?", defaul
 
   useEffect(() => {
     const query = q.trim();
-    if (query.length < 2) {
-      setItems([]);
-      return;
-    }
+    if (query.length < 2) return;
     const t = setTimeout(async () => {
       abortRef.current?.abort();
       const ctrl = new AbortController();
@@ -87,14 +84,15 @@ export function SearchBar({ placeholder = "¿Qué buscas en Castellón?", defaul
   };
   const submit = () => {
     const query = q.trim();
-    if (active >= 0 && items[active]) return go(items[active]);
+    if (active >= 0 && visible[active]) return go(visible[active]);
     if (query.length >= 2) {
       setOpen(false);
       router.push(`${submitPath}?q=${encodeURIComponent(query)}`);
     }
   };
 
-  const rows = items.map((it, i) => ({ ...it, header: i === 0 || items[i - 1].group !== it.group ? it.group : null }));
+  const visible = q.trim().length >= 2 ? items : [];
+  const rows = visible.map((it, i) => ({ ...it, header: i === 0 || visible[i - 1].group !== it.group ? it.group : null }));
   return (
     <form
       ref={boxRef}
@@ -147,7 +145,7 @@ export function SearchBar({ placeholder = "¿Qué buscas en Castellón?", defaul
           Buscar
         </button>
       )}
-      {open && items.length ? (
+      {open && rows.length ? (
         <ul id={listId} role="listbox" className="absolute top-full left-0 right-0 z-50 mt-1.5 max-h-[60vh] overflow-y-auto rounded-2xl border border-border bg-card p-1 text-left text-foreground shadow-xl">
           {rows.map((it, i) => {
             return (
