@@ -47,7 +47,7 @@ export function CardGrid({ children, className }: { children: React.ReactNode; c
 export function PageHeader({ title, subtitle, children, eyebrow }: { title: string; subtitle?: string; children?: React.ReactNode; eyebrow?: string }) {
   return (
     <header className="container-app pt-6 pb-4 sm:pt-10">
-      {eyebrow ? <p className="mb-1 text-xs font-semibold tracking-widest text-sun uppercase">{eyebrow}</p> : null}
+      {eyebrow ? <p className="mb-1 text-xs font-semibold tracking-widest text-sun-ink uppercase">{eyebrow}</p> : null}
       <h1 className="text-3xl font-semibold text-balance sm:text-4xl">{title}</h1>
       {subtitle ? <p className="mt-2 max-w-2xl text-muted-foreground">{subtitle}</p> : null}
       {children ? <div className="mt-4">{children}</div> : null}

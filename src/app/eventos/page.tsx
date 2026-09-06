@@ -78,11 +78,14 @@ export default async function EventsPage({ searchParams }: PageProps<"/eventos">
         ) : events.length === 0 ? (
           <EmptyState title="No hay eventos para este filtro" description="Prueba con otro día o categoría." />
         ) : (
-          <CardGrid>
-            {events.map((e) => (
-              <EventCard key={e.id} event={e} />
-            ))}
-          </CardGrid>
+          <>
+            <h2 className="sr-only">Listado de eventos</h2>
+            <CardGrid>
+              {events.map((e, i) => (
+                <EventCard key={e.id} event={e} priority={i < 2} />
+              ))}
+            </CardGrid>
+          </>
         )}
         <FreshnessIndicator className="mt-4" date={last} sourceName="Castelló Turismo (Ayuntamiento de Castelló)" sourceUrl="https://castellonturismo.org/agenda/" />
       </div>

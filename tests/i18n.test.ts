@@ -12,7 +12,7 @@ describe("rutas localizadas", () => {
     expect(localizePath("/eventos", "va")).toBe("/va/eventos");
     expect(localizePath("/en/eventos", "es")).toBe("/eventos");
     expect(localizePath("/", "en")).toBe("/en");
-    expect(localeAlternates("/playas", "https://x.es")).toEqual({ es: "https://x.es/playas", va: "https://x.es/va/playas", en: "https://x.es/en/playas", "x-default": "https://x.es/playas" });
+    expect(localeAlternates("/playas", "https://x.es")).toEqual({ es: "https://x.es/playas", "ca-ES-valencia": "https://x.es/va/playas", en: "https://x.es/en/playas", "x-default": "https://x.es/playas" });
   });
 });
 

@@ -44,7 +44,7 @@ export default async function PromotionDetailPage({ params }: PageProps<"/promoc
             {promo.image_url ? <Image src={promo.image_url} alt={promo.title} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <div className="flex h-full flex-col items-center justify-center gradient-sun text-white"><Tag className="size-12" aria-hidden /><p className="mt-2 text-3xl font-bold">{offer}</p></div>}
             <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">{promo.web_exclusive ? <WebExclusiveBadge /> : null}{promo.sponsored ? <SponsoredBadge /> : null}{promo.is_demo ? <DemoBadge /> : null}</div>
           </div>
-          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest text-sun uppercase"><Store className="size-3.5" aria-hidden /> {promo.business_name}</p>
+          <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold tracking-widest text-sun-ink uppercase"><Store className="size-3.5" aria-hidden /> {promo.business_name}</p>
           <h1 className="mt-1 text-2xl font-semibold text-balance sm:text-3xl">{offer}</h1>
           {promo.web_exclusive ? <p className="mt-1 text-sm font-medium text-sea">Promoción exclusiva de {APP_NAME}: solo mostrando esta promoción.</p> : null}
           <div className="mt-3 flex flex-wrap gap-2">

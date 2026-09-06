@@ -32,7 +32,7 @@ export function PromotionCard({ promotion, distance, className }: { promotion: P
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <p className="text-xs font-semibold text-sun">{promotion.business_name}</p>
+        <p className="text-xs font-semibold text-sun-ink">{promotion.business_name}</p>
         <h3 className="line-clamp-2 leading-snug font-semibold">{offer}</h3>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {promotion.end_at ? (

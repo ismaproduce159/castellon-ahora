@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PlusCircle } from "lucide-react";
 import { EmptyState } from "@/components/common/empty-state";
-import { NearMeButton } from "@/components/common/near-me-button";
+import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
 import { CardGrid, PageHeader } from "@/components/common/section";
 import { RentalCard } from "@/components/cards/rental-card";
 import { RentalFilters } from "@/components/rentals/rental-filters";
@@ -41,7 +41,7 @@ export default async function RentalsPage({ searchParams }: PageProps<"/alquiler
       <PageHeader eyebrow="Vivienda" title="Alquileres en Castellón" subtitle="Pisos, habitaciones, apartamentos y casas publicados por propietarios e inmobiliarias. Anuncios revisados antes de publicarse.">
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/publicar-alquiler" className="inline-flex h-9 items-center gap-1.5 rounded-full bg-sun px-3.5 text-sm font-semibold text-white shadow-sm"><PlusCircle className="size-4" aria-hidden /> Publicar alquiler gratis</Link>
-          <Suspense><NearMeButton basePath="/alquileres" label="A menos de 3 km" /></Suspense>
+          <Suspense fallback={<NearMePlaceholder label="A menos de 3 km" />}><NearMeButton basePath="/alquileres" label="A menos de 3 km" /></Suspense>
         </div>
       </PageHeader>
       <div className="container-app space-y-4">

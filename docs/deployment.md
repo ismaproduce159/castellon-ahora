@@ -17,6 +17,11 @@ Los crons (`vercel.json`) son **diarios** (límite del plan Hobby de Vercel). Ad
 
 `manifest.webmanifest` e iconos generados (`npm run icons`); el service worker se registra en producción (en desarrollo con `NEXT_PUBLIC_PWA_DEV=1`). Al cambiar la estrategia de caché, sube `VERSION` en `public/sw.js`.
 
+## Monitorización
+
+- `GET /api/health` resume estado, base de datos y frescura de fuentes (ver docs/api.md). Configura un monitor externo gratuito (UptimeRobot o Better Stack) contra `https://castellon-ahora.vercel.app/api/health` cada 5 min con alerta por HTTP ≠ 200 y por palabra clave `"status":"ok"` ausente.
+- El panel `/admin/fuentes` muestra el detalle (ejecuciones, errores) y permite relanzar cada fuente.
+
 ## Comprobaciones
 
 `npm run lint && npm run typecheck && npm test && npm run build`.

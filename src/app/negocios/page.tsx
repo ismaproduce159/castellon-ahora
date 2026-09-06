@@ -25,7 +25,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[[Store, "Reclama tu ficha", "Edita descripción, horarios, teléfono, web y redes."], [Megaphone, "Promociones exclusivas", "Códigos y QR que solo funcionan mostrando la web."], [Star, "Destaca", "Aparece primero en tu categoría y en la home."], [BarChart3, "Estadísticas", "Visitas, clics en teléfono/WhatsApp, canjes y leads."]].map(([Icon, t, d], i) => {
             const I = Icon as typeof Store;
-            return <div key={i} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10"><I className="size-6 text-sun" aria-hidden /><h2 className="mt-2 font-semibold">{t as string}</h2><p className="text-sm text-muted-foreground">{d as string}</p></div>;
+            return <div key={i} className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10"><I className="size-6 text-sun-ink" aria-hidden /><h2 className="mt-2 font-semibold">{t as string}</h2><p className="text-sm text-muted-foreground">{d as string}</p></div>;
           })}
         </div>
         <section className="rounded-3xl bg-card p-6 ring-1 ring-foreground/10">

@@ -29,3 +29,15 @@ Base: `https://castellon-ahora.vercel.app/api`. Todas las respuestas son JSON en
 | POST/GET | `/admin/sync/{grupo\|fuente}` | `Authorization: Bearer CRON_SECRET` | Sincronización (cron/admin) |
 
 Protecciones en escrituras públicas: honeypot `website`, rate limit por IP (hash), captcha Turnstile opcional (`captcha_token`), validación Zod. Errores: `{ "error": "mensaje" }` con 4xx/5xx; fuentes caídas → 503 «Información temporalmente no disponible».
+
+## Salud del servicio
+
+`GET /api/health` (público, `Cache-Control: no-store`) devuelve el estado para monitorización externa:
+
+```json
+{ "status": "ok | degraded | down", "mode": "db | memory", "db": { "ok": true, "latency_ms": 42 }, "sources": [{ "id": "castello_tourism_agenda", "status": "ONLINE", "last_success": "…", "age_minutes": 35, "frequency_minutes": 120 }], "problems": [], "version": { "commit": "3d72c7d", "env": "production", "region": "cdg1" } }
+```
+
+- `ok`: base de datos accesible y todas las fuentes al día. `degraded` (HTTP 200): alguna fuente `OFFLINE`/`DEGRADED`; la web sigue sirviendo el último dato válido. `down` (HTTP 503): la base de datos no responde.
+- Recomendado: un monitor gratuito (UptimeRobot, Better Stack) que consulte `/api/health` cada 5 minutos y alerte si el HTTP no es 200 o si el cuerpo no contiene `"status":"ok"`.
+

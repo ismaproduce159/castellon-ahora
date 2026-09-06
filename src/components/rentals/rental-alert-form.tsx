@@ -23,7 +23,7 @@ export function RentalAlertForm() {
         else { setError(data.error ?? "No se pudo guardar la alerta"); setState("error"); }
       }}
     >
-      <div className="flex items-center gap-2 text-sm"><Bell className="size-4 text-sun" aria-hidden /> <span className="font-medium">Avísame cuando aparezca algo así</span></div>
+      <div className="flex items-center gap-2 text-sm"><Bell className="size-4 text-sun-ink" aria-hidden /> <span className="font-medium">Avísame cuando aparezca algo así</span></div>
       <input type="email" name="email" required placeholder="tu@email.com" className="h-10 flex-1 rounded-full border border-border bg-background px-4 text-sm" />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <Captcha />

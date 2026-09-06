@@ -50,8 +50,8 @@ export async function TodayEventsSection() {
     <Section title={events.length ? "Eventos de hoy" : "Próximos eventos"} subtitle={events.length ? undefined : "Hoy no hay eventos en la agenda oficial; estos son los próximos"} href="/eventos">
       {list.length ? (
         <CardRow>
-          {list.map((e) => (
-            <EventCard key={e.id} event={e} />
+          {list.map((e, i) => (
+            <EventCard key={e.id} event={e} priority={i === 0} />
           ))}
         </CardRow>
       ) : (

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/common/empty-state";
-import { NearMeButton } from "@/components/common/near-me-button";
+import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
 import { CardGrid, PageHeader } from "@/components/common/section";
 import { PlaceCard } from "@/components/cards/place-card";
 import { getDistricts, getPlaces, getPlacesNearby } from "@/lib/data/places";
@@ -34,7 +34,7 @@ export default async function PlacesPage({ searchParams }: PageProps<"/lugares">
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Lugares", href: "/lugares" }])} />
       <PageHeader eyebrow="Directorio" title={category ? PLACE_CATEGORIES.find((c) => c.slug === category)?.label ?? "Lugares" : "Lugares de Castellón"} subtitle="Restaurantes, cultura, playas, parques, ocio y servicios. Coordenadas de OpenStreetMap y fuentes oficiales.">
         <div className="flex flex-wrap items-center gap-2">
-          <Suspense>
+          <Suspense fallback={<NearMePlaceholder />}>
             <NearMeButton basePath="/lugares" />
           </Suspense>
           <Link href="/mapa" className="inline-flex h-9 items-center rounded-full border border-border bg-card px-3 text-sm font-medium hover:bg-muted">

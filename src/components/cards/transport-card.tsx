@@ -61,7 +61,7 @@ export function AlertCard({ alert, className }: { alert: TransportAlert; classNa
   return (
     <article className={cn("rounded-2xl border border-sun/40 bg-sun/10 p-3", className)}>
       <div className="flex items-start gap-2">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />
+        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="font-medium">{alert.title}</p>
           {alert.body ? <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{alert.body}</p> : null}

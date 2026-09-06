@@ -77,7 +77,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
           <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/10">
             <dl className="space-y-3 text-sm">
               <div className="flex gap-3">
-                <CalendarDays className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />
+                <CalendarDays className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
                 <div>
                   <dt className="text-xs text-muted-foreground">Fecha</dt>
                   <dd className="font-medium capitalize">{dateLabel}</dd>
@@ -85,7 +85,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
               </div>
               {event.start_time ? (
                 <div className="flex gap-3">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />
+                  <Clock className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
                   <div>
                     <dt className="text-xs text-muted-foreground">Hora</dt>
                     <dd className="font-medium">{event.start_time}{event.end_time ? ` – ${event.end_time}` : ""}</dd>
@@ -94,7 +94,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
               ) : null}
               {event.venue || event.address ? (
                 <div className="flex gap-3">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
                   <div>
                     <dt className="text-xs text-muted-foreground">Lugar</dt>
                     <dd className="font-medium">{event.venue}</dd>
@@ -103,7 +103,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
                 </div>
               ) : null}
               <div className="flex gap-3">
-                <Ticket className="mt-0.5 size-4 shrink-0 text-sun" aria-hidden />
+                <Ticket className="mt-0.5 size-4 shrink-0 text-sun-ink" aria-hidden />
                 <div>
                   <dt className="text-xs text-muted-foreground">Precio</dt>
                   <dd className="font-medium">{event.is_free ? "Gratis" : event.price ?? "Consultar en la fuente"}</dd>

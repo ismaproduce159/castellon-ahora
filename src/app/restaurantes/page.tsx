@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/common/empty-state";
-import { NearMeButton } from "@/components/common/near-me-button";
+import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
 import { CardGrid, CardRow, PageHeader, Section } from "@/components/common/section";
 import { PlaceCard } from "@/components/cards/place-card";
 import { PromotionCard } from "@/components/cards/promotion-card";
@@ -35,7 +35,7 @@ export default async function RestaurantsPage({ searchParams }: PageProps<"/rest
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Restaurantes", href: "/restaurantes" }])} />
       <PageHeader eyebrow="Gastronomía" title="Dónde comer en Castellón" subtitle="Restaurantes, arroces, tapas y cafeterías en el centro, el Grao y la playa. A menos de 1 km con «Cerca de mí».">
         <div className="flex flex-wrap items-center gap-2">
-          <Suspense><NearMeButton basePath="/restaurantes" /></Suspense>
+          <Suspense fallback={<NearMePlaceholder />}><NearMeButton basePath="/restaurantes" /></Suspense>
           {FOOD.map((c) => (
             <Link key={c} href={category === c ? "/restaurantes" : `/restaurantes?category=${c}`} className={cn("rounded-full px-3 py-1.5 text-sm font-medium", category === c ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>
               {LABELS[c]}

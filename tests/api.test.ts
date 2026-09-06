@@ -9,6 +9,7 @@ import { POST as leads } from "@/app/api/rentals/leads/route";
 import { POST as analytics } from "@/app/api/analytics/route";
 import { GET as beaches } from "@/app/api/beaches/route";
 import { POST as sync } from "@/app/api/admin/sync/[group]/route";
+import { GET as health } from "@/app/api/health/route";
 
 const json = (url: string, body?: unknown, headers: Record<string, string> = {}) => new Request(`http://localhost${url}`, body ? { method: "POST", headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) } : { headers });
 
@@ -65,5 +66,17 @@ describe("API interna (modo memoria)", () => {
   it("POST /api/admin/sync exige CRON_SECRET o sesión admin", async () => {
     const res = await sync(json("/api/admin/sync/weather", {}), { params: Promise.resolve({ group: "weather" }) });
     expect(res.status).toBe(401);
+  });
+  it("GET /api/health informa del modo, la base de datos y las fuentes sin secretos", async () => {
+    const res = await health();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const body = await res.json();
+    expect(["ok", "degraded"]).toContain(body.status);
+    expect(body.mode).toBe("memory");
+    expect(body.db.ok).toBe(true);
+    expect(body.sources.length).toBeGreaterThan(0);
+    expect(body.sources.every((s: { id: string; status: string }) => typeof s.id === "string" && typeof s.status === "string")).toBe(true);
+    expect(JSON.stringify(body)).not.toMatch(/sb_secret|service_role/i);
   });
 });

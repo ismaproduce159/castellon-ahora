@@ -4,7 +4,7 @@ import { SYNC_GROUPS } from "@/lib/sources/registry";
 import { formatDateTime, timeAgo } from "@/lib/time";
 import { runSyncAction } from "../actions";
 
-const STATUS_COLOR: Record<string, string> = { ONLINE: "bg-pine/15 text-pine", DEGRADED: "bg-sun/15 text-sun", OFFLINE: "bg-destructive/10 text-destructive", NEVER_RUN: "bg-muted text-muted-foreground", DISABLED: "bg-muted text-muted-foreground" };
+const STATUS_COLOR: Record<string, string> = { ONLINE: "bg-pine/15 text-pine", DEGRADED: "bg-sun/15 text-sun-ink", OFFLINE: "bg-destructive/10 text-destructive", NEVER_RUN: "bg-muted text-muted-foreground", DISABLED: "bg-muted text-muted-foreground" };
 
 export default async function AdminSourcesPage() {
   await requireAdmin();

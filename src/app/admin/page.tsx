@@ -8,7 +8,7 @@ import { isDbMode } from "@/lib/data/sync";
 import { runSyncAction } from "./actions";
 import { timeAgo } from "@/lib/time";
 
-const STATUS_COLOR: Record<string, string> = { ONLINE: "bg-pine/15 text-pine", DEGRADED: "bg-sun/15 text-sun", OFFLINE: "bg-destructive/10 text-destructive", NEVER_RUN: "bg-muted text-muted-foreground", DISABLED: "bg-muted text-muted-foreground" };
+const STATUS_COLOR: Record<string, string> = { ONLINE: "bg-pine/15 text-pine", DEGRADED: "bg-sun/15 text-sun-ink", OFFLINE: "bg-destructive/10 text-destructive", NEVER_RUN: "bg-muted text-muted-foreground", DISABLED: "bg-muted text-muted-foreground" };
 
 export default async function AdminDashboard() {
   await requireAdmin();

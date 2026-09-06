@@ -22,8 +22,11 @@ export function localizePath(path: string, locale: Locale): string {
   return clean === "/" ? `/${locale}` : `/${locale}${clean}`;
 }
 
+/** Etiqueta hreflang (BCP 47) de cada idioma: el valenciano no tiene código ISO 639-1 propio, se usa ca-ES-valencia. */
+export const HREFLANG: Record<Locale, string> = { es: "es", va: "ca-ES-valencia", en: "en" };
+
 /** Alternativas hreflang para un path canónico (sin prefijo). */
 export function localeAlternates(path: string, base: string): Record<string, string> {
   const { path: clean } = splitLocalePrefix(path);
-  return { es: `${base}${clean}`, va: `${base}${localizePath(clean, "va")}`, en: `${base}${localizePath(clean, "en")}`, "x-default": `${base}${clean}` };
+  return { [HREFLANG.es]: `${base}${clean}`, [HREFLANG.va]: `${base}${localizePath(clean, "va")}`, [HREFLANG.en]: `${base}${localizePath(clean, "en")}`, "x-default": `${base}${clean}` };
 }

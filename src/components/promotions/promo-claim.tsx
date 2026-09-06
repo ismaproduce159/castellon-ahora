@@ -59,7 +59,7 @@ export function PromoClaim({ promotionId, offer, businessName, endAt, conditions
         </>
       ) : claim ? (
         <div className="text-center">
-          <p className="text-xs font-semibold tracking-widest text-sun uppercase">Tu promoción</p>
+          <p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">Tu promoción</p>
           <p className="mt-1 text-lg font-semibold">{offer}</p>
           {methods.includes("CODE") || methods.includes("SHOW_SCREEN") ? (
             <div className="mt-3 flex items-center justify-center gap-2">

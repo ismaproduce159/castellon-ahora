@@ -46,6 +46,7 @@
   --color-sea: var(--sea);
   --color-sea-deep: var(--sea-deep);
   --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
   --color-sand: var(--sand);
   --color-pine: var(--pine);
   --color-coral: var(--coral);
@@ -62,6 +63,8 @@
   --sea: oklch(0.55 0.13 235);
   --sea-deep: oklch(0.32 0.09 240);
   --sun: oklch(0.74 0.17 55);
+  /* Naranja para texto pequeño sobre fondos claros (contraste ≥ 4.5:1) */
+  --sun-ink: oklch(0.5 0.15 50);
   --sand: oklch(0.96 0.02 85);
   --pine: oklch(0.55 0.1 160);
   --coral: oklch(0.68 0.18 25);

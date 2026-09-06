@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Bus, Search, TrainFront, TramFront } from "lucide-react";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState, Unavailable } from "@/components/common/empty-state";
-import { NearMeButton } from "@/components/common/near-me-button";
+import { NearMeButton, NearMePlaceholder } from "@/components/common/near-me-button";
 import { PageHeader } from "@/components/common/section";
 import { AlertCard, RouteCard, StopCard } from "@/components/cards/transport-card";
 import { getRoutes, getStops, getStopsNear, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
@@ -43,7 +43,7 @@ export default async function TransportPage({ searchParams }: PageProps<"/transp
             <input type="search" name="q" defaultValue={q} placeholder="Buscar parada (calle, plaza, municipio…)" className="h-10 w-full rounded-full border border-border bg-card pl-9 pr-3 text-sm" />
           </label>
           <button type="submit" className="h-10 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
-          <Suspense><NearMeButton basePath="/transporte" label="Paradas cerca de mí" /></Suspense>
+          <Suspense fallback={<NearMePlaceholder label="Paradas cerca de mí" />}><NearMeButton basePath="/transporte" label="Paradas cerca de mí" /></Suspense>
         </form>
       </PageHeader>
       <div className="container-app space-y-8">

@@ -4,6 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
+/** Marcador del mismo tamaño que el botón, para el fallback de Suspense (evita saltos de layout al hidratar). */
+export function NearMePlaceholder({ label = "Cerca de mí", className }: { label?: string; className?: string }) {
+  return (
+    <span aria-hidden className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-medium opacity-70", className)}>
+      <LocateFixed className="size-4" aria-hidden /> {label}
+    </span>
+  );
+}
+
 /**
  * "Cerca de mí": pide geolocalización con consentimiento explícito del navegador y
  * añade lat/lng a la URL (no se almacena la ubicación en servidor).
