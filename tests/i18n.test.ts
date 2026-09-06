@@ -15,3 +15,12 @@ describe("rutas localizadas", () => {
     expect(localeAlternates("/playas", "https://x.es")).toEqual({ es: "https://x.es/playas", va: "https://x.es/va/playas", en: "https://x.es/en/playas", "x-default": "https://x.es/playas" });
   });
 });
+
+describe("Mensajes de error de acceso", () => {
+  it("traduce el límite de correos de Supabase", async () => {
+    const { describeAuthError } = await import("@/components/account/magic-link-login");
+    expect(describeAuthError("email rate limit exceeded")).toMatch(/límite de correos/);
+    expect(describeAuthError("Signups not allowed for otp")).toMatch(/no tiene acceso/);
+    expect(describeAuthError("algo raro")).toMatch(/algo raro/);
+  });
+});

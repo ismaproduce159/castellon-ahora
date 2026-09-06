@@ -52,6 +52,16 @@ tests/                 Vitest + fixtures reales
 - La cabecera sticky integra un buscador compacto en pantallas < lg (`HeaderSearch`), que se oculta mientras el buscador grande de la portada (`data-hero-search`) está a la vista (IntersectionObserver), en `/buscar` y en `/admin`. En escritorio se mantiene la navegación completa.
 - Navegación inferior fija (`BottomNav`) con cinco destinos; el `main` reserva `pb-20` para no taparla.
 
+## Cache Components (Next 16): evaluado y aplazado
+
+Experimento del 2026-09-06 con `cacheComponents: true` y sin los cuatro `export const dynamic = "force-dynamic"` (incompatibles con la opción):
+
+- El build falla en la primera página (`/acerca-de`): «uncached or runtime data during prerendering». La causa es estructural: el layout raíz llama a `getLocale()` (`headers()`/`cookies()`) para el idioma y todas las páginas leen la base de datos sin `use cache`, así que cada ruta es dinámica fuera de un `<Suspense>`.
+- Para activarlo habría que (1) mover la resolución de idioma a un segmento `[locale]` o envolver cabecera, pie y `children` en `Suspense` (el shell estático quedaría vacío, sin beneficio real), (2) etiquetar con `use cache` + `cacheTag` cada acceso a datos y (3) invalidar con `updateTag` en los sincronizadores y en las acciones de admin; las rutas API que leen `request.url` también necesitarían `connection()`.
+- Beneficio esperado hoy: pequeño. La capa de datos ya cachea en memoria con TTL por instancia, Fluid Compute mantiene instancias calientes y el TTFB medido en producción es bajo (Lighthouse móvil 90+).
+
+Decisión: seguir con render dinámico + caché propia. Revisar cuando se pase a plan Pro o si el coste por invocación crece; entonces hacerlo en una sesión dedicada empezando por el idioma.
+
 ## Rutas localizadas (fase 16)
 
 - Español en la raíz; `/va/...` y `/en/...` se reescriben en `proxy.ts` a la misma página con cabecera `x-locale` (y cookie `lang`). `getLocale()` prioriza la cabecera.

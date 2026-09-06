@@ -3,6 +3,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
+/** Traduce los errores habituales de Supabase Auth a un mensaje útil en castellano. */
+export function describeAuthError(message: string): string {
+  const m = message.toLowerCase();
+  if (m.includes("rate limit")) return "Se ha alcanzado el límite de correos de acceso por hora. Espera unos minutos antes de pedir otro enlace (si ya te llegó uno, úsalo: sigue siendo válido).";
+  if (m.includes("signups not allowed") || m.includes("user not found")) return "Este email no tiene acceso. Si crees que es un error, escribe a la administración.";
+  if (m.includes("invalid email") || m.includes("validate email")) return "El email no parece válido. Revísalo e inténtalo de nuevo.";
+  if (m.includes("network") || m.includes("fetch")) return "No se ha podido contactar con el servicio de acceso. Comprueba tu conexión e inténtalo de nuevo.";
+  return `No se ha podido enviar el enlace (${message}). Inténtalo de nuevo en unos minutos.`;
+}
+
 /** Acceso por enlace mágico (Supabase Auth) para cuentas de usuario, negocio y administración. */
 export function MagicLinkLogin({ next, logout = false, hint }: { next: string; logout?: boolean; hint?: string }) {
   const [email, setEmail] = useState("");
@@ -22,7 +32,7 @@ export function MagicLinkLogin({ next, logout = false, hint }: { next: string; l
         setState("sending");
         const { error: err } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
         if (err) {
-          setError(err.message);
+          setError(describeAuthError(err.message));
           setState("error");
         } else setState("sent");
       }}
