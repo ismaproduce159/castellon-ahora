@@ -1,6 +1,7 @@
 import { CITY } from "@/lib/config";
 import { fetchJson, fetchWithPolicy, HttpError } from "@/lib/http";
 import { WeatherSnapshotSchema, type SourceDefinition, type WeatherDay, type WeatherSnapshot } from "@/lib/schemas";
+import { fetchMeteoalarmWarnings } from "./meteoalarm";
 import type { SourceAdapter, ValidationOutcome } from "./types";
 
 /**
@@ -214,7 +215,14 @@ export function createAemetAdapter(options: { apiKey?: string; municipioId?: str
       const { data, marine } = await fetchOpenMeteo();
       return { kind: "open_meteo", data, marine };
     },
-    parse(raw, ctx) {
+    async parse(raw, ctx) {
+      // Avisos oficiales (AEMET vía Meteoalarm) sin API key; si falla, se sirve la predicción sin avisos
+      let warnings: WeatherSnapshot["warnings"] = [];
+      try {
+        warnings = await fetchMeteoalarmWarnings(ctx.now);
+      } catch (err) {
+        ctx.warnings.push(`Meteoalarm no disponible: ${err instanceof Error ? err.message : String(err)}`);
+      }
       if (raw.kind === "aemet") {
         const snap = normalizeAemet(raw.pred, ctx.now);
         if (raw.current) {
@@ -224,9 +232,10 @@ export function createAemetAdapter(options: { apiKey?: string; municipioId?: str
           snap.current_wind_direction = degToCompass(raw.current.wind_direction_10m);
         }
         if (raw.marine?.current) snap.sea = { wave_height_m: raw.marine.current.wave_height ?? null, sea_temp: raw.marine.current.sea_surface_temperature ?? null, source: "Open-Meteo Marine" };
+        snap.warnings = warnings;
         return [snap];
       }
-      return [normalizeOpenMeteo(raw.data, raw.marine, ctx.now)];
+      return [{ ...normalizeOpenMeteo(raw.data, raw.marine, ctx.now), warnings }];
     },
     normalize(items) {
       return items;

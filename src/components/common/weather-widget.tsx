@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Sun, Waves, Wind } from "lucide-react";
+import { AlertTriangle, Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, Sun, Waves, Wind } from "lucide-react";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { Unavailable } from "@/components/common/empty-state";
 import type { WeatherSnapshot } from "@/lib/schemas";
@@ -45,6 +45,11 @@ export function WeatherWidget({ weather, compact = false, className }: { weather
           </div>
         ) : null}
       </div>
+      {weather.warnings.length ? (
+        <p className={cn("mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold", weather.warnings[0].level === "rojo" ? "bg-red-600" : weather.warnings[0].level === "naranja" ? "bg-orange-500" : "bg-yellow-400 text-black")}>
+          <AlertTriangle className="size-3.5" aria-hidden /> Aviso {weather.warnings[0].level}: {weather.warnings[0].phenomenon.split(" — ")[0]}
+        </p>
+      ) : null}
       {!compact ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/85">
           {weather.current_wind_kmh !== null ? (

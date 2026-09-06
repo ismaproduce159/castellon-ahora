@@ -6,7 +6,7 @@ import { skyIcon } from "@/components/common/weather-widget";
 import { getWeather } from "@/lib/data/weather";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
-import { formatDate } from "@/lib/time";
+import { formatDate, formatDateTime } from "@/lib/time";
 
 export const metadata = buildMetadata({
   title: "El tiempo en Castellón hoy y previsión a 7 días",
@@ -43,7 +43,7 @@ export default async function WeatherPage() {
               </div>
             </div>
             {weather.warnings.length ? (
-              <div className="space-y-2">{weather.warnings.map((w, i) => <div key={i} className="rounded-2xl border border-coral/40 bg-coral/10 p-3 text-sm"><strong className="capitalize">Aviso {w.level}</strong>: {w.phenomenon}</div>)}</div>
+              <div className="space-y-2">{weather.warnings.map((w, i) => <div key={i} className="rounded-2xl border border-coral/40 bg-coral/10 p-3 text-sm"><strong className="capitalize">Aviso {w.level}</strong>: {w.phenomenon}{w.valid_from || w.valid_until ? <span className="block text-xs text-muted-foreground">{w.valid_from ? `Desde ${formatDateTime(w.valid_from)}` : ""}{w.valid_until ? ` hasta ${formatDateTime(w.valid_until)}` : ""} · <a href={w.source_url ?? "#"} target="_blank" rel="noopener noreferrer" className="underline">Fuente: AEMET vía Meteoalarm</a></span> : null}</div>)}</div>
             ) : null}
             <section>
               <h2 className="mb-2 text-lg font-semibold">Previsión 7 días</h2>

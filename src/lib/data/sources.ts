@@ -25,7 +25,7 @@ export async function getSourceHealth(): Promise<SourceHealth[]> {
   const now = Date.now();
   return SOURCE_DEFINITIONS.map((source) => {
     // Open-Meteo se ejecuta dentro del adaptador de AEMET (fallback y estado del mar)
-    const runSourceId = source.id === "open_meteo" ? "aemet" : source.id;
+    const runSourceId = source.id === "open_meteo" || source.id === "meteoalarm" ? "aemet" : source.id;
     const last = runs.find((r) => r.source_id === runSourceId && r.status !== "RUNNING") ?? null;
     const recent = errors.filter((e) => e.source_id === source.id).slice(0, 5);
     let status: SourceHealth["status"] = "NEVER_RUN";

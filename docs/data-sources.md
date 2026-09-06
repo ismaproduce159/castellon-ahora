@@ -29,3 +29,10 @@ Inspección realizada el **6 de septiembre de 2026** (User-Agent identificable, 
 - **robots.txt**: castello.es permite todo; castellonturismo.org permite búsqueda y prohíbe entrenamiento de IA; tucs.es solo bloquea `/wp-admin/`.
 
 Cada dato externo guarda `source_id`, `source_name`, `source_url`, `source_external_id`, `source_hash`, `scraped_at` y `source_updated_at`.
+
+## Avisos meteorológicos (Meteoalarm / AEMET)
+
+- Feed público CAP-JSON de Meteoalarm (EUMETNET) con los avisos oficiales de AEMET: `https://feeds.meteoalarm.org/api/v1/warnings/feeds-spain`. Sin API key.
+- Zonas usadas para Castelló de la Plana: `ES245` (Litoral sur de Castellón) y `ES865` (Costa - Litoral sur de Castellón). Otras zonas de la provincia: `ES242` (Interior norte), `ES243` (Litoral norte), `ES244` (Interior sur), `ES866` (Costa - Litoral norte) — preparadas para la extensión provincial.
+- Solo se muestran niveles amarillo/naranja/rojo vigentes o futuros; el nivel verde (sin riesgo) se descarta. Se enlaza siempre a la página de avisos de AEMET. Adaptador: `src/lib/sources/meteoalarm.ts` (integrado en el snapshot del tiempo).
+- Avisos del TRAM: `tramcastellon.com` responde 403 a clientes automatizados; no se scrapea (política del proyecto). Las incidencias de transporte se toman de TUCS (WP REST) y de las alertas GTFS-RT de Renfe.

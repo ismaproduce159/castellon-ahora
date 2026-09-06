@@ -7,6 +7,7 @@ import { GVA_GTFS_SOURCE, createGvaGtfsAdapter } from "./gtfs-gva";
 import { RENFE_GTFS_SOURCE, createRenfeGtfsAdapter } from "./gtfs-renfe";
 import { URBAN_GTFS_SOURCE, createUrbanGtfsAdapter } from "./gtfs-urban";
 import { BUSINESS_PROMOTION_SOURCE, RENTAL_MANUAL_SOURCE } from "./manual";
+import { METEOALARM_SOURCE } from "./meteoalarm";
 import { RENFE_SOURCE, createRenfeAlertsAdapter } from "./renfe";
 import { OSM_PLACES_SOURCE, createOsmPlacesAdapter } from "./osm-places";
 import { TUCS_ALERTS_SOURCE, createTucsAlertsAdapter } from "./tucs-alerts";
@@ -23,6 +24,7 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
   RENFE_GTFS_SOURCE,
   AEMET_SOURCE,
   OPEN_METEO_SOURCE,
+  METEOALARM_SOURCE,
   RENFE_SOURCE,
   OSM_PLACES_SOURCE,
   RENTAL_MANUAL_SOURCE,
