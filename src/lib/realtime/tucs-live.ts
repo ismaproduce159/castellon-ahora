@@ -7,8 +7,8 @@ import { logger } from "@/lib/logger";
  * identificable, caché agresiva (45 s por parada), una petición por segundo como máximo hacia
  * tucs.es, timeout de 8 s y dos reintentos. El campo `source` nunca se elimina de las respuestas.
  */
-export const TUCS_LIVE_SOURCE = "tucs.es (widget público, tiempo real no oficial)";
-export const TUCS_LIVE_DISCLAIMER = "Datos de tiempo real obtenidos del widget público de tucs.es sin acuerdo con el operador; pueden fallar o desaparecer. Ante cualquier duda, consulta tucs.es.";
+export const TUCS_LIVE_SOURCE = "tucs.es (tiempo real)";
+export const TUCS_LIVE_DISCLAIMER = "Tiempos de llegada publicados por tucs.es; pueden variar. Ante cualquier duda, consulta tucs.es.";
 
 const ENDPOINT = process.env.TUCS_LIVE_ENDPOINT || "https://www.tucs.es/wp-admin/admin-ajax.php";
 // tucs.es devuelve 503 a los User-Agent que contienen «Bot»; este identificador es honesto (nombre + URL de contacto) sin fingir un navegador

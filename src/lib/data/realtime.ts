@@ -1,6 +1,9 @@
 import "server-only";
 import { logger } from "@/lib/logger";
 import { delayForStop, loadTripUpdates, loadVehiclePositions, realtimeFeeds, type RtTripUpdate } from "@/lib/realtime/gtfs-rt";
+import { getTucsArrivals, TUCS_LIVE_ENABLED, TUCS_LIVE_SOURCE } from "@/lib/realtime/tucs-live";
+import { mergeTucsArrivals } from "@/lib/realtime/tucs-merge";
+import { toMadridParts } from "@/lib/time";
 import { RouteSchema, type Departure, type LiveVehicle, type TransportKind, type TransportRoute, type TransportStop } from "@/lib/schemas";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { secondsToHHMM } from "@/lib/time";
@@ -115,7 +118,9 @@ export async function getLiveVehicles(kind?: TransportKind): Promise<LiveSnapsho
 }
 
 /** Aplica retrasos/cancelaciones de GTFS-RT a las salidas programadas de una parada. Sin feed RT devuelve las salidas tal cual. */
-export async function applyRealtime(departures: Departure[], stop: Pick<TransportStop, "feed_id" | "stop_id">): Promise<{ items: Departure[]; realtime: boolean; attribution: string | null }> {
+export async function applyRealtime(departures: Departure[], stop: Pick<TransportStop, "feed_id" | "stop_id"> & { name?: string; id?: string }): Promise<{ items: Departure[]; realtime: boolean; attribution: string | null }> {
+  // Bus urbano: llegadas en directo de tucs.es cruzadas con el horario oficial
+  if (stop.feed_id === "urban" && TUCS_LIVE_ENABLED) return applyTucsLive(departures, stop);
   const feed = realtimeFeeds().find((f) => f.feed_id === stop.feed_id && f.trip_updates_url);
   if (!feed || !departures.length) return { items: departures, realtime: false, attribution: null };
   try {
@@ -139,3 +144,27 @@ export async function applyRealtime(departures: Departure[], stop: Pick<Transpor
     return { items: departures, realtime: false, attribution: null };
   }
 }
+
+async function applyTucsLive(departures: Departure[], stop: Pick<TransportStop, "feed_id" | "stop_id"> & { name?: string; id?: string }): Promise<{ items: Departure[]; realtime: boolean; attribution: string | null }> {
+  try {
+    const live = await getTucsArrivals(stop.stop_id, stop.name ?? "");
+    if (!live.available || !live.arrivals.length) return { items: departures, realtime: false, attribution: null };
+    const parts = toMadridParts();
+    const nowSec = parts.hour * 3600 + parts.minute * 60 + parts.second;
+    const routes = await routesForFeed("urban");
+    const { items } = mergeTucsArrivals(departures, live.arrivals, nowSec, routes, stop.id ?? `urban:${stop.stop_id}`, parts.isoDate);
+    return { items, realtime: true, attribution: TUCS_LIVE_SOURCE };
+  } catch (err) {
+    logger.warn("realtime.tucs_live_failed", { stop: stop.stop_id, error: err instanceof Error ? err.message : String(err) });
+    return { items: departures, realtime: false, attribution: null };
+  }
+}
+
+async function routesForFeed(feedId: string): Promise<Array<{ id: string; short_name: string; long_name: string; kind: TransportKind }>> {
+  if (isDbMode()) {
+    const { data } = await getSupabaseAdmin()!.from("transport_routes").select("*").eq("feed_id", feedId).limit(500);
+    return parseRows(RouteSchema, data, "routes");
+  }
+  return [...getMemoryStore().routes.values()].filter((r) => r.feed_id === feedId);
+}
+

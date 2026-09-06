@@ -68,6 +68,13 @@ Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), place
 - `MapExplorer` (/mapa): buscador con autocompletado sobre el mapa (dirección → `/mapa?lat&lng&q` con pin destacado), filtros por categoría, tarjeta inferior estilo Google con foto, «Ver ficha / Próximas salidas», «Cómo llegar» (Google Maps direcciones) y «Qué hay cerca» (/cerca); capa «En directo» con vehículos GTFS-RT (20 s). Incluye todas las paradas (TRAM, urbano, Cercanías) con icono y color por modo.
 - Proveedor alternativo `GoogleMapView` (mismo contrato) activo con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: carga la API de Google Maps, pines SVG, polilínea y encaje. **No probado extremo a extremo** hasta disponer de una clave real del propietario.
 
+## Bus urbano en tiempo real vía tucs.es (fases 1–2 del wrapper)
+
+- `src/lib/realtime/tucs-live.ts`: cliente del widget de tucs.es (`POST admin-ajax.php`, `action=loadRealTimeLines`, `idBusStop` = `stop_id` del GTFS). Caché 45 s por parada, cola global 1 req/s, timeout 8 s + 2 reintentos, parser JSON/HTML/texto, estado del upstream (`/api/health` → `realtime.tucs_live`). User-Agent identificable sin la palabra «Bot» (el cortafuegos de tucs.es responde 503 a ese término). Desactivable con `TUCS_LIVE_ENABLED=false`.
+- `src/lib/realtime/tucs-merge.ts`: `mergeTucsArrivals()` asocia cada llegada a la salida programada de su línea con hora más cercana (≤ 25 min) y calcula el retraso; las llegadas sin horario asociado se añaden como salidas en directo (`trip_id` `tucs-live:*`). `applyRealtime()` lo usa para las paradas del feed `urban`; si tucs.es no responde o no tiene datos, se sirve el horario GTFS sin cambios.
+- Endpoint público `GET /api/transport/live/tucs?stop=N` con envoltura `{ data | error, fetchedAt, source, cached, disclaimer }`.
+- Riesgo asumido por el propietario: no hay acuerdo con TUCS/ACCSA; la solicitud formal está en docs/solicitud-datos-transporte.md.
+
 ## Transporte en tiempo real (fase 25)
 
 - `src/lib/realtime/gtfs-rt.ts`: parser GTFS-RT JSON (camelCase o snake_case) para `vehicle_positions` y `trip_updates`, con caché en proceso de 20 s y feeds configurables por entorno (`RENFE_GTFS_RT_*` activos por defecto; `URBAN_GTFS_RT_*` y `GVA_GTFS_RT_*` a la espera de que TUCS y la GVA publiquen).

@@ -66,3 +66,40 @@ describe("cliente TUCS: caché, cola y reintentos", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   }, 10_000);
 });
+
+describe("cruce de llegadas tucs.es con el horario oficial", () => {
+  it("asocia por línea y hora más cercana, marca retraso y añade las no asociadas", async () => {
+    const { mergeTucsArrivals, arrivalSeconds } = await import("@/lib/realtime/tucs-merge");
+    const base = { stop_id: "urban:45", kind: "URBANO" as const, service_date: "2026-09-07", realtime: false, delay_seconds: null, expected_time: null, expected_seconds: null, cancelled: false, headsign: null };
+    const nowSec = 10 * 3600; // 10:00
+    const scheduled = [
+      { ...base, route_id: "urban:3304", route_short_name: "L4", route_long_name: "Grup Grapa-Quadra Morteràs", trip_id: "t1", time: "10:05", seconds: 10 * 3600 + 300 },
+      { ...base, route_id: "urban:3304", route_short_name: "L4", route_long_name: "Grup Grapa-Quadra Morteràs", trip_id: "t2", time: "10:25", seconds: 10 * 3600 + 1500 },
+      { ...base, route_id: "urban:3309", route_short_name: "L9", route_long_name: "Estació intermodal (circular)", trip_id: "t3", time: "10:12", seconds: 10 * 3600 + 720 },
+    ];
+    const arrivals = [
+      { line: "L4", minutes: 8, time: null, destination: "Q. Morteràs", raw: "" }, // 10:08 → casa con t1 (+3 min)
+      { line: "L9", minutes: 10, time: null, destination: null, raw: "" }, // 10:10 → casa con t3 (−2 min)
+      { line: "L17", minutes: 4, time: null, destination: "Mercat", raw: "" }, // sin horario → se añade
+    ];
+    const routes = [{ id: "urban:3317", short_name: "L17", long_name: "Servici especial Mercat del dilluns", kind: "URBANO" as const }];
+    const r = mergeTucsArrivals(scheduled, arrivals, nowSec, routes, "urban:45", "2026-09-07");
+    expect(r.matched).toBe(2);
+    expect(r.added).toBe(1);
+    const l4 = r.items.find((d) => d.trip_id === "t1")!;
+    expect(l4.realtime).toBe(true);
+    expect(l4.delay_seconds).toBe(180);
+    expect(l4.expected_time).toBe("10:08");
+    expect(l4.headsign).toBe("Q. Morteràs");
+    const l9 = r.items.find((d) => d.trip_id === "t3")!;
+    expect(l9.delay_seconds).toBe(-120);
+    const added = r.items.find((d) => d.trip_id.startsWith("tucs-live:L17"))!;
+    expect(added).toMatchObject({ route_short_name: "L17", route_long_name: "Servici especial Mercat del dilluns", time: "10:04", realtime: true });
+    expect(r.items.find((d) => d.trip_id === "t2")!.realtime).toBe(false);
+    // orden por hora prevista
+    expect(r.items.map((d) => d.expected_seconds ?? d.seconds)).toEqual([...r.items.map((d) => d.expected_seconds ?? d.seconds)].sort((a, b) => a - b));
+    // hora HH:MM en vez de minutos, y paso por medianoche
+    expect(arrivalSeconds({ line: "L1", minutes: null, time: "10:30", destination: null, raw: "" }, nowSec)).toBe(10 * 3600 + 1800);
+    expect(arrivalSeconds({ line: "L1", minutes: null, time: "00:10", destination: null, raw: "" }, 23 * 3600 + 3000)).toBe(86400 + 600);
+  });
+});

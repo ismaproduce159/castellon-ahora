@@ -113,7 +113,7 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium", data.realtime ? "bg-pine/15 text-pine" : "bg-muted")}>
           <span className={cn("size-1.5 rounded-full", data.realtime ? "bg-pine animate-pulse" : "bg-muted-foreground/50")} aria-hidden />
-          {data.realtime ? `En directo · ${data.attribution ?? "operador"}` : "Horario programado"}
+          {data.realtime ? `Tiempo real · ${data.attribution ?? "operador"}` : "Horario programado"}
         </span>
         {updatedAt && clock ? <span>Actualizado hace {Math.max(0, Math.round((clock - updatedAt) / 1000))} s</span> : null}
       </div>

@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/api/transpor
     const { items, realtime, attribution } = await applyRealtime(scheduled, stop);
     const today = toMadridParts().isoDate;
     // Sin salidas hoy: ¿tiene horario otro día? (el feed oficial puede no recoger el servicio de hoy)
-    const next = items.length ? null : await getNextServiceDepartures(stop.id, { limit: 14 }).catch(() => null);
+    const next = items.length || realtime ? null : await getNextServiceDepartures(stop.id, { limit: 14 }).catch(() => null);
     return ok(
       {
         stop,
