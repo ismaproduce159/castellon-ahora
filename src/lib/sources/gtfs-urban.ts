@@ -5,13 +5,14 @@ import { SourceUnavailableError, type SourceAdapter, type ValidationOutcome } fr
 
 /**
  * GTFS del autobús urbano de Castelló (TUCS).
- * Fuente oficial localizada (2026-09-06): Punto de Acceso Nacional, fichero 1374
+ * Fuente oficial localizada (2026-09-06): Punto de Acceso Nacional, conjunto 1374 (fichero GTFS 1572)
  * «Autobús urbano de Castellón de la Plana», publicado por el Ajuntament de Castelló
  * (21 rutas, 295 paradas, licencia libre y gratuita). La descarga exige cuenta en el NAP:
  * con NAP_API_KEY se descarga solo (cabecera ApiKey); alternativamente URBAN_GTFS_URL puede
  * apuntar a cualquier zip GTFS accesible (p. ej. una copia subida a nuestro Storage).
  */
-export const NAP_URBAN_FILE_ID = process.env.NAP_URBAN_FILE_ID || "1374";
+// El conjunto de datos del NAP es el 1374; el fichero GTFS-ZIP dentro de él es el 1572 (/api/Fichero/1374 → ficherosDto[0].ficheroId)
+export const NAP_URBAN_FILE_ID = process.env.NAP_URBAN_FILE_ID || "1572";
 export const NAP_DOWNLOAD_URL = `https://nap.transportes.gob.es/api/Fichero/download/${NAP_URBAN_FILE_ID}`;
 
 /** URL y cabeceras efectivas para descargar el GTFS urbano; null si no hay nada configurado. */
