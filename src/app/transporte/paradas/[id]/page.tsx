@@ -6,7 +6,7 @@ import { StopCard } from "@/components/cards/transport-card";
 import { MapViewLazy } from "@/components/map/map-view-lazy";
 import { LiveDepartures } from "@/components/transport/live-departures";
 import { applyRealtime } from "@/lib/data/realtime";
-import { getDepartures, getStopById, getStopsNear, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
+import { getDepartures, getNextServiceDepartures, getStopById, getStopsNear, getTransportAlerts, getTransportSummary } from "@/lib/data/transport";
 import { TRANSPORT_KIND_LABELS } from "@/lib/schemas";
 import { breadcrumbJsonLd, JsonLdScript } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -26,6 +26,8 @@ export default async function StopPage({ params }: PageProps<"/transporte/parada
   if (!stop) notFound();
   const [scheduled, nearby, alerts, summary] = await Promise.all([getDepartures(stop.id, { limit: 14, windowMinutes: 240 }), getStopsNear(stop, 350, 6).then((l) => l.filter((s) => s.id !== stop.id)), getTransportAlerts(stop.kind), getTransportSummary().catch(() => null)]);
   const live = await applyRealtime(scheduled, stop);
+  const next = live.items.length ? null : await getNextServiceDepartures(stop.id, { limit: 14 }).catch(() => null);
+  const operatorUrl = stop.kind === "TRAM" ? "https://www.tramcastellon.com/" : stop.kind === "CERCANIAS" ? "https://www.renfe.com/es/es/cercanias/cercanias-valencia" : stop.feed_id === "urban" ? "https://www.tucs.es/herramientas-de-viaje/horarios-y-rutas/" : "https://www.gva.es/es/inicio/atencion_ciudadano/buscadores/transportes";
   const now = toMadridParts();
   const relevantAlerts = alerts.filter((a) => !a.route_short_names.length || a.route_short_names.some((r) => stop.route_short_names.includes(r)));
   return (
@@ -39,7 +41,7 @@ export default async function StopPage({ params }: PageProps<"/transporte/parada
           <h2 className="inline-flex items-center gap-2 text-lg font-semibold"><Clock className="size-4 text-sea" aria-hidden /> Próximas salidas <span className="text-sm font-normal text-muted-foreground">(hora local {now.time})</span></h2>
           {relevantAlerts.length ? <p className="mt-2 rounded-xl bg-sun/10 px-3 py-2 text-sm">⚠️ Hay {relevantAlerts.length} aviso(s) de servicio que pueden afectar a esta parada. <Link href="/transporte" className="underline">Ver avisos</Link></p> : null}
           <div className="mt-3">
-            <LiveDepartures stopId={stop.id} initial={live.items} initialRealtime={live.realtime} attribution={live.attribution} />
+            <LiveDepartures stopId={stop.id} initial={next ? next.items : live.items} initialRealtime={live.realtime} attribution={live.attribution} initialFutureDay={Boolean(next)} initialServiceDate={next?.service_date} operatorUrl={operatorUrl} />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">{live.realtime ? "Retrasos y cancelaciones según el operador; el horario base es el GTFS oficial." : "Horario programado (GTFS oficial). El operador no publica tiempo real para este servicio; ante incidencias, consulta sus avisos."}</p>
           <FreshnessIndicator className="mt-1" date={summary?.feedsUpdatedAt} sourceName={stop.feed_id === "urban" ? "TUCS (GTFS)" : stop.feed_id === "renfe" ? "Renfe (GTFS y GTFS-RT, datos abiertos)" : "Generalitat Valenciana (GTFS, CC-BY)"} sourceUrl={stop.feed_id === "renfe" ? "https://data.renfe.com/dataset/horarios-cercanias" : "https://dadesobertes.gva.es/es/dataset/tra-hyr-atmv-horaris-i-rutes"} />

@@ -112,3 +112,18 @@ describe("destino de una salida", () => {
     expect(destinationOf({ headsign: null, route_long_name: "Circular" })).toBe("Circular");
   });
 });
+
+describe("próximo día con horario", () => {
+  it("devuelve las salidas de una fecha concreta solo si el servicio está activo", async () => {
+    const { departuresOnDate } = await import("@/lib/sources/gtfs/query");
+    const cd = feed.calendar_dates.find((c) => c.exception_type === 1)!;
+    const iso = `${cd.date.slice(0, 4)}-${cd.date.slice(4, 6)}-${cd.date.slice(6, 8)}`;
+    const trip = feed.trips.find((t) => t.service_id === cd.service_id)!;
+    const st = feed.stop_times.find((s) => s.trip_id === trip.trip_id)!;
+    const items = departuresOnDate(feed, st.stop_id, iso, 50);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((d) => d.service_date === iso && !d.realtime)).toBe(true);
+    for (let i = 1; i < items.length; i++) expect(items[i].seconds).toBeGreaterThanOrEqual(items[i - 1].seconds);
+    expect(departuresOnDate(feed, st.stop_id, "2031-01-01")).toEqual([]);
+  });
+});

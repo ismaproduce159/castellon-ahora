@@ -2,9 +2,9 @@ import "server-only";
 import type { LatLng } from "@/lib/geo";
 import { logger } from "@/lib/logger";
 import { DepartureSchema, RouteSchema, StopSchema, TransportAlertSchema, type Departure, type TransportAlert, type TransportKind, type TransportRoute, type TransportStop } from "@/lib/schemas";
-import { nextDepartures, routeGeometry, routeStopSequence, stopsNear as stopsNearFeed } from "@/lib/sources/gtfs/query";
+import { nextDepartures, departuresOnDate, routeGeometry, routeStopSequence, stopsNear as stopsNearFeed } from "@/lib/sources/gtfs/query";
 import { normalizeForSearch } from "@/lib/text";
-import { secondsToHHMM, toMadridParts } from "@/lib/time";
+import { secondsToHHMM, toMadridParts, addDays } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
 import { getMemoryStore } from "./memory-store";
@@ -132,6 +132,38 @@ export async function getDepartures(stopId: string, opts: { limit?: number; wind
   const feed = store.feeds.get(stop.feed_id);
   if (!feed) return [];
   return nextDepartures(feed, stop.stop_id, { limit, windowMinutes });
+}
+
+/**
+ * Si hoy no hay salidas programadas (p. ej. el feed oficial no recoge servicio ese día), busca el
+ * próximo día con horario (hasta 7 días) para no mostrar un «sin salidas» engañoso.
+ */
+export async function getNextServiceDepartures(stopId: string, opts: { limit?: number; days?: number } = {}): Promise<{ items: Departure[]; service_date: string } | null> {
+  const limit = opts.limit ?? 14;
+  const today = toMadridParts().isoDate;
+  for (let d = 1; d <= (opts.days ?? 7); d++) {
+    const date = addDays(today, d);
+    if (isDbMode()) {
+      const { data, error } = await getSupabaseAdmin()!.rpc("transport_departures", { p_stop_id: stopId, p_service_date: date.replace(/-/g, ""), p_from_seconds: 60, p_window_seconds: 30 * 3600, max_rows: limit });
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as Array<{ route_id: string; route_short_name: string; route_long_name: string; kind: TransportKind; headsign: string | null; trip_id: string; departure_time: string; seconds: number }>;
+      if (rows.length) {
+        return {
+          service_date: date,
+          items: parseRows(DepartureSchema, rows.map((r) => ({ stop_id: stopId, route_id: r.route_id, route_short_name: r.route_short_name, route_long_name: r.route_long_name, kind: r.kind, headsign: r.headsign, trip_id: r.trip_id, time: secondsToHHMM(r.seconds), seconds: r.seconds, service_date: date, realtime: false })), "departures"),
+        };
+      }
+      continue;
+    }
+    await ensureFeeds();
+    const store = getMemoryStore();
+    const stop = store.stops.get(stopId);
+    const feed = stop ? store.feeds.get(stop.feed_id) : null;
+    if (!stop || !feed) return null;
+    const items = departuresOnDate(feed, stop.stop_id, date, limit);
+    if (items.length) return { items, service_date: date };
+  }
+  return null;
 }
 
 export async function getStopsNear(center: LatLng, radiusM = 500, limit = 15): Promise<Array<TransportStop & { distance_m: number }>> {

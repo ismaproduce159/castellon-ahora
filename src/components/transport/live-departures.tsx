@@ -4,7 +4,7 @@ import { RouteChip } from "@/components/cards/transport-card";
 import type { Departure } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
-interface Payload { items: Departure[]; realtime: boolean; attribution: string | null; generated_at?: string }
+interface Payload { items: Departure[]; realtime: boolean; attribution: string | null; generated_at?: string; future_day?: boolean; service_date?: string }
 
 /** Segundos desde medianoche en hora de Madrid (misma referencia que las salidas GTFS). */
 function nowSecondsMadrid(): number {
@@ -35,8 +35,13 @@ const TONE: Record<string, string> = { ok: "bg-pine/15 text-pine", late: "bg-sun
  * Próximas salidas con refresco automático (30 s) y cuenta atrás. Parte del HTML servido en servidor,
  * así funciona sin JavaScript y para los buscadores; con JavaScript se convierte en un panel en directo.
  */
-export function LiveDepartures({ stopId, initial, initialRealtime, attribution, refreshMs = 30_000 }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; refreshMs?: number }) {
-  const [data, setData] = useState<Payload>({ items: initial, realtime: initialRealtime, attribution });
+function formatServiceDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+}
+
+export function LiveDepartures({ stopId, initial, initialRealtime, attribution, initialFutureDay = false, initialServiceDate, operatorUrl, refreshMs = 30_000 }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; initialFutureDay?: boolean; initialServiceDate?: string; operatorUrl?: string | null; refreshMs?: number }) {
+  const [data, setData] = useState<Payload>({ items: initial, realtime: initialRealtime, attribution, future_day: initialFutureDay, service_date: initialServiceDate });
   const [now, setNow] = useState<number | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
   const [clock, setClock] = useState<number | null>(null);
@@ -83,9 +88,19 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
     };
   }, [stopId, refreshMs]);
 
-  const items = data.items.filter((d) => now === null || (d.expected_seconds ?? d.seconds) >= now - 60);
+  const futureDay = Boolean(data.future_day && data.service_date);
+  const items = futureDay ? data.items : data.items.filter((d) => now === null || (d.expected_seconds ?? d.seconds) >= now - 60);
   return (
     <div>
+      {futureDay ? (
+        <div className="mb-3 rounded-2xl border border-sun/40 bg-sun/10 p-3 text-sm">
+          <p className="font-medium">Hoy el horario oficial no recoge servicio en esta parada.</p>
+          <p className="mt-0.5 text-muted-foreground">
+            El feed abierto del operador no incluye salidas para hoy; es posible que el servicio circule con un horario que no está publicado en abierto. Mostramos el próximo día con horario: <strong className="text-foreground">{formatServiceDate(data.service_date!)}</strong>.
+            {operatorUrl ? <> Comprueba el horario de hoy en la <a href={operatorUrl} target="_blank" rel="noopener noreferrer" className="underline">web del operador</a>.</> : null}
+          </p>
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-medium", data.realtime ? "bg-pine/15 text-pine" : "bg-muted")}>
           <span className={cn("size-1.5 rounded-full", data.realtime ? "bg-pine animate-pulse" : "bg-muted-foreground/50")} aria-hidden />
@@ -113,14 +128,16 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
                   <p className="text-sm font-semibold tabular-nums">
                     {d.expected_time && d.expected_time !== d.time ? <><span className="mr-1 text-xs font-normal text-muted-foreground line-through">{d.time}</span>{d.expected_time}</> : d.time}
                   </p>
-                  <p className={cn("text-xs tabular-nums", minutes !== null && minutes <= 2 ? "font-semibold text-pine" : "text-muted-foreground")}>{minutes === null ? "" : minutes <= 0 ? "ahora" : minutes < 90 ? `${minutes} min` : ""}</p>
+                  <p className={cn("text-xs tabular-nums", minutes !== null && minutes <= 2 ? "font-semibold text-pine" : "text-muted-foreground")}>{futureDay || minutes === null ? "" : minutes <= 0 ? "ahora" : minutes < 90 ? `${minutes} min` : ""}</p>
                 </div>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="mt-3 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">Sin salidas programadas en las próximas horas.</p>
+        <p className="mt-3 rounded-2xl bg-muted p-4 text-sm text-muted-foreground">
+          El horario abierto del operador no incluye salidas en esta parada en los próximos días.{operatorUrl ? <> Consulta la <a href={operatorUrl} target="_blank" rel="noopener noreferrer" className="underline">web del operador</a>.</> : null}
+        </p>
       )}
     </div>
   );

@@ -1,0 +1,22 @@
+/* Inspección del GTFS de la GVA: npx tsx scripts/bench/inspect-gva.ts <zip> */
+import { readFileSync } from "node:fs";
+import { parseGtfsZip, parseZipCsvEntry } from "../../src/lib/sources/gtfs/parse";
+import { gvaKindResolver, isRelevantGvaRoute, TRAM_AGENCY_ID } from "../../src/lib/sources/gtfs-gva";
+const zip = new Uint8Array(readFileSync(process.argv[2]));
+const routesAll = parseZipCsvEntry(zip, "routes.txt") ?? [];
+const tramRoutes = routesAll.filter((r) => r.agency_id === TRAM_AGENCY_ID);
+console.log("rutas totales:", routesAll.length, "TRAM:", tramRoutes.map((r) => `${r.route_id} ${r.route_short_name} ${r.route_long_name}`));
+const tripsAll = parseZipCsvEntry(zip, "trips.txt") ?? [];
+const byRoute: Record<string, number> = {};
+for (const t of tripsAll) if (tramRoutes.some((r) => r.route_id === t.route_id)) byRoute[t.route_id] = (byRoute[t.route_id] ?? 0) + 1;
+console.log("viajes TRAM por ruta en el zip:", byRoute);
+const cal = parseZipCsvEntry(zip, "calendar_dates.txt") ?? [];
+const tramServices = new Set(tripsAll.filter((t) => byRoute[t.route_id]).map((t) => t.service_id));
+const dates = cal.filter((c) => tramServices.has(c.service_id));
+const byDate: Record<string, string[]> = {};
+for (const c of dates) (byDate[c.date] ??= []).push(c.service_id);
+console.log("fechas con servicio TRAM:", Object.entries(byDate).map(([d, s]) => `${d}:${s.length}`).join(" "));
+console.log("calendar.txt filas:", (parseZipCsvEntry(zip, "calendar.txt") ?? []).length);
+const feed = parseGtfsZip(zip, { feedId: "gva", sourceUrl: "x", kindResolver: gvaKindResolver, routeFilter: isRelevantGvaRoute, includeShapes: false });
+console.log("parseado con filtros:", { routes: feed.routes.length, trips: feed.trips.length, stops: feed.stops.length, stop_times: feed.stop_times.length, calendar_dates: feed.calendar_dates.length });
+console.log("rutas urbanas TUCS (agency != 5999, municipio Castelló):", feed.routes.filter((r) => r.agency_id !== TRAM_AGENCY_ID).slice(0, 8).map((r) => `${r.agency_id} ${r.route_short_name} ${r.route_long_name}`));

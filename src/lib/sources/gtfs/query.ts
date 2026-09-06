@@ -154,6 +154,41 @@ export function nextDepartures(feed: ParsedGtfsFeed, stopId: string, opts: Depar
   return out.sort((a, b) => a.seconds - b.seconds).slice(0, limit);
 }
 
+/** Todas las salidas programadas de una parada en una fecha de servicio concreta (para «próximo día con horario»). */
+export function departuresOnDate(feed: ParsedGtfsFeed, stopId: string, date: IsoDate, limit = 14): Departure[] {
+  const tripById = new Map(feed.trips.map((t) => [t.trip_id, t]));
+  const routeById = new Map(feed.routes.map((r) => [r.route_id, r]));
+  const activeCache = new Map<string, boolean>();
+  const out: Departure[] = [];
+  for (const st of feed.stop_times) {
+    if (st.stop_id !== stopId) continue;
+    const trip = tripById.get(st.trip_id);
+    const route = trip && routeById.get(trip.route_id);
+    if (!trip || !route) continue;
+    if (!activeCache.has(trip.service_id)) activeCache.set(trip.service_id, isServiceActive(feed, trip.service_id, date));
+    if (!activeCache.get(trip.service_id)) continue;
+    const sec = gtfsTimeToSeconds(st.departure_time);
+    out.push({
+      stop_id: `${feed.feed_id}:${stopId}`,
+      route_id: `${feed.feed_id}:${route.route_id}`,
+      route_short_name: route.route_short_name,
+      route_long_name: route.route_long_name,
+      kind: feed.kind_resolver(route.agency_id, route),
+      headsign: trip.trip_headsign ?? null,
+      trip_id: trip.trip_id,
+      time: secondsToHHMM(sec),
+      seconds: sec,
+      service_date: date,
+      realtime: false,
+      delay_seconds: null,
+      expected_time: null,
+      expected_seconds: null,
+      cancelled: false,
+    });
+  }
+  return out.sort((a, b) => a.seconds - b.seconds).slice(0, limit);
+}
+
 export function stopsNear(stops: TransportStop[], center: LatLng, radiusM = 500, limit = 15) {
   return withinRadius(stops, center, radiusM)
     .slice(0, limit)
