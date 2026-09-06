@@ -20,6 +20,7 @@
     "sync:gtfs": "tsx scripts/sync.ts gtfs",
     "sync:gtfs:urban": "tsx scripts/sync.ts gtfs_urban",
     "sync:gtfs:gva": "tsx scripts/sync.ts gtfs_gva",
+    "sync:images": "tsx scripts/sync.ts images",
     "db:seed": "tsx scripts/seed/seed.ts",
     "icons": "tsx scripts/generate-icons.ts",
     "postinstall": "node scripts/copy-maplibre.mjs",

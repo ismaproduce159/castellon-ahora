@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AtSign, Clock, Globe, Landmark, MapPin, Navigation, Phone } from "lucide-react";
+import { AtSign, Clock, Globe, MapPin, Navigation, Phone } from "lucide-react";
 import { FeaturedBadge, FreshnessIndicator, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
+import { CategoryPlaceholder } from "@/components/common/category-placeholder";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { ShareButton } from "@/components/common/share-button";
 import { CardRow, Section } from "@/components/common/section";
@@ -48,9 +49,14 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div>
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
-            {place.image_url ? <Image src={place.image_url} alt={place.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <div className="flex h-full items-center justify-center gradient-sand text-sea/50"><Landmark className="size-16" aria-hidden /></div>}
+            {place.image_url ? <Image src={place.image_url} alt={place.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <CategoryPlaceholder category={place.category} iconClassName="size-16" />}
             <div className="absolute top-3 left-3 flex gap-1.5">{place.sponsored ? <SponsoredBadge /> : place.featured ? <FeaturedBadge /> : null}</div>
           </div>
+          {place.image_url && place.image_credit ? (
+            <p className="mt-1 text-right text-[11px] text-muted-foreground">
+              Foto: {place.image_credit_url ? <a href={place.image_credit_url} target="_blank" rel="noopener noreferrer" className="underline">{place.image_credit}</a> : place.image_credit}
+            </p>
+          ) : null}
           <p className="mt-4 text-xs font-semibold tracking-widest text-sea uppercase">{placeCategoryLabel(place.category)}{place.subcategory ? ` · ${place.subcategory}` : ""}</p>
           <h1 className="mt-1 text-2xl font-semibold text-balance sm:text-3xl">{place.name}</h1>
           <div className="mt-3 flex flex-wrap gap-2">

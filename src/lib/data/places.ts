@@ -90,7 +90,7 @@ export async function upsertPlace(input: Partial<PlaceInput> & { name: string; c
   const id = input.id ?? `admin:${slugify(input.name)}-${Math.random().toString(36).slice(2, 7)}`;
   const place = PlaceSchema.parse({
     description: null, subcategory: null, address: null, postal_code: null, district: null, latitude: null, longitude: null, phone: null, website: null,
-    instagram: null, facebook: null, opening_hours: null, price_range: null, image_url: null, featured: false, sponsored: false, verified: false,
+    instagram: null, facebook: null, opening_hours: null, price_range: null, image_url: null, image_credit: null, image_credit_url: null, image_checked_at: null, external_refs: {}, featured: false, sponsored: false, verified: false,
     source_type: "manual", source_last_updated: now.slice(0, 10), business_id: null, status: "PUBLISHED",
     source_id: "admin", source_name: "Castellón Ahora", source_url: null, source_external_id: null, source_hash: null, scraped_at: null, source_updated_at: null,
     ...input,

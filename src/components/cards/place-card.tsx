@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Landmark, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { CategoryPlaceholder } from "@/components/common/category-placeholder";
 import { FeaturedBadge, SponsoredBadge, VerifiedBadge } from "@/components/common/badges";
 import { FavoriteButton } from "@/components/common/favorite-button";
 import { formatDistance } from "@/lib/geo";
@@ -17,11 +18,9 @@ export function PlaceCard({ place, distance, className }: { place: Place; distan
       <Link href={`/lugares/${place.slug}`} className="absolute inset-0 z-10" aria-label={place.name} />
       <div className="relative aspect-[4/3] bg-muted">
         {place.image_url ? (
-          <Image src={place.image_url} alt="" fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+          <Image src={place.image_url} alt="" title={place.image_credit ?? undefined} fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <div className="flex h-full items-center justify-center gradient-sand text-sea/50">
-            <Landmark className="size-10" aria-hidden />
-          </div>
+          <CategoryPlaceholder category={place.category} />
         )}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
           {place.sponsored ? <SponsoredBadge /> : place.featured ? <FeaturedBadge /> : null}

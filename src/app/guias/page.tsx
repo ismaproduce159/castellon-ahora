@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/common/section";
 import { GUIDES } from "@/content/guides";
@@ -16,11 +17,14 @@ export default function GuidesIndexPage() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {GUIDES.map((g) => (
             <li key={g.slug}>
-              <Link href={`/guias/${g.slug}`} className="flex h-full flex-col rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition hover:bg-muted/40">
+              <Link href={`/guias/${g.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 transition hover:bg-muted/40 [&>div:last-child]:p-4">
+                {g.image ? <div className="relative aspect-[16/9] bg-muted"><Image src={g.image.url} alt={g.image.alt} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" /></div> : null}
+                <div className="flex flex-1 flex-col">
                 <p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{g.eyebrow}</p>
                 <h2 className="mt-1 font-semibold leading-snug">{g.title}</h2>
                 <p className="mt-1 line-clamp-3 text-sm text-muted-foreground">{g.description}</p>
                 <p className="mt-auto pt-3 text-xs text-muted-foreground">Fuentes verificadas el {formatDate(g.updated)}</p>
+                </div>
               </Link>
             </li>
           ))}

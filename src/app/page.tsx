@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CalendarDays, Key, Sun, Tag, Umbrella, UtensilsCrossed } from "lucide-react";
@@ -84,9 +85,12 @@ export default async function HomePage() {
           <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-5">
             {GUIDES.map((g) => (
               <li key={g.slug} className="w-[70vw] shrink-0 sm:w-auto">
-                <Link href={`/guias/${g.slug}`} className="flex h-full flex-col rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition hover:bg-muted/40">
-                  <p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{g.eyebrow}</p>
-                  <p className="mt-1 font-semibold leading-snug">{g.title}</p>
+                <Link href={`/guias/${g.slug}`} className="flex h-full flex-col overflow-hidden rounded-2xl bg-card ring-1 ring-foreground/10 transition hover:bg-muted/40">
+                  {g.image ? <span className="relative block aspect-[16/9] bg-muted"><Image src={g.image.url} alt="" fill sizes="(max-width: 640px) 70vw, 20vw" className="object-cover" /></span> : null}
+                  <span className="flex flex-1 flex-col p-3">
+                    <span className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{g.eyebrow}</span>
+                    <span className="mt-1 font-semibold leading-snug">{g.title}</span>
+                  </span>
                 </Link>
               </li>
             ))}

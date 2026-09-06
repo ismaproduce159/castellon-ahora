@@ -11,7 +11,7 @@ export function BeachCard({ beach, className }: { beach: Beach; className?: stri
       <Link href={`/playas/${beach.slug}`} className="absolute inset-0 z-10" aria-label={beach.name} />
       <div className="relative aspect-[16/10] bg-muted">
         {beach.image_url ? (
-          <Image src={beach.image_url} alt="" fill sizes="(max-width: 640px) 80vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
+          <Image src={beach.image_url} alt="" title={beach.image_credit ?? undefined} fill sizes="(max-width: 640px) 80vw, 33vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
           <div className="flex h-full items-center justify-center bg-gradient-to-br from-sea/80 to-sand text-white">
             <Umbrella className="size-10" aria-hidden />

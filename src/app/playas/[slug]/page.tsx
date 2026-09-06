@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Accessibility, Bus, Car, LifeBuoy, Umbrella, Waves } from "lucide-react";
@@ -48,6 +49,14 @@ export default async function BeachDetailPage({ params }: PageProps<"/playas/[sl
       <div className="container-app pt-4 text-xs text-muted-foreground"><Link href="/playas" className="hover:underline">Playas</Link> / {beach.name}</div>
       <div className="container-app mt-2 grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div>
+          {beach.image_url ? (
+            <figure className="mb-4">
+              <div className="relative aspect-[16/8] overflow-hidden rounded-3xl bg-muted">
+                <Image src={beach.image_url} alt={beach.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" />
+              </div>
+              {beach.image_credit ? <figcaption className="mt-1 text-right text-[11px] text-muted-foreground">Foto: {beach.image_credit_url ? <a href={beach.image_credit_url} target="_blank" rel="noopener noreferrer" className="underline">{beach.image_credit}</a> : beach.image_credit}</figcaption> : null}
+            </figure>
+          ) : null}
           <h1 className="text-3xl font-semibold sm:text-4xl">{beach.name}</h1>
           <p className="mt-2 text-muted-foreground">{beach.description}</p>
           <div className="mt-3 flex gap-2">

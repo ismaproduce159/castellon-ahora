@@ -51,6 +51,13 @@ export const PlaceSchema = z.object({
   opening_hours: OpeningHours.nullable(),
   price_range: z.enum(["€", "€€", "€€€", "€€€€"]).nullable(),
   image_url: z.string().nullable(),
+  /** Atribución de la foto («Autor · Licencia · Wikimedia Commons») y enlace al fichero original */
+  image_credit: z.string().nullable().default(null),
+  image_credit_url: z.string().nullable().default(null),
+  /** Última búsqueda de foto libre (para no repetirla cada semana) */
+  image_checked_at: z.string().nullable().default(null),
+  /** Referencias externas de OSM (wikidata, wikimedia_commons, image) que permiten localizar una foto libre */
+  external_refs: z.record(z.string(), z.string()).default({}),
   featured: z.boolean().default(false),
   sponsored: z.boolean().default(false),
   verified: z.boolean().default(false),

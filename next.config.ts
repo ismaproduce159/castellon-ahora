@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "www.castello.es" },
       { protocol: "https", hostname: "www.tucs.es" },
       { protocol: "https", hostname: "*.supabase.co" },
+      { protocol: "https", hostname: "upload.wikimedia.org" },
     ],
   },
   async headers() {

@@ -62,6 +62,13 @@ tests/                 Vitest + fixtures reales
 
 Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), placeholder del botón «Cerca de mí» durante la hidratación (CLS 0,17 → 0), token `sun-ink` para texto naranja pequeño (contraste ≥ 4,5:1), `hreflang` del valenciano como `ca-ES-valencia` y `h2` en los listados. La portada se queda en 91 porque la imagen LCP pertenece a la sección de eventos de hoy, que llega por streaming (Suspense) y el navegador la descubre ~2 s después del HTML inicial; es el coste de servir la agenda en tiempo real y se acepta.
 
+## Fotos libres (fase 24b)
+
+- `src/lib/images/wikimedia.ts`: `findFreeImage()` resuelve una foto libre por referencia OSM (`wikimedia_commons`, `image` de Commons, `wikidata` → P18) o por búsqueda en Wikidata con verificación de coordenadas (≤ 400 m); `resolveCommonsFile()` acepta solo licencias libres y devuelve miniatura de 1200 px, autor, licencia y enlace.
+- `src/lib/data/images.ts`: `enrichPlaceImages()` recorre los lugares publicados sin foto (prioridad: patrimonio y espacios públicos, y los que traen referencias), guarda `image_url`/`image_credit`/`image_credit_url` y marca `image_checked_at` para no repetir en 30 días. Cron diario (`/api/admin/sync/images`, 60 lugares) y CLI `npm run sync:images [n]`.
+- El sink de Supabase conserva `image_*`, `verified`, `business_id`, `featured` y `sponsored` al reescribir una fila de OSM (`preserve`), y el adaptador OSM guarda `external_refs`.
+- Sin foto verificada: `CategoryPlaceholder` (icono y tono por categoría), nunca una foto genérica que pueda confundirse con el local.
+
 ## Cache Components (Next 16): evaluado y aplazado
 
 Experimento del 2026-09-06 con `cacheComponents: true` y sin los cuatro `export const dynamic = "force-dynamic"` (incompatibles con la opción):

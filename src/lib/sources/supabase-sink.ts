@@ -24,10 +24,16 @@ export class SupabaseSink implements Sink {
   readonly name = "supabase" as const;
   constructor(private readonly db: SupabaseClient) {}
 
-  private async diffAndUpsert<T extends { id: string; source_hash?: string | null }>(table: string, items: T[], sourceId: string, hashOf: (t: T) => string): Promise<UpsertResult> {
-    const { data: existing, error } = await this.db.from(table).select("id, source_hash").eq("source_id", sourceId);
+  /**
+   * `preserve`: columnas que la fuente no gestiona (p. ej. la foto libre asignada por el enriquecimiento
+   * o la verificación de un negocio) y que deben conservarse cuando la fila se reescribe.
+   */
+  private async diffAndUpsert<T extends { id: string; source_hash?: string | null }>(table: string, items: T[], sourceId: string, hashOf: (t: T) => string, preserve: string[] = []): Promise<UpsertResult> {
+    const { data: existing, error } = await this.db.from(table).select(["id", "source_hash", ...preserve].join(", ")).eq("source_id", sourceId);
     fail(`select ${table}`, error);
-    const known = new Map((existing ?? []).map((r: { id: string; source_hash: string | null }) => [r.id, r.source_hash]));
+    const rows = (existing ?? []) as unknown as Array<Record<string, unknown> & { id: string; source_hash: string | null }>;
+    const known = new Map(rows.map((r) => [r.id, r.source_hash]));
+    const kept = new Map(rows.map((r) => [r.id, r]));
     const result: UpsertResult = { created: 0, updated: 0, unchanged: 0 };
     const toWrite: T[] = [];
     for (const item of items) {
@@ -38,7 +44,9 @@ export class SupabaseSink implements Sink {
         result.unchanged++;
         continue;
       }
-      toWrite.push({ ...item, source_hash: h });
+      const prev = kept.get(item.id);
+      const preserved = prev ? Object.fromEntries(preserve.filter((c) => prev[c] !== null && prev[c] !== undefined).map((c) => [c, prev[c]])) : {};
+      toWrite.push({ ...item, ...preserved, source_hash: h });
     }
     await chunked(toWrite, async (chunk) => {
       const { error: e } = await this.db.from(table).upsert(chunk, { onConflict: "id" });
@@ -54,7 +62,7 @@ export class SupabaseSink implements Sink {
     return this.diffAndUpsert("news", items, sourceId, (n) => n.source_hash ?? stableHash({ ...n, scraped_at: null, source_hash: null }));
   }
   upsertPlaces(items: Place[], sourceId: string) {
-    return this.diffAndUpsert("places", items, sourceId, (p) => p.source_hash ?? stableHash({ ...p, scraped_at: null, source_hash: null }));
+    return this.diffAndUpsert("places", items, sourceId, (p) => p.source_hash ?? stableHash({ ...p, scraped_at: null, source_hash: null }), ["image_url", "image_credit", "image_credit_url", "image_checked_at", "verified", "business_id", "featured", "sponsored"]);
   }
 
   async upsertTransportFeed(feed: ParsedGtfsFeed): Promise<UpsertResult> {

@@ -14,6 +14,8 @@ export const BeachSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   image_url: z.string().nullable(),
+  image_credit: z.string().nullable().default(null),
+  image_credit_url: z.string().nullable().default(null),
   latitude: latitude,
   longitude: longitude,
   length_m: z.number().int().nullable(),

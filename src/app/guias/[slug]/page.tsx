@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BeachCard } from "@/components/cards/beach-card";
@@ -33,7 +34,8 @@ async function Block({ block }: { block: GuideBlock }) {
     return <CardGrid>{events.map((e) => <EventCard key={e.id} event={e} compact />)}</CardGrid>;
   }
   if (block.type === "places") {
-    const places = (await getPlaces({ category: block.category, district: block.district, limit: block.limit ?? 12 }).catch(() => [])).filter((p) => p.name);
+    // Primero las fichas con foto: la guía luce mejor y sigue siendo el mismo directorio
+    const places = (await getPlaces({ category: block.category, district: block.district, limit: (block.limit ?? 12) * 2 }).catch(() => [])).sort((a, b) => Number(Boolean(b.image_url)) - Number(Boolean(a.image_url))).slice(0, block.limit ?? 12);
     if (!places.length) return <p className="text-sm text-muted-foreground">Todavía no hay lugares de esta categoría en el directorio.</p>;
     return <CardGrid>{places.map((p) => <PlaceCard key={p.id} place={p} />)}</CardGrid>;
   }
@@ -74,6 +76,16 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
       <JsonLdScript data={[breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Guías", href: "/guias" }, { name: g.title, href: `/guias/${g.slug}` }]), article, ...(g.faq ? [faqJsonLd(g.faq)] : [])]} />
       <PageHeader eyebrow={g.eyebrow} title={g.title} subtitle={g.intro} />
       <article className="container-app space-y-8">
+        {g.image ? (
+          <figure>
+            <div className="relative aspect-[16/7] overflow-hidden rounded-3xl bg-muted">
+              <Image src={g.image.url} alt={g.image.alt} fill priority sizes="(max-width: 1152px) 100vw, 1152px" className="object-cover" />
+            </div>
+            <figcaption className="mt-1 text-right text-[11px] text-muted-foreground">
+              {g.image.alt}. Foto: <a href={g.image.credit_url} target="_blank" rel="noopener noreferrer" className="underline">{g.image.credit}</a>
+            </figcaption>
+          </figure>
+        ) : null}
         <p className="text-xs text-muted-foreground">Fuentes verificadas el {formatDate(g.updated, "es", { day: "numeric", month: "long", year: "numeric" })}. Los bloques con tarjetas se actualizan automáticamente con la agenda y el directorio oficiales.</p>
         {g.sections.map((s) => (
           <section key={s.heading} className="space-y-3">
@@ -122,7 +134,12 @@ export default async function GuidePage({ params }: PageProps<"/guias/[slug]">) 
           <h2 className="text-lg font-semibold">Más guías</h2>
           <ul className="mt-2 grid gap-2 sm:grid-cols-2">
             {others.map((o) => (
-              <li key={o.slug}><Link href={`/guias/${o.slug}`} className="block rounded-2xl bg-card p-3 ring-1 ring-foreground/10 hover:bg-muted/40"><p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{o.eyebrow}</p><p className="font-medium">{o.title}</p></Link></li>
+              <li key={o.slug}>
+                <Link href={`/guias/${o.slug}`} className="flex gap-3 rounded-2xl bg-card p-3 ring-1 ring-foreground/10 hover:bg-muted/40">
+                  {o.image ? <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-muted"><Image src={o.image.url} alt="" fill sizes="64px" className="object-cover" /></span> : null}
+                  <span><p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{o.eyebrow}</p><p className="font-medium">{o.title}</p></span>
+                </Link>
+              </li>
             ))}
           </ul>
         </section>

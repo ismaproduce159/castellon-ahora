@@ -1,6 +1,6 @@
 /**
  * Sincronización de fuentes desde la línea de comandos.
- *   npm run sync -- all | events | tourism | news | transport | gtfs | weather | <source_id>
+ *   npm run sync -- all | events | tourism | news | transport | gtfs | weather | places | images [n] | <source_id>
  * Con SUPABASE_SERVICE_ROLE_KEY escribe en Supabase; sin ella usa el almacén en memoria (útil para probar parsers).
  */
 import { loadEnv } from "./lib/load-env";
@@ -8,6 +8,19 @@ loadEnv();
 
 async function main() {
   const target = process.argv[2] ?? "all";
+  if (target === "images") {
+    // Fotos libres: requiere Supabase (service role); en memoria no tendría persistencia
+    const { createClient } = await import("@supabase/supabase-js");
+    const { serverClientOptions } = await import("../src/lib/supabase/node-options");
+    const { createSupabaseImageStore, enrichImages } = await import("../src/lib/images/enrich");
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) throw new Error("images: faltan NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
+    const limit = Number(process.argv[3] ?? 200);
+    const r = await enrichImages(createSupabaseImageStore(createClient(url, key, await serverClientOptions())), { limit, budgetMs: 25 * 60_000 });
+    console.log(`[images] revisados ${r.checked}, con foto ${r.found}, pendientes ${r.pending} (${r.duration_ms} ms)`);
+    process.exit(0);
+  }
   const { MemorySink } = await import("../src/lib/sources/memory-sink");
   const { SupabaseSink } = await import("../src/lib/sources/supabase-sink");
   const { createAdapter, SYNC_GROUPS } = await import("../src/lib/sources/registry");
