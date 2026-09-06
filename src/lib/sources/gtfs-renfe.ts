@@ -25,8 +25,12 @@ export const RENFE_GTFS_SOURCE: SourceDefinition = {
 export const DEFAULT_RENFE_GTFS_URL = "https://ssl.renfe.com/ftransit/Fichero_CER_FOMENTO/fomento_transit.zip";
 const RELEVANT_RE = /(castell[oó]|benic[aà]ssim|orpesa|oropesa|vila-?real|almassora|burriana|borriana|nules|moncofa|xilxes)/i;
 
+/**
+ * Solo rutas cuyo nombre cite estaciones de la provincia. No basta con el nombre corto: en el GTFS
+ * nacional de Renfe hay una «C6» en cada núcleo (Asturias: Oviedo – L'Infiestu, etc.).
+ */
 export function isRelevantRenfeRoute(route: GtfsRoute): boolean {
-  return route.route_short_name.trim() === "C6" || RELEVANT_RE.test(route.route_long_name);
+  return RELEVANT_RE.test(route.route_long_name);
 }
 
 export function createRenfeGtfsAdapter(options: { url?: string } = {}): SourceAdapter<Uint8Array, ParsedGtfsFeed, ParsedGtfsFeed> {

@@ -6,7 +6,7 @@ import { APP_NAME } from "@/lib/config";
 export function SiteFooter({ dict }: { dict: Dictionary }) {
   const year = new Date().getFullYear();
   const cols = [
-    { title: "Descubrir", links: [["/eventos", dict.nav.events], ["/lugares", dict.nav.places], ["/restaurantes", dict.nav.restaurants], ["/playas", dict.nav.beaches], ["/mapa", dict.nav.map], ["/noticias", dict.nav.news]] },
+    { title: "Descubrir", links: [["/eventos", dict.nav.events], ["/lugares", dict.nav.places], ["/restaurantes", dict.nav.restaurants], ["/playas", dict.nav.beaches], ["/mapa", dict.nav.map], ["/noticias", dict.nav.news], ["/guias", "Guías"]] },
     { title: "Servicios", links: [["/transporte", dict.nav.transport], ["/tiempo", dict.nav.weather], ["/promociones", dict.nav.promotions], ["/alquileres", dict.nav.rentals], ["/publicar-alquiler", dict.nav.publish], ["/negocios", "Para negocios"], ["/cuenta", "Mi cuenta"]] },
     { title: dict.footer.legal, links: [["/acerca-de", dict.nav.about], ["/contacto", dict.nav.contact], ["/privacidad", dict.footer.privacy], ["/cookies", dict.footer.cookies], ["/terminos", dict.footer.terms], ["/acerca-de#fuentes", dict.footer.sources]] },
   ];

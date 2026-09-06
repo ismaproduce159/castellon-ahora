@@ -7,6 +7,8 @@ import { BeachesSection, FeaturedPlacesSection, FreePlansSection, GraoSection, L
 import { getDictionary } from "@/i18n";
 import { APP_NAME, CITY } from "@/lib/config";
 import { getTodayInCastellon, formatDate } from "@/lib/time";
+import { GUIDES } from "@/content/guides";
+import { Section } from "@/components/common/section";
 
 const QUICK = [
   { href: "/eventos?when=today", label: "Hoy", icon: Sun },
@@ -77,6 +79,20 @@ export default async function HomePage() {
       <Suspense fallback={<RowSkeleton />}>
         <FreePlansSection />
       </Suspense>
+      <Section title="Guías de Castellón" subtitle="Con datos oficiales verificados" href="/guias" linkLabel="Todas las guías">
+        <div className="container-app">
+          <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-5">
+            {GUIDES.map((g) => (
+              <li key={g.slug} className="w-[70vw] shrink-0 sm:w-auto">
+                <Link href={`/guias/${g.slug}`} className="flex h-full flex-col rounded-2xl bg-card p-4 ring-1 ring-foreground/10 transition hover:bg-muted/40">
+                  <p className="text-xs font-semibold tracking-widest text-sun-ink uppercase">{g.eyebrow}</p>
+                  <p className="mt-1 font-semibold leading-snug">{g.title}</p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </Section>
       <Suspense fallback={<RowSkeleton />}>
         <NewsSection />
       </Suspense>

@@ -29,9 +29,12 @@ export async function getRoutes(kind?: TransportKind): Promise<TransportRoute[]>
     routes = [...getMemoryStore().routes.values()];
   }
   const kindOrder: Record<TransportKind, number> = { URBANO: 0, TRAM: 1, INTERURBANO: 2, CERCANIAS: 3 };
-  // Renfe publica una ruta por variante/sentido (decenas de "C6"): se muestra una por línea
+  // Renfe publica una ruta por variante/sentido (decenas de "C6"): se muestra una por línea,
+  // eligiendo primero la variante cuyo nombre cita Castelló o València
   const seenCercanias = new Set<string>();
-  return routes
+  const local = (r: TransportRoute) => (/castell|val[eè]ncia/i.test(r.long_name) ? 0 : 1);
+  return [...routes]
+    .sort((a, b) => (a.kind === "CERCANIAS" && b.kind === "CERCANIAS" ? local(a) - local(b) : 0))
     .filter((r) => !kind || r.kind === kind)
     .filter((r) => {
       if (r.kind !== "CERCANIAS") return true;

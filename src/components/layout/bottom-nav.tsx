@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const ITEMS = [
   { href: "/", label: "Inicio", icon: Home, match: (p: string) => p === "/" },
-  { href: "/eventos", label: "Explorar", icon: Compass, match: (p: string) => /^\/(eventos|lugares|restaurantes|playas|noticias|buscar)/.test(p) },
+  { href: "/eventos", label: "Explorar", icon: Compass, match: (p: string) => /^\/(eventos|lugares|restaurantes|playas|noticias|buscar|guias)/.test(p) },
   { href: "/mapa", label: "Mapa", icon: Map, match: (p: string) => p.startsWith("/mapa") },
   { href: "/promociones", label: "Promos", icon: Tag, match: (p: string) => p.startsWith("/promociones") },
   { href: "/alquileres", label: "Alquiler", icon: Key, match: (p: string) => p.startsWith("/alquileres") || p.startsWith("/publicar") },
