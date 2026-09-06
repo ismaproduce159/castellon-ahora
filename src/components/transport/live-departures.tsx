@@ -4,7 +4,7 @@ import { RouteChip } from "@/components/cards/transport-card";
 import type { Departure } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
-interface Payload { items: Departure[]; realtime: boolean; attribution: string | null; generated_at?: string; future_day?: boolean; future_reason?: "ended" | "no_service" | null; service_date?: string }
+interface Payload { items: Departure[]; realtime: boolean; attribution: string | null; generated_at?: string; future_day?: boolean; future_reason?: "later_today" | "ended" | "no_service" | null; service_date?: string }
 
 /** Segundos desde medianoche en hora de Madrid (misma referencia que las salidas GTFS). */
 function nowSecondsMadrid(): number {
@@ -40,7 +40,7 @@ function formatServiceDate(iso: string): string {
   return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-export function LiveDepartures({ stopId, initial, initialRealtime, attribution, initialFutureDay = false, initialFutureReason = null, initialServiceDate, operatorUrl, refreshMs = 30_000 }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; initialFutureDay?: boolean; initialFutureReason?: "ended" | "no_service" | null; initialServiceDate?: string; operatorUrl?: string | null; refreshMs?: number }) {
+export function LiveDepartures({ stopId, initial, initialRealtime, attribution, initialFutureDay = false, initialFutureReason = null, initialServiceDate, operatorUrl, refreshMs = 30_000 }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; initialFutureDay?: boolean; initialFutureReason?: "later_today" | "ended" | "no_service" | null; initialServiceDate?: string; operatorUrl?: string | null; refreshMs?: number }) {
   const [data, setData] = useState<Payload>({ items: initial, realtime: initialRealtime, attribution, future_day: initialFutureDay, future_reason: initialFutureReason, service_date: initialServiceDate });
   const [now, setNow] = useState<number | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
@@ -93,8 +93,13 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
   return (
     <div>
       {futureDay ? (
-        <div className={cn("mb-3 rounded-2xl border p-3 text-sm", data.future_reason === "ended" ? "border-border bg-muted/60" : "border-sun/40 bg-sun/10")}>
-          {data.future_reason === "ended" ? (
+        <div className={cn("mb-3 rounded-2xl border p-3 text-sm", data.future_reason === "ended" || data.future_reason === "later_today" ? "border-border bg-muted/60" : "border-sun/40 bg-sun/10")}>
+          {data.future_reason === "later_today" ? (
+            <>
+              <p className="font-medium">Sin salidas en las próximas horas.</p>
+              <p className="mt-0.5 text-muted-foreground">Las siguientes de hoy:</p>
+            </>
+          ) : data.future_reason === "ended" ? (
             <>
               <p className="font-medium">El servicio de hoy ya ha terminado en esta parada.</p>
               <p className="mt-0.5 text-muted-foreground">Primeras salidas de <strong className="text-foreground">{formatServiceDate(data.service_date!)}</strong>:</p>

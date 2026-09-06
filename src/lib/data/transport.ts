@@ -138,9 +138,11 @@ export async function getDepartures(stopId: string, opts: { limit?: number; wind
  * Si hoy no hay salidas programadas (p. ej. el feed oficial no recoge servicio ese día), busca el
  * próximo día con horario (hasta 7 días) para no mostrar un «sin salidas» engañoso.
  */
-export async function getNextServiceDepartures(stopId: string, opts: { limit?: number; days?: number } = {}): Promise<{ items: Departure[]; service_date: string; reason: "ended" | "no_service" } | null> {
+export async function getNextServiceDepartures(stopId: string, opts: { limit?: number; days?: number } = {}): Promise<{ items: Departure[]; service_date: string; reason: "later_today" | "ended" | "no_service" } | null> {
   const limit = opts.limit ?? 14;
-  const today = toMadridParts().isoDate;
+  const parts = toMadridParts();
+  const today = parts.isoDate;
+  const nowSec = parts.hour * 3600 + parts.minute * 60;
   // ¿Hubo servicio hoy (aunque ya haya pasado)? Cambia el mensaje: «ha terminado» frente a «el feed no recoge hoy»
   let hadToday = false;
   if (isDbMode()) {
@@ -152,11 +154,14 @@ export async function getNextServiceDepartures(stopId: string, opts: { limit?: n
     const fd = st ? getMemoryStore().feeds.get(st.feed_id) : null;
     hadToday = Boolean(st && fd && departuresOnDate(fd, st.stop_id, today, 1).length);
   }
-  const reason = hadToday ? ("ended" as const) : ("no_service" as const);
-  for (let d = 1; d <= (opts.days ?? 7); d++) {
+  const laterReason = hadToday ? ("ended" as const) : ("no_service" as const);
+  // d = 0: el resto de hoy más allá de la ventana habitual (p. ej. de madrugada, antes del primer servicio)
+  for (let d = 0; d <= (opts.days ?? 7); d++) {
     const date = addDays(today, d);
+    const reason = d === 0 ? ("later_today" as const) : laterReason;
+    const fromSeconds = d === 0 ? nowSec : 60;
     if (isDbMode()) {
-      const { data, error } = await getSupabaseAdmin()!.rpc("transport_departures", { p_stop_id: stopId, p_service_date: date.replace(/-/g, ""), p_from_seconds: 60, p_window_seconds: 30 * 3600, max_rows: limit });
+      const { data, error } = await getSupabaseAdmin()!.rpc("transport_departures", { p_stop_id: stopId, p_service_date: date.replace(/-/g, ""), p_from_seconds: fromSeconds, p_window_seconds: 30 * 3600, max_rows: limit });
       if (error) throw new Error(error.message);
       const rows = (data ?? []) as Array<{ route_id: string; route_short_name: string; route_long_name: string; kind: TransportKind; headsign: string | null; trip_id: string; departure_time: string; seconds: number }>;
       if (rows.length) {
@@ -173,7 +178,7 @@ export async function getNextServiceDepartures(stopId: string, opts: { limit?: n
     const stop = store.stops.get(stopId);
     const feed = stop ? store.feeds.get(stop.feed_id) : null;
     if (!stop || !feed) return null;
-    const items = departuresOnDate(feed, stop.stop_id, date, limit);
+    const items = departuresOnDate(feed, stop.stop_id, date, limit + 200).filter((x) => x.seconds >= fromSeconds).slice(0, limit);
     if (items.length) return { items, service_date: date, reason };
   }
   return null;
