@@ -82,7 +82,7 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
                     <label className="text-sm">Imagen URL<input name="image_url" defaultValue={p.image_url ?? ""} className={input} /></label>
                     <label className="text-sm">Rango de precio<select name="price_range" defaultValue={p.price_range ?? ""} className={input}><option value="">—</option><option>€</option><option>€€</option><option>€€€</option><option>€€€€</option></select></label>
                     <label className="text-sm sm:col-span-2">Horario (una línea por día: <code>lun-vie: 09:00-14:00, 17:00-20:00</code>)<textarea name="opening_hours" rows={3} defaultValue={p.opening_hours ? Object.entries(p.opening_hours).map(([k, v]) => `${k}: ${v}`).join("\n") : ""} className="mt-1 w-full rounded-lg border border-border bg-card px-2 py-1 text-sm" /></label>
-                    <div className="sm:col-span-2"><button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Guardar ficha</button> <Link href={`/lugares/${p.slug}`} className="ml-2 text-sm underline">Ver ficha pública</Link></div>
+                    <div className="sm:col-span-2"><button className="btn btn-primary btn-sm">Guardar ficha</button> <Link href={`/lugares/${p.slug}`} className="ml-2 text-sm underline">Ver ficha pública</Link></div>
                   </form>
                 </details>
               ))}
@@ -104,7 +104,7 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
                     <label className="text-sm">Máx. canjes<input name="maximum_redemptions" type="number" className={input} /></label>
                     <label className="text-sm sm:col-span-2">Condiciones<textarea name="conditions" rows={2} className="mt-1 w-full rounded-lg border border-border bg-card px-2 py-1 text-sm" /></label>
                     <label className="text-sm sm:col-span-2">Descripción<textarea name="description" rows={2} className="mt-1 w-full rounded-lg border border-border bg-card px-2 py-1 text-sm" /></label>
-                    <div className="sm:col-span-2"><button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Enviar a revisión</button></div>
+                    <div className="sm:col-span-2"><button className="btn btn-primary btn-sm">Enviar a revisión</button></div>
                   </form>
                 </details>
               </div>

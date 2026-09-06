@@ -44,7 +44,7 @@ export default async function AdminPromotionsPage({ searchParams }: PageProps<"/
           <label className="inline-flex items-center gap-1"><input type="checkbox" name="sponsored" defaultChecked={editing?.sponsored} /> Patrocinada</label>
           <label className="inline-flex items-center gap-1"><input type="checkbox" name="is_demo" defaultChecked={editing?.is_demo} /> Demo</label>
         </div>
-        <div className="sm:col-span-2"><button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Guardar</button> {editing ? <Link href="/admin/promociones" className="ml-2 text-sm underline">Cancelar</Link> : null}</div>
+        <div className="sm:col-span-2"><button className="btn btn-primary btn-sm">Guardar</button> {editing ? <Link href="/admin/promociones" className="ml-2 text-sm underline">Cancelar</Link> : null}</div>
       </form>
       <ul className="space-y-2">
         {promos.map((p) => (

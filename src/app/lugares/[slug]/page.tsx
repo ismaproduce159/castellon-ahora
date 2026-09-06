@@ -94,10 +94,10 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
               {place.price_range ? <div className="flex gap-3"><span className="w-4 text-center text-sea">€</span><div><dt className="text-xs text-muted-foreground">Precio</dt><dd className="font-medium">{place.price_range}</dd></div></div> : null}
             </dl>
             <div className="mt-4 grid grid-cols-2 gap-2">
-              {place.phone ? <TrackedLink event="phone_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={`tel:`} className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-primary text-sm font-semibold text-primary-foreground"><Phone className="size-4" aria-hidden /> Llamar</TrackedLink> : null}
-              {place.website ? <TrackedLink event="website_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={place.website} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold hover:bg-muted"><Globe className="size-4" aria-hidden /> Web</TrackedLink> : null}
-              {place.instagram ? <a href={place.instagram} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold hover:bg-muted"><AtSign className="size-4" aria-hidden /> Instagram</a> : null}
-              {hasCoords ? <TrackedLink event="directions_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={`https://www.openstreetmap.org/directions?to=,`} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold hover:bg-muted"><Navigation className="size-4" aria-hidden /> Cómo llegar</TrackedLink> : null}
+              {place.phone ? <TrackedLink event="phone_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={`tel:`} className="btn btn-primary"><Phone className="size-4" aria-hidden /> Llamar</TrackedLink> : null}
+              {place.website ? <TrackedLink event="website_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={place.website} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-secondary"><Globe className="size-4" aria-hidden /> Web</TrackedLink> : null}
+              {place.instagram ? <a href={place.instagram} target="_blank" rel="noopener noreferrer nofollow" className="btn btn-secondary"><AtSign className="size-4" aria-hidden /> Instagram</a> : null}
+              {hasCoords ? <TrackedLink event="directions_click" entity={{ type: "place", id: place.id, business_id: place.business_id }} href={`https://www.openstreetmap.org/directions?to=,`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary"><Navigation className="size-4" aria-hidden /> Cómo llegar</TrackedLink> : null}
             </div>
           </div>
           {hasCoords ? <MapViewLazy markers={[{ id: place.id, latitude: place.latitude!, longitude: place.longitude!, title: place.name, subtitle: place.address, category: place.category }]} className="h-56" cluster={false} showUserLocation={false} /> : null}
@@ -117,7 +117,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
             <div className="rounded-2xl border border-dashed border-border p-3 text-sm">
               <p className="font-medium">¿Es tu negocio?</p>
               <p className="text-xs text-muted-foreground">Reclama la ficha gratis para corregir datos, añadir foto y horario y publicar promociones exclusivas web.</p>
-              <Link href={`/negocios?place=${place.slug}#buscar`} className="mt-2 inline-flex h-9 items-center rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground">Reclamar esta ficha</Link>
+              <Link href={`/negocios?place=${place.slug}#buscar`} className="btn btn-primary btn-sm mt-2">Reclamar esta ficha</Link>
             </div>
           ) : null}
         </aside>

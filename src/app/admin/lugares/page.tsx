@@ -36,7 +36,7 @@ export default async function AdminPlacesPage({ searchParams }: PageProps<"/admi
           <label className="inline-flex items-center gap-1"><input type="checkbox" name="sponsored" defaultChecked={editing?.sponsored} /> Patrocinado</label>
           <label className="inline-flex items-center gap-1"><input type="checkbox" name="verified" defaultChecked={editing?.verified} /> Verificado</label>
         </div>
-        <div className="sm:col-span-2"><button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Guardar</button> {editing ? <Link href="/admin/lugares" className="ml-2 text-sm underline">Cancelar</Link> : null}</div>
+        <div className="sm:col-span-2"><button className="btn btn-primary btn-sm">Guardar</button> {editing ? <Link href="/admin/lugares" className="ml-2 text-sm underline">Cancelar</Link> : null}</div>
       </form>
       <ul className="space-y-2">
         {places.map((p) => (

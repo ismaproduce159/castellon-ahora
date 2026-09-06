@@ -117,7 +117,7 @@ export default async function EventDetailPage({ params }: PageProps<"/eventos/[s
                 </a>
               ) : null}
               {mapsUrl ? (
-                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-border text-sm font-semibold hover:bg-muted">
+                <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
                   <Navigation className="size-4" aria-hidden /> Cómo llegar
                 </a>
               ) : null}

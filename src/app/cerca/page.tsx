@@ -53,9 +53,9 @@ export default async function NearPage({ searchParams }: PageProps<"/cerca">) {
     <>
       <PageHeader eyebrow="Cerca de ti" title={label || "Alrededor de esta dirección"} subtitle="Transporte, sitios, eventos y promociones a pocos minutos a pie. Direcciones: © Dirección General del Catastro.">
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href={`/transporte?lat=${lat}&lng=${lng}`} className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 font-semibold text-primary-foreground"><Bus size={16} weight="duotone" aria-hidden /> Todas las paradas cerca</Link>
-          <Link href={`/mapa?lat=${lat}&lng=${lng}`} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-2 font-medium hover:bg-muted"><MapPin size={16} weight="duotone" aria-hidden /> Ver en el mapa</Link>
-          <a href={`https://www.openstreetmap.org/directions?to=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-2 font-medium hover:bg-muted"><NavigationArrow size={16} weight="duotone" aria-hidden /> Cómo llegar</a>
+          <Link href={`/transporte?lat=${lat}&lng=${lng}`} className="btn btn-primary btn-sm"><Bus size={16} weight="duotone" aria-hidden /> Todas las paradas cerca</Link>
+          <Link href={`/mapa?lat=${lat}&lng=${lng}`} className="btn btn-secondary btn-sm"><MapPin size={16} weight="duotone" aria-hidden /> Ver en el mapa</Link>
+          <a href={`https://www.openstreetmap.org/directions?to=${lat},${lng}`} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"><NavigationArrow size={16} weight="duotone" aria-hidden /> Cómo llegar</a>
         </div>
       </PageHeader>
       <div className="container-app space-y-10">

@@ -41,8 +41,8 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
       <JsonLdScript data={faqJsonLd(FAQ)} />
       <PageHeader eyebrow="Negocios locales" title="Tu negocio, en la guía que usan los de aquí" subtitle={`${APP_NAME} reúne la agenda oficial, las playas, el transporte y dónde comer en Castelló. Reclama tu ficha gratis y publica promociones que solo se canjean enseñando la web.`}>
         <div className="flex flex-wrap gap-2">
-          <a href="#buscar" className="inline-flex h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">Reclamar mi ficha gratis</a>
-          <Link href="/business-dashboard" className="inline-flex h-11 items-center rounded-full border border-border px-5 text-sm font-semibold hover:bg-muted">Ya tengo cuenta</Link>
+          <a href="#buscar" className="btn btn-primary">Reclamar mi ficha gratis</a>
+          <Link href="/business-dashboard" className="btn btn-secondary">Ya tengo cuenta</Link>
         </div>
       </PageHeader>
       <div className="container-app space-y-10">
@@ -80,7 +80,7 @@ export default async function BusinessPage({ searchParams }: PageProps<"/negocio
                 <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
                 <input name="q" defaultValue={q} placeholder="Nombre del negocio" aria-label="Nombre del negocio" className="h-11 w-full rounded-full border border-border bg-background pl-9 pr-3 text-sm" />
               </div>
-              <button className="h-11 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
+              <button className="btn btn-primary">Buscar</button>
             </form>
           ) : (
             <p className="mt-1 text-sm text-muted-foreground"><Link href={`/lugares/${linked.slug}`} className="underline">Ver la ficha pública</Link> · <Link href="/negocios#buscar" className="underline">No es mi negocio</Link></p>

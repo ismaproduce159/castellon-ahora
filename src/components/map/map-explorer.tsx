@@ -119,9 +119,9 @@ export function MapExplorer({ markers, categories, focus, initialCategories }: {
               </div>
               {selected.subtitle ? <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{selected.subtitle}</p> : null}
               <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
-                {selected.href ? <Link href={selected.href} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 font-semibold text-primary-foreground">{selected.category === "transporte" ? "Próximas salidas" : "Ver ficha"}</Link> : null}
-                {directions ? <a href={directions} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted"><NavigationArrow size={14} weight="duotone" aria-hidden /> Cómo llegar <ArrowSquareOut size={12} aria-hidden /></a> : null}
-                <Link href={`/cerca?lat=${selected.latitude.toFixed(6)}&lng=${selected.longitude.toFixed(6)}&q=${encodeURIComponent(selected.title)}`} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 font-medium hover:bg-muted"><CrosshairSimple size={14} weight="duotone" aria-hidden /> Qué hay cerca</Link>
+                {selected.href ? <Link href={selected.href} className="btn btn-primary btn-sm">{selected.category === "transporte" ? "Próximas salidas" : "Ver ficha"}</Link> : null}
+                {directions ? <a href={directions} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm"><NavigationArrow size={14} weight="duotone" aria-hidden /> Cómo llegar <ArrowSquareOut size={12} aria-hidden /></a> : null}
+                <Link href={`/cerca?lat=${selected.latitude.toFixed(6)}&lng=${selected.longitude.toFixed(6)}&q=${encodeURIComponent(selected.title)}`} className="btn btn-secondary btn-sm"><CrosshairSimple size={14} weight="duotone" aria-hidden /> Qué hay cerca</Link>
               </div>
             </div>
           </div>

@@ -103,7 +103,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
         <p className="mt-2 text-muted-foreground">Lo revisaremos antes de publicarlo (normalmente en menos de 24 h). {result.uploaded} foto(s) subidas.</p>
         {result.flags.length ? <p className="mt-2 text-xs text-muted-foreground">Comprobaciones automáticas: {result.flags.join(", ")}. El equipo lo tendrá en cuenta al revisar.</p> : null}
         <div className="mt-5 flex justify-center gap-2">
-          <Link href="/alquileres" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Ver alquileres</Link>
+          <Link href="/alquileres" className="btn btn-primary btn-sm">Ver alquileres</Link>
           <Link href="/publicar-alquiler" className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Publicar otro</Link>
         </div>
       </div>

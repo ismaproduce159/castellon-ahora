@@ -35,7 +35,7 @@ export default async function AdminDashboard() {
       <section>
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Fuentes</h2>
-          <form action={runSyncAction}><input type="hidden" name="target" value="all" /><button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Sincronizar todo</button></form>
+          <form action={runSyncAction}><input type="hidden" name="target" value="all" /><button className="btn btn-primary btn-sm">Sincronizar todo</button></form>
         </div>
         <ul className="mt-3 grid gap-2 md:grid-cols-2">
           {health.map((h) => (

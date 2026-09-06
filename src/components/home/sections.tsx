@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Bus, MapTrifold as MapIcon, Train as TrainFront, Tram as TramFront } from "@phosphor-icons/react/dist/ssr";
 import { getLiveVehicles } from "@/lib/data/realtime";
+import { ModeCard } from "@/components/transport/mode-card";
+import { TRANSPORT_PHOTOS } from "@/content/transport-media";
 import { FreshnessIndicator } from "@/components/common/badges";
 import { EmptyState, Unavailable } from "@/components/common/empty-state";
 import { CardRow, Section } from "@/components/common/section";
@@ -11,7 +13,6 @@ import { NewsCard } from "@/components/cards/news-card";
 import { PlaceCard } from "@/components/cards/place-card";
 import { PromotionCard } from "@/components/cards/promotion-card";
 import { RentalCard } from "@/components/cards/rental-card";
-import { RouteChip } from "@/components/cards/transport-card";
 import { getBeaches } from "@/lib/data/beaches";
 import { getEventsLastSync, getFreeEvents, getTodayEvents, getWeekEvents, getWeekendEvents } from "@/lib/data/events";
 import { getNews, getNewsLastSync } from "@/lib/data/news";
@@ -178,40 +179,22 @@ export async function GraoSection() {
 export async function TransportSection() {
   const [routes, alerts, live] = await Promise.all([getRoutes().catch(() => []), getTransportAlerts(), getLiveVehicles().catch(() => null)]);
   const tram = routes.filter((r) => r.kind === "TRAM");
+  const urban = routes.filter((r) => r.kind === "URBANO");
   const cercanias = routes.find((r) => r.kind === "CERCANIAS");
   const trains = live?.vehicles.filter((v) => v.kind === "CERCANIAS") ?? [];
   return (
-    <Section title="Transporte" subtitle="Próximas salidas por parada, trenes en directo y avisos oficiales" href="/transporte" linkLabel="Ver todo el transporte">
-      <div className="container-app grid gap-3 md:grid-cols-3">
-        <form action="/transporte" method="get" className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
-          <h3 className="inline-flex items-center gap-2 font-semibold"><Bus className="size-4 text-sea" aria-hidden /> ¿Cuándo pasa mi bus o TRAM?</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Busca tu parada y verás las próximas salidas con cuenta atrás.</p>
-          <div className="mt-3 flex gap-2">
-            <input type="search" name="q" placeholder="Parada, calle o municipio" aria-label="Buscar parada" className="h-10 min-w-0 flex-1 rounded-full border border-border bg-background px-3 text-sm" />
-            <button className="h-10 shrink-0 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Buscar</button>
-          </div>
-          <Link href="/transporte" className="mt-2 inline-block text-xs font-semibold text-sea hover:underline">Paradas cerca de mí →</Link>
+    <Section title="Transporte" subtitle="¿Cuándo pasa? Busca tu parada o tu dirección" href="/transporte" linkLabel="Todo el transporte">
+      <div className="container-app space-y-4">
+        <form action="/transporte" method="get" className="flex gap-2">
+          <input type="search" name="q" placeholder="Tu parada, calle o dirección" aria-label="Buscar parada" className="h-11 min-w-0 flex-1 rounded-full border border-border bg-card px-4 text-sm shadow-sm" />
+          <button className="btn btn-primary">Ver salidas</button>
         </form>
-        <div className="rounded-2xl bg-card p-4 ring-1 ring-foreground/[0.07] shadow-sm">
-          <div className="flex items-center justify-between">
-            <h3 className="inline-flex items-center gap-2 font-semibold"><TramFront className="size-4 text-coral" aria-hidden /> TRAM</h3>
-            <Link href="/transporte/tram" className="text-xs font-semibold text-sea">Ver líneas</Link>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {tram.length ? tram.map((r) => (
-              <Link key={r.id} href={`/transporte/lineas/${encodeURIComponent(r.id)}`} className="inline-flex items-center gap-2 rounded-full border border-border px-2 py-1 text-xs hover:bg-muted">
-                <RouteChip route={r} /> {r.long_name}
-              </Link>
-            )) : <p className="text-sm text-muted-foreground">Horarios TRAM temporalmente no disponibles.</p>}
-          </div>
-          {alerts.length ? <p className="mt-3 text-xs text-sun-ink">{alerts.length} aviso{alerts.length > 1 ? "s" : ""} de servicio activos · <Link href="/transporte#en-directo" className="underline">ver</Link></p> : <p className="mt-3 text-xs text-muted-foreground">Sin avisos de servicio ahora mismo.</p>}
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 [&>*]:w-[76vw] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto">
+          <ModeCard compact href="/transporte/autobuses" photo={TRANSPORT_PHOTOS.bus} title="Autobús urbano" meta={urban.length ? `${urban.length} líneas TUCS` : "TUCS"} badge="Tiempo real · tucs.es" />
+          <ModeCard compact href="/transporte/tram" photo={TRANSPORT_PHOTOS.tram} title="TRAM" meta={tram.length ? tram.map((r) => r.short_name).join(" · ") : "UJI – Grau – Platja"} />
+          <ModeCard compact href={cercanias ? `/transporte/lineas/${encodeURIComponent(cercanias.id)}` : "/transporte"} photo={TRANSPORT_PHOTOS.tren} title="Cercanías C6" meta="Castelló – València" badge={trains.length ? `${trains.length} ${trains.length === 1 ? "tren" : "trenes"} en directo` : "Tiempo real · Renfe"} />
         </div>
-        <Link href={cercanias ? `/transporte/lineas/${encodeURIComponent(cercanias.id)}` : "/transporte"} className="rounded-2xl bg-[#7b2d8e] p-4 text-white shadow-md transition hover:brightness-110">
-          <h3 className="inline-flex items-center gap-2 font-semibold"><TrainFront className="size-4" aria-hidden /> Cercanías C6 en directo</h3>
-          <p className="mt-2 text-3xl font-semibold">{trains.length}<span className="ml-1 text-base font-normal text-white/80">{trains.length === 1 ? "tren en circulación" : "trenes en circulación"}</span></p>
-          <p className="mt-1 text-sm text-white/85">{trains.length ? trains.slice(0, 2).map((t) => `${t.headsign ? `→ ${t.headsign}` : "C6"}${t.stop_name ? ` (${t.stop_name})` : ""}`).join(" · ") : "Posición de los trenes publicada por Renfe. Ahora no hay ninguno en la línea."}</p>
-          <p className="mt-3 text-xs font-semibold text-white/90">Ver mapa en directo →</p>
-        </Link>
+        {alerts.length ? <p className="text-xs text-sun-ink">{alerts.length} aviso{alerts.length > 1 ? "s" : ""} de servicio activos · <Link href="/transporte#en-directo" className="underline">ver</Link></p> : null}
       </div>
     </Section>
   );

@@ -11,7 +11,7 @@ export default function OfflinePage() {
         <WifiOff className="mx-auto size-10 text-muted-foreground" aria-hidden />
         <h1 className="mt-3 text-2xl font-semibold">Sin conexión</h1>
         <p className="mt-1 text-muted-foreground">No podemos actualizar la información ahora mismo. Tus favoritos siguen disponibles.</p>
-        <Link href="/" className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Reintentar</Link>
+        <Link href="/" className="mt-4 inline-block btn btn-primary btn-sm">Reintentar</Link>
       </div>
       <div className="mt-8">
         <FavoritesList />

@@ -13,7 +13,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
       <p className="mt-2 text-muted-foreground">Puede ser un problema temporal con una fuente de datos externa. Nunca mostramos datos inventados: inténtalo de nuevo en unos segundos.</p>
       {error.digest ? <p className="mt-1 text-xs text-muted-foreground">Ref: {error.digest}</p> : null}
       <div className="mt-6 flex justify-center gap-2">
-        <button type="button" onClick={reset} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">Reintentar</button>
+        <button type="button" onClick={reset} className="btn btn-primary btn-sm">Reintentar</button>
         <Link href="/" className="rounded-full border border-border px-4 py-2 text-sm font-semibold">Ir al inicio</Link>
       </div>
     </div>

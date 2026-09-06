@@ -54,7 +54,7 @@ export default async function AdminOutreachPage({ searchParams }: PageProps<"/ad
           {!onlyContactable ? <input type="hidden" name="all" value="1" /> : null}
           <label>Buscar<input name="q" defaultValue={q} placeholder="nombre del negocio" className="mt-1 h-9 w-56 rounded-lg border border-border bg-card px-2" /></label>
           <label>Tu nombre (firma)<input name="sender" defaultValue={sender} placeholder="p. ej. Ismael" className="mt-1 h-9 w-40 rounded-lg border border-border bg-card px-2" /></label>
-          <button className="h-9 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Aplicar</button>
+          <button className="btn btn-primary btn-sm">Aplicar</button>
           <Link href={keep(onlyContactable ? { all: "1" } : {})} className="text-xs underline">{onlyContactable ? "Ver también sin teléfono ni web" : "Solo con teléfono o web"}</Link>
         </form>
       </section>

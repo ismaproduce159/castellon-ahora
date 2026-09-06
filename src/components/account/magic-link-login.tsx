@@ -42,7 +42,7 @@ export function MagicLinkLogin({ next, logout = false, hint }: { next: string; l
       ) : (
         <>
           <label className="block text-sm">Email<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 h-10 w-full rounded-xl border border-border bg-card px-3" /></label>
-          <button type="submit" disabled={state === "sending"} className="h-10 w-full rounded-full bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">Enviar enlace de acceso</button>
+          <button type="submit" disabled={state === "sending"} className="btn btn-primary w-full">Enviar enlace de acceso</button>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
         </>

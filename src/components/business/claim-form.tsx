@@ -30,7 +30,7 @@ export function ClaimForm({ placeSlug, placeName }: { placeSlug: string | null; 
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <div className="sm:col-span-2"><Captcha /></div>
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <button type="submit" disabled={state === "loading"} className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:opacity-60">{state === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null} Enviar solicitud</button>
+        <button type="submit" disabled={state === "loading"} className="btn btn-primary">{state === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null} Enviar solicitud</button>
         <Link href="/business-dashboard" className="text-sm font-medium text-sea underline">Ya tengo cuenta</Link>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
       </div>
