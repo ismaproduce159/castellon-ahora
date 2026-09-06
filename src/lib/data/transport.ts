@@ -29,8 +29,16 @@ export async function getRoutes(kind?: TransportKind): Promise<TransportRoute[]>
     routes = [...getMemoryStore().routes.values()];
   }
   const kindOrder: Record<TransportKind, number> = { URBANO: 0, TRAM: 1, INTERURBANO: 2, CERCANIAS: 3 };
+  // Renfe publica una ruta por variante/sentido (decenas de "C6"): se muestra una por línea
+  const seenCercanias = new Set<string>();
   return routes
     .filter((r) => !kind || r.kind === kind)
+    .filter((r) => {
+      if (r.kind !== "CERCANIAS") return true;
+      if (seenCercanias.has(r.short_name)) return false;
+      seenCercanias.add(r.short_name);
+      return true;
+    })
     .sort((a, b) => kindOrder[a.kind] - kindOrder[b.kind] || a.short_name.localeCompare(b.short_name, "es", { numeric: true }));
 }
 
