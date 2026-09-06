@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { LOCALE_HEADER, splitLocalePrefix } from "@/i18n/routing";
 
 /**
  * Proxy (antes middleware): refresca la sesión de Supabase en cada petición y
@@ -8,6 +9,18 @@ import { NextResponse, type NextRequest } from "next/server";
  * (solo desarrollo, ver lib/data/admin-auth.ts).
  */
 export async function proxy(request: NextRequest) {
+  // Rutas localizadas: /va/... y /en/... → misma página con cabecera x-locale y cookie lang
+  const { locale, path: cleanPath } = splitLocalePrefix(request.nextUrl.pathname);
+  if (locale !== "es") {
+    const rewritten = request.nextUrl.clone();
+    rewritten.pathname = cleanPath;
+    const headers = new Headers(request.headers);
+    headers.set(LOCALE_HEADER, locale);
+    const res = NextResponse.rewrite(rewritten, { request: { headers } });
+    res.cookies.set("lang", locale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+    return res;
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   let response = NextResponse.next({ request });

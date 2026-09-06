@@ -5,6 +5,7 @@ import { getBillingProvider, PLAN_LIMITS } from "@/lib/billing";
 import { isSupabaseConfigured } from "@/lib/config";
 import { getBusinessPlaces, getBusinessPromotions, getBusinessStats, getOwnedBusinesses } from "@/lib/data/business-owner";
 import { listLeads } from "@/lib/data/leads";
+import { listRentalsAdmin } from "@/lib/data/rentals";
 import { DISCOUNT_TYPES, describeDiscount } from "@/lib/schemas";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -33,7 +34,10 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
   }
   const businesses = await getOwnedBusinesses(user.id, user.email);
   const ids = businesses.map((b) => b.id);
-  const [places, promotions, leads] = await Promise.all([getBusinessPlaces(ids), getBusinessPromotions(ids), listLeads()]);
+  const [places, promotions, ownRentals] = await Promise.all([getBusinessPlaces(ids), getBusinessPromotions(ids), listRentalsAdmin()]);
+  const myRentals = ownRentals.filter((r) => r.owner_user_id === user.id);
+  const allLeads = myRentals.length ? await listLeads() : [];
+  const leads = allLeads.filter((l) => myRentals.some((r) => r.id === l.rental_listing_id));
   const stats = await getBusinessStats(places, promotions);
   const billing = getBillingProvider();
   const input = "mt-1 h-9 w-full rounded-lg border border-border bg-card px-2 text-sm";
@@ -96,7 +100,7 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
               </div>
               <div>
                 <h3 className="font-semibold">Leads de alquileres</h3>
-                <p className="text-xs text-muted-foreground">{leads.length ? `${leads.length} solicitudes en la plataforma (se muestran las de tus anuncios cuando publiques con esta cuenta).` : "Aún no hay solicitudes."}</p>
+                {leads.length ? <ul className="mt-2 space-y-1 text-sm">{leads.map((l) => <li key={l.id} className="rounded-lg bg-muted/60 px-3 py-1.5">{l.name} · {l.email ?? l.phone ?? ""} · {myRentals.find((r) => r.id === l.rental_listing_id)?.title ?? ""} · <span className="text-xs">{l.status}</span></li>)}</ul> : <p className="text-xs text-muted-foreground">{myRentals.length ? "Aún no hay solicitudes para tus anuncios." : "Publica anuncios con esta cuenta (/publicar-alquiler con sesión iniciada) para recibir aquí sus solicitudes."}</p>}
               </div>
             </section>
           );

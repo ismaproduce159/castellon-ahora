@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { APP_URL } from "@/lib/config";
+import { localeAlternates } from "@/i18n/routing";
 import { getBeaches } from "@/lib/data/beaches";
 import { getEventSlugs } from "@/lib/data/events";
 import { getPlaces } from "@/lib/data/places";
@@ -16,8 +17,9 @@ const STATIC = ["", "/eventos", "/lugares", "/restaurantes", "/playas", "/transp
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [events, places, beaches, promos, rentals] = await Promise.all([getEventSlugs().catch(() => []), getPlaces({ limit: 500 }).catch(() => []), getBeaches(), getPromotionSlugs().catch(() => []), getRentalSlugs().catch(() => [])]);
   const now = new Date();
+  const alt = (p: string) => ({ languages: localeAlternates(p || "/", APP_URL) });
   return [
-    ...STATIC.map((p) => ({ url: `${APP_URL}${p}`, lastModified: now, changeFrequency: (p === "" ? "hourly" : "daily") as "hourly" | "daily", priority: p === "" ? 1 : 0.7 })),
+    ...STATIC.map((p) => ({ url: ``, lastModified: now, changeFrequency: (p === "" ? "hourly" : "daily") as "hourly" | "daily", priority: p === "" ? 1 : 0.7, alternates: alt(p) })),
     ...events.map((e) => ({ url: `${APP_URL}/eventos/${e.slug}`, lastModified: e.updated_at ? new Date(e.updated_at) : now, changeFrequency: "daily" as const, priority: 0.6 })),
     ...places.map((p) => ({ url: `${APP_URL}/lugares/${p.slug}`, lastModified: p.updated_at ? new Date(p.updated_at) : now, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...beaches.map((b) => ({ url: `${APP_URL}/playas/${b.slug}`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.6 })),

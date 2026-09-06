@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { APP_NAME, APP_URL } from "@/lib/config";
+import { localeAlternates } from "@/i18n/routing";
 
 interface PageMeta {
   title: string;
@@ -20,7 +21,7 @@ export function buildMetadata(m: PageMeta): Metadata {
     // absolute: evita que la plantilla del layout vuelva a añadir el nombre de la app
     title: { absolute: title },
     description: m.description,
-    alternates: { canonical: url },
+    alternates: { canonical: url, languages: localeAlternates(m.path, APP_URL) },
     robots: m.noIndex ? { index: false, follow: false } : { index: true, follow: true },
     openGraph: { title, description: m.description, url, siteName: APP_NAME, locale: "es_ES", type: m.type ?? "website", images, ...(m.publishedTime ? { publishedTime: m.publishedTime } : {}) },
     twitter: { card: "summary_large_image", title, description: m.description, images: images.map((i) => i.url) },

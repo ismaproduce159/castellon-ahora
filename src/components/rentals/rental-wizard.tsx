@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Captcha } from "@/components/common/captcha";
 import { LIMITS } from "@/lib/config";
 import { PROPERTY_TYPE_LABELS, RENTAL_TYPE_LABELS, type RentalZone } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
   const [files, setFiles] = useState<File[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [captchaTokenValue, setCaptchaTokenValue] = useState<string | null>(null);
   const [result, setResult] = useState<{ slug: string; uploaded: number; flags: string[] } | null>(null);
   const set = (k: string, v: Form[string]) => setForm((f) => ({ ...f, [k]: v }));
   const previews = useMemo(() => files.map((f) => ({ file: f, url: URL.createObjectURL(f) })), [files]);
@@ -68,6 +70,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
         agency_name: form.agency_name || null,
         accept_terms: true,
         website: "",
+        captcha_token: captchaTokenValue,
       };
       const res = await fetch("/api/rentals/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = (await res.json()) as { id?: string; slug?: string; flags?: string[]; error?: string };
@@ -248,6 +251,7 @@ export function RentalWizard({ zones }: { zones: RentalZone[] }) {
               <span>Acepto los <Link href="/terminos#alquileres" className="underline" target="_blank">términos de publicación</Link>, la <Link href="/terminos#antifraude" className="underline" target="_blank">política antifraude</Link> y la <Link href="/privacidad" className="underline" target="_blank">política de privacidad</Link>. Declaro que la información es veraz y que estoy autorizado a anunciar este inmueble.</span>
             </label>
             <p className="text-xs text-muted-foreground">El anuncio se revisará antes de publicarse. No se publica automáticamente.</p>
+            <form onChange={(e) => setCaptchaTokenValue(String(new FormData(e.currentTarget).get("cf-turnstile-response") ?? "") || null)}><Captcha /></form>
           </div>
         ) : null}
       </div>

@@ -1,6 +1,7 @@
 "use client";
 import { Flag, X } from "lucide-react";
 import { useState } from "react";
+import { Captcha, captchaToken } from "@/components/common/captcha";
 import { REPORT_REASON_LABELS } from "@/lib/schemas";
 
 export function ReportButton({ listingId }: { listingId: string }) {
@@ -17,7 +18,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
             onSubmit={async (e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
-              const res = await fetch("/api/rentals/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rental_listing_id: listingId, reason: fd.get("reason"), details: fd.get("details") || null, reporter_email: fd.get("reporter_email") || null, website: fd.get("website") || undefined }) });
+              const res = await fetch("/api/rentals/reports", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rental_listing_id: listingId, reason: fd.get("reason"), details: fd.get("details") || null, reporter_email: fd.get("reporter_email") || null, website: fd.get("website") || undefined, captcha_token: captchaToken(fd) }) });
               const data = (await res.json()) as { ok?: boolean; error?: string };
               if (res.ok && data.ok) setDone(true);
               else setError(data.error ?? "No se pudo enviar el reporte");
@@ -38,6 +39,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
                 <textarea name="details" maxLength={1000} rows={3} placeholder="Cuéntanos qué ocurre (opcional)" className="w-full rounded-xl border border-border bg-card px-3 py-2 text-sm" />
                 <input name="reporter_email" type="email" placeholder="Tu email (opcional, por si necesitamos aclaraciones)" className="h-10 w-full rounded-xl border border-border bg-card px-3 text-sm" />
                 <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+                <Captcha />
                 {error ? <p className="text-sm text-destructive">{error}</p> : null}
                 <button type="submit" className="inline-flex h-11 w-full items-center justify-center rounded-full bg-destructive text-sm font-semibold text-white">Enviar reporte</button>
               </div>

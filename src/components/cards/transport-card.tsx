@@ -12,7 +12,7 @@ export function kindIcon(kind: TransportKind, className = "size-4") {
   return <Bus {...props} />;
 }
 
-const KIND_COLOR: Record<TransportKind, string> = { URBANO: "bg-sea text-white", TRAM: "bg-coral text-white", INTERURBANO: "bg-pine text-white", CERCANIAS: "bg-sea-deep text-white" };
+const KIND_COLOR: Record<TransportKind, string> = { URBANO: "bg-sea text-white", TRAM: "bg-[oklch(0.5_0.17_28)] text-white", INTERURBANO: "bg-pine text-white", CERCANIAS: "bg-sea-deep text-white" };
 
 export function RouteChip({ route, className }: { route: Pick<TransportRoute, "id" | "short_name" | "kind" | "color" | "text_color">; className?: string }) {
   return (

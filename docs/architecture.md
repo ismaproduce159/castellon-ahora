@@ -46,3 +46,9 @@ tests/                 Vitest + fixtures reales
 - `/cuenta`: acceso por enlace mágico; con sesión, `FavoritesSync` fusiona favoritos locales ↔ `user_favorites` (RLS propia; `mergeFavorites` es pura y testeada).
 - `/business-dashboard`: negocios con `owner_user_id` = usuario (creados al aprobar una reclamación): edición limitada de la ficha (`updateOwnedPlace`, nunca categoría/destacado/verificación), alta de promociones en **PENDING** con límite por plan, estadísticas por entidad (`business_analytics`).
 - Pagos: `POST /api/billing/checkout` (solo negocios propios; 503 si no hay proveedor) y `POST /api/billing/webhook` (firma HMAC verificada sin SDK, idempotente por `billing_events.id`; aplica plan/destacado). Precios por `STRIPE_PRICE_<PRODUCTO|PLAN>`.
+
+## Rutas localizadas (fase 16)
+
+- Español en la raíz; `/va/...` y `/en/...` se reescriben en `proxy.ts` a la misma página con cabecera `x-locale` (y cookie `lang`). `getLocale()` prioriza la cabecera.
+- `buildMetadata` y el sitemap emiten `hreflang` (es, va, en, x-default). El selector de idioma navega a la URL localizada.
+- Alcance actual: la interfaz (navegación, secciones, pie) está traducida; los textos editoriales de las páginas y el contenido de fuentes externas se muestran en su idioma original. Los enlaces internos no conservan el prefijo (el idioma persiste por cookie).

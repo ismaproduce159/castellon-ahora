@@ -38,7 +38,7 @@ export function CookieBanner() {
     <div role="dialog" aria-live="polite" aria-label="Aviso de cookies" className="fixed inset-x-3 bottom-20 z-50 rounded-2xl border border-border bg-card p-4 shadow-xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:max-w-sm">
       <p className="text-sm text-muted-foreground">
         Usamos cookies técnicas imprescindibles. Solo con tu permiso activaremos analítica anónima para mejorar la web.{" "}
-        <Link href="/cookies" className="underline">Más información</Link>
+        <Link href="/cookies" className="underline">Más información sobre las cookies</Link>
       </p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => decide(false)} className="h-9 flex-1 rounded-full border border-border text-sm font-medium hover:bg-muted">Solo necesarias</button>

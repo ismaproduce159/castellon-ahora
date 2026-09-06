@@ -1,6 +1,7 @@
 "use client";
 import { Loader2, Send } from "lucide-react";
 import { useState } from "react";
+import { Captcha, captchaToken } from "@/components/common/captcha";
 
 /** Solicitud de contacto: se envía únicamente al anunciante autorizado. */
 export function LeadForm({ listingId }: { listingId: string }) {
@@ -26,6 +27,7 @@ export function LeadForm({ listingId }: { listingId: string }) {
           message: fd.get("message"),
           preferred_contact: fd.get("preferred_contact"),
           website: fd.get("website") || undefined,
+          captcha_token: captchaToken(fd),
           utm_source: utm.get("utm_source"),
           utm_medium: utm.get("utm_medium"),
           utm_campaign: utm.get("utm_campaign"),
@@ -52,6 +54,7 @@ export function LeadForm({ listingId }: { listingId: string }) {
         <option value="WHATSAPP">Prefiero WhatsApp</option>
       </select>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+      <Captcha className="my-1" />
       <button type="submit" disabled={state === "loading"} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">
         {state === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />} Enviar solicitud
       </button>
