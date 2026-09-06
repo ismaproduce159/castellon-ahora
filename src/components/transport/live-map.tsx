@@ -70,7 +70,7 @@ export function LiveTransportMap({ kind, stops = [], line, className, refreshMs 
   }, [kind, refreshMs]);
 
   const markers = useMemo<MapMarker[]>(() => {
-    const vehicles: MapMarker[] = (snap?.vehicles ?? []).map((v) => ({ id: v.id, latitude: v.latitude, longitude: v.longitude, title: vehicleTitle(v), subtitle: vehicleSubtitle(v), category: "vehiculo", size: 11, color: v.route_color ?? (v.kind === "CERCANIAS" ? "#7b2d8e" : v.kind === "TRAM" ? "#c0392b" : "#1d3f5c"), href: v.route_id ? `/transporte/lineas/${encodeURIComponent(v.route_id)}` : undefined }));
+    const vehicles: MapMarker[] = (snap?.vehicles ?? []).map((v) => ({ id: v.id, latitude: v.latitude, longitude: v.longitude, title: vehicleTitle(v), subtitle: vehicleSubtitle(v), category: "vehiculo", icon: v.kind === "CERCANIAS" ? "tren" : v.kind === "TRAM" ? "tram" : "bus", scale: 1.15, color: v.route_color ?? (v.kind === "CERCANIAS" ? "#7b2d8e" : v.kind === "TRAM" ? "#c0392b" : "#1d3f5c"), href: v.route_id ? `/transporte/lineas/${encodeURIComponent(v.route_id)}` : undefined }));
     return [...stops, ...vehicles];
   }, [snap, stops]);
 

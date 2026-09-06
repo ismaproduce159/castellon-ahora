@@ -62,6 +62,12 @@ tests/                 Vitest + fixtures reales
 
 Correcciones aplicadas: imagen de la primera tarjeta con `priority` (LCP), placeholder del botón «Cerca de mí» durante la hidratación (CLS 0,17 → 0), token `sun-ink` para texto naranja pequeño (contraste ≥ 4,5:1), `hreflang` del valenciano como `ca-ES-valencia` y `h2` en los listados. La portada se queda en 91 porque la imagen LCP pertenece a la sección de eventos de hoy, que llega por streaming (Suspense) y el navegador la descubre ~2 s después del HTML inicial; es el coste de servir la agenda en tiempo real y se acepta.
 
+## Mapa (fase 27)
+
+- `MapView` (MapLibre, estilo OpenFreeMap «bright», datos OSM): pines con icono por categoría dibujados en canvas a partir de trazados Phosphor incrustados (`marker-icons.generated.ts`, `scripts/gen-map-icons.mjs`), etiquetas con nombre a partir de zoom 14,5, clustering, selección resaltada, `onSelect`/`focus`/`bottomPadding` para la tarjeta, geolocalización con seguimiento.
+- `MapExplorer` (/mapa): buscador con autocompletado sobre el mapa (dirección → `/mapa?lat&lng&q` con pin destacado), filtros por categoría, tarjeta inferior estilo Google con foto, «Ver ficha / Próximas salidas», «Cómo llegar» (Google Maps direcciones) y «Qué hay cerca» (/cerca); capa «En directo» con vehículos GTFS-RT (20 s). Incluye todas las paradas (TRAM, urbano, Cercanías) con icono y color por modo.
+- Proveedor alternativo `GoogleMapView` (mismo contrato) activo con `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`: carga la API de Google Maps, pines SVG, polilínea y encaje. **No probado extremo a extremo** hasta disponer de una clave real del propietario.
+
 ## Transporte en tiempo real (fase 25)
 
 - `src/lib/realtime/gtfs-rt.ts`: parser GTFS-RT JSON (camelCase o snake_case) para `vehicle_positions` y `trip_updates`, con caché en proceso de 20 s y feeds configurables por entorno (`RENFE_GTFS_RT_*` activos por defecto; `URBAN_GTFS_RT_*` y `GVA_GTFS_RT_*` a la espera de que TUCS y la GVA publiquen).
