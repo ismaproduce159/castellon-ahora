@@ -4,6 +4,7 @@ import { stableHash } from "@/lib/text";
 import type { ParsedGtfsFeed } from "./gtfs/parse";
 import { feedToDomain } from "./gtfs/query";
 import type { Sink, UpsertResult } from "./types";
+import { mirrorImageToStorage } from "@/lib/images/mirror";
 
 const CHUNK = 500;
 
@@ -23,6 +24,9 @@ function fail(op: string, error: { message: string } | null) {
 export class SupabaseSink implements Sink {
   readonly name = "supabase" as const;
   constructor(private readonly db: SupabaseClient) {}
+  mirrorImage(url: string, folder: string) {
+    return mirrorImageToStorage(this.db, url, folder);
+  }
 
   /**
    * `preserve`: columnas que la fuente no gestiona (p. ej. la foto libre asignada por el enriquecimiento

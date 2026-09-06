@@ -162,7 +162,16 @@ export function createCastelloNewsAdapter(options: { maxDetailPages?: number } =
       return { valid, invalid };
     },
 
-    save(items, ctx) {
+    async save(items, ctx) {
+      // La foto de la noticia es de la fuente oficial: se guarda una copia propia (el optimizador de Vercel
+      // no alcanza castello.es y las URL oficiales caducan). El hash de sincronización se calcula con la URL
+      // original, así cada imagen se copia una sola vez.
+      for (const item of items) {
+        if (!item.image_url || /\/storage\/v1\/object\/public\/source-images\//.test(item.image_url)) continue;
+        const copy = await ctx.sink.mirrorImage(item.image_url, "news");
+        if (copy) item.image_url = copy;
+        else ctx.warnings.push(`No se pudo copiar la imagen de «${item.title.slice(0, 40)}»`);
+      }
       return ctx.sink.upsertNews(items, CASTELLO_NEWS_SOURCE.id);
     },
   };

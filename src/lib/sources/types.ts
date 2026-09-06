@@ -24,6 +24,8 @@ export interface Sink {
   saveWeather(snapshot: WeatherSnapshot): Promise<UpsertResult>;
   recordRun(run: SourceSyncRun): Promise<void>;
   recordError(err: SourceError): Promise<void>;
+  /** Copia una imagen de la fuente en nuestro almacenamiento y devuelve su URL pública (null si falla; memoria: la URL original). */
+  mirrorImage(url: string, folder: string): Promise<string | null>;
 }
 
 export interface SyncContext {

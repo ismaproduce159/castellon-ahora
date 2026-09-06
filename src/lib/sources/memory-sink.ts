@@ -34,6 +34,9 @@ export class MemorySink implements Sink {
   async upsertNews(items: News[]): Promise<UpsertResult> {
     return upsertMap(this.store.news, items, hashIgnoringScrape);
   }
+  async mirrorImage(url: string): Promise<string | null> {
+    return url; // sin almacenamiento en memoria: se usa la URL de la fuente
+  }
   async upsertPlaces(items: Place[]): Promise<UpsertResult> {
     return upsertMap(this.store.places, items, hashIgnoringScrape);
   }

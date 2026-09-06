@@ -17,8 +17,12 @@ async function main() {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!url || !key) throw new Error("images: faltan NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY");
     const limit = Number(process.argv[3] ?? 200);
-    const r = await enrichImages(createSupabaseImageStore(createClient(url, key, await serverClientOptions())), { limit, budgetMs: 25 * 60_000 });
+    const client = createClient(url, key, await serverClientOptions());
+    const r = await enrichImages(createSupabaseImageStore(client), { limit, budgetMs: 25 * 60_000 });
     console.log(`[images] revisados ${r.checked}, con foto ${r.found}, pendientes ${r.pending} (${r.duration_ms} ms)`);
+    const { mirrorNewsImages } = await import("../src/lib/images/mirror");
+    const n = await mirrorNewsImages(client, limit);
+    console.log(`[images] noticias: ${n.checked} revisadas, ${n.mirrored} copiadas a Storage, ${n.failed} fallos`);
     process.exit(0);
   }
   const { MemorySink } = await import("../src/lib/sources/memory-sink");
