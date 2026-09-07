@@ -27,17 +27,21 @@ export async function getSourceHealth(): Promise<SourceHealth[]> {
     // Open-Meteo se ejecuta dentro del adaptador de AEMET (fallback y estado del mar)
     const runSourceId = source.id === "open_meteo" || source.id === "meteoalarm" ? "aemet" : source.id;
     const last = runs.find((r) => r.source_id === runSourceId && r.status !== "RUNNING") ?? null;
+    const lastSuccess = runs.find((r) => r.source_id === runSourceId && (r.status === "SUCCESS" || r.status === "PARTIAL")) ?? null;
     const recent = errors.filter((e) => e.source_id === source.id).slice(0, 5);
     let status: SourceHealth["status"] = "NEVER_RUN";
     if (!source.enabled) status = "DISABLED";
     else if (source.kind === "manual" || source.kind === "curated") status = "ONLINE";
     else if (last) {
       const ageMin = (now - new Date(last.finished_at ?? last.started_at).getTime()) / 60000;
-      if (last.status === "FAILED") status = "OFFLINE";
+      const successAgeMin = lastSuccess ? (now - new Date(lastSuccess.finished_at ?? lastSuccess.started_at).getTime()) / 60000 : Infinity;
+      const stale = source.frequency_minutes > 0 && successAgeMin > source.frequency_minutes * 3;
+      // Si el último intento falló pero hay datos recientes (p. ej. sincronizados desde otro entorno), es DEGRADED, no OFFLINE
+      if (last.status === "FAILED") status = stale ? "OFFLINE" : "DEGRADED";
       else if (last.status === "PARTIAL" || (source.frequency_minutes > 0 && ageMin > source.frequency_minutes * 3)) status = "DEGRADED";
       else status = "ONLINE";
     }
-    return { source, status, last_run: last, recent_errors: recent };
+    return { source, status, last_run: last, last_success: lastSuccess, recent_errors: recent };
   });
 }
 

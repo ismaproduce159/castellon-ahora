@@ -36,3 +36,8 @@ Turismo/agenda 2 h · noticias 1 h · avisos transporte 30 min · tiempo 30 min 
 - Cuando cambia, el borrado va **por lotes de viajes** (300 viajes por DELETE de horas de paso, 1000 por DELETE de viajes): la API REST de Supabase corta cualquier sentencia a los 8 s (`statement_timeout` del rol `authenticator`) y un `set_config` dentro de una función RPC no lo evita (la función `transport_delete_feed` queda como atajo para feeds pequeños).
 - Diagnóstico: `npx tsx scripts/db-sql.ts "select feed_id, count(*) from transport_stop_times group by feed_id"`.
 
+
+## Fuentes bloqueadas desde Vercel
+
+- `castellonturismo.org` devuelve **403** y `castello.es` rechaza la conexión desde las IP del datacenter de Vercel (con cualquier User-Agent; en local funcionan). Mientras el Ayuntamiento no autorice esas IP, esas dos fuentes se sincronizan desde otro entorno: `npm run sync -- tourism` y `npm run sync -- news` en un Mac, o el workflow `.github/workflows/sync-blocked-sources.yml` (cada 2 h) cuando el repositorio esté en GitHub.
+- `/api/health`: `last_run` / `last_run_status` es el último intento (el cron de Vercel seguirá fallando) y `last_success` la última carga con datos. Si hay datos recientes aunque el último intento fallara, la fuente aparece como `DEGRADED`, no `OFFLINE`.

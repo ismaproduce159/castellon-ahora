@@ -54,5 +54,7 @@ export interface SourceHealth {
   source: SourceDefinition;
   status: "ONLINE" | "DEGRADED" | "OFFLINE" | "NEVER_RUN" | "DISABLED";
   last_run: SourceSyncRun | null;
+  /** Última ejecución con datos (SUCCESS o PARTIAL), aunque el último intento fallara */
+  last_success: SourceSyncRun | null;
   recent_errors: SourceError[];
 }

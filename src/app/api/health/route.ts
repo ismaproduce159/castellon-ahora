@@ -28,19 +28,22 @@ export async function GET() {
     }
   }
 
-  let sources: Array<{ id: string; status: string; optional: boolean; last_success: string | null; age_minutes: number | null; frequency_minutes: number }> = [];
+  let sources: Array<{ id: string; status: string; optional: boolean; last_run: string | null; last_run_status: string | null; last_success: string | null; age_minutes: number | null; frequency_minutes: number }> = [];
   try {
     const health = db.ok ? await getSourceHealth() : [];
     sources = health
       .filter((h) => h.source.kind !== "manual" && h.source.kind !== "curated")
       .map((h) => {
         const at = h.last_run?.finished_at ?? h.last_run?.started_at ?? null;
+        const ok = h.last_success?.finished_at ?? h.last_success?.started_at ?? null;
         return {
           id: h.source.id,
           status: h.status,
           optional: Boolean(h.source.optional),
-          last_success: at,
-          age_minutes: at ? Math.round((Date.now() - new Date(at).getTime()) / 60000) : null,
+          last_run: at,
+          last_run_status: h.last_run?.status ?? null,
+          last_success: ok,
+          age_minutes: ok ? Math.round((Date.now() - new Date(ok).getTime()) / 60000) : null,
           frequency_minutes: h.source.frequency_minutes,
         };
       });
