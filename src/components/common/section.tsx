@@ -15,10 +15,10 @@ interface SectionProps {
 
 export function Section({ title, subtitle, href, linkLabel = "Ver todo", children, className, id }: SectionProps) {
   return (
-    <section id={id} className={cn("py-6 sm:py-8", className)}>
+    <section id={id} className={cn("py-7 sm:py-10", className)}>
       <div className="container-app mb-3 flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-semibold sm:text-2xl">{title}</h2>
+          <h2 className="text-2xl font-semibold sm:text-3xl">{title}</h2>
           {subtitle ? <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p> : null}
         </div>
         {href ? (

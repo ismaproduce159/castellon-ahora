@@ -1,5 +1,7 @@
 import { Baby, Barbell, Bed, BeerStein, Bank, Bus, Camera, Coffee, ForkKnife, Fish, Heartbeat, Martini, MusicNotes, Palette, Park, ShoppingBag, Tree, Umbrella, Wine, Wrench, BowlFood } from "@phosphor-icons/react/dist/ssr";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import Image from "next/image";
+import { categoryPhoto } from "@/content/category-media";
 import type { PlaceCategorySlug } from "@/lib/schemas";
 import { cn } from "@/lib/utils";
 
@@ -30,8 +32,23 @@ const STYLE: Record<PlaceCategorySlug, { icon: PhosphorIcon; tone: string }> = {
   parking: { icon: Park, tone: "from-blue-200 to-indigo-100 text-blue-800" },
 };
 
-export function CategoryPlaceholder({ category, className, iconClassName = "size-10" }: { category: PlaceCategorySlug; className?: string; iconClassName?: string }) {
+/**
+ * Sin foto propia del local: fotografía ilustrativa de la categoría (paella, café, tapas…) atenuada, con el icono
+ * de la categoría encima. Se marca como «ilustrativa» para no confundirla con una foto del negocio.
+ */
+export function CategoryPlaceholder({ category, seed, className, iconClassName = "size-10", sizes = "(max-width: 640px) 80vw, 25vw" }: { category: PlaceCategorySlug; seed?: string; className?: string; iconClassName?: string; sizes?: string }) {
   const { icon: Icon, tone } = STYLE[category] ?? STYLE.turismo;
+  const photo = categoryPhoto(category, seed);
+  if (photo) {
+    return (
+      <div className={cn("relative h-full w-full overflow-hidden", className)} aria-hidden>
+        <Image src={photo.url} alt="" fill sizes={sizes} className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/0" />
+        <span className="absolute right-1.5 bottom-1 rounded bg-black/35 px-1 text-[9px] text-white/80">ilustrativa</span>
+        <span className="absolute bottom-2 left-2 inline-flex size-8 items-center justify-center rounded-lg bg-white/90 text-foreground shadow"><Icon className="size-4" weight="duotone" /></span>
+      </div>
+    );
+  }
   return (
     <div className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br", tone, className)} aria-hidden>
       <Icon className={cn(iconClassName, "opacity-80")} weight="duotone" />

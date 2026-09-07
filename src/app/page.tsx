@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { Bus, CalendarBlank, ForkKnife, Key, Sun, Tag, Umbrella } from "@phosphor-icons/react/dist/ssr";
 import { SearchBar } from "@/components/common/search-bar";
 import { BlockSkeleton, RowSkeleton } from "@/components/common/skeletons";
-import { BeachesSection, FeaturedPlacesSection, FreePlansSection, GraoSection, LatestRentalsSection, MapCta, NewsSection, PromotionsSection, TodayEventsSection, TransportSection, WeatherSection, WeekendSection } from "@/components/home/sections";
+import { BeachesSection, FeaturedPlacesSection, LatestRentalsSection, MapCta, NewsSection, PromotionsSection, TodayEventsSection, TransportSection, WeatherSection, WeekendSection } from "@/components/home/sections";
 import { getDictionary } from "@/i18n";
 import { APP_NAME, CITY } from "@/lib/config";
 import { getTodayInCastellon, formatDate } from "@/lib/time";
@@ -37,7 +37,7 @@ export default async function HomePage() {
         <Image src={HERO_PHOTO.url} alt="Plaça Major de Castelló de la Plana con el Ayuntamiento y la fuente" fill priority sizes="100vw" className="object-cover object-[center_35%]" />
         <div className="absolute inset-0 bg-gradient-to-r from-sea-deep/95 via-sea-deep/75 to-sea-deep/35" aria-hidden />
         <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-sea-deep/60 to-transparent" aria-hidden />
-        <div className="container-app relative pt-8 pb-10 sm:pt-14 sm:pb-16">
+        <div className="container-app relative pt-8 pb-16 sm:pt-14 sm:pb-20">
           <p className="text-xs font-semibold tracking-widest text-white/70 uppercase">
             {CITY.name} · {formatDate(today, "es", { weekday: "long", day: "numeric", month: "long" })}
           </p>
@@ -62,35 +62,42 @@ export default async function HomePage() {
         <p className="absolute right-3 bottom-1.5 text-[10px] text-white/70">Foto: <a href={HERO_PHOTO.credit_url} target="_blank" rel="noopener noreferrer" className="underline">{HERO_PHOTO.credit}</a></p>
       </section>
 
-      <Suspense fallback={<div className="container-app py-2"><BlockSkeleton className="h-28" /></div>}>
-        <WeatherSection />
-      </Suspense>
-      <Suspense fallback={<RowSkeleton />}>
-        <TodayEventsSection />
-      </Suspense>
+      {/* 1. Ahora: tiempo y transporte en directo */}
+      <div className="container-app -mt-6 relative z-10 sm:-mt-8">
+        <Suspense fallback={<BlockSkeleton className="h-52" />}>
+          <WeatherSection />
+        </Suspense>
+      </div>
       <Suspense fallback={<div className="container-app"><BlockSkeleton className="h-40" /></div>}>
         <TransportSection />
       </Suspense>
+
+      {/* 2. Hoy y este fin de semana */}
+      <div className="bg-card/60 py-2">
+        <Suspense fallback={<RowSkeleton />}>
+          <TodayEventsSection />
+        </Suspense>
+        <Suspense fallback={<RowSkeleton />}>
+          <WeekendSection />
+        </Suspense>
+      </div>
+
+      {/* 3. Comer, promociones y playas */}
       <Suspense fallback={<RowSkeleton />}>
         <PromotionsSection />
       </Suspense>
       <Suspense fallback={<RowSkeleton />}>
-        <WeekendSection />
-      </Suspense>
-      <Suspense fallback={<RowSkeleton />}>
         <FeaturedPlacesSection />
       </Suspense>
+      <div className="bg-card/60 py-2">
+        <Suspense fallback={<RowSkeleton count={3} />}>
+          <BeachesSection />
+        </Suspense>
+      </div>
+
+      {/* 4. Vivir en Castellón: alquileres, guías y noticias */}
       <Suspense fallback={<RowSkeleton />}>
         <LatestRentalsSection />
-      </Suspense>
-      <Suspense fallback={<RowSkeleton count={3} />}>
-        <BeachesSection />
-      </Suspense>
-      <Suspense fallback={<RowSkeleton />}>
-        <GraoSection />
-      </Suspense>
-      <Suspense fallback={<RowSkeleton />}>
-        <FreePlansSection />
       </Suspense>
       <Section title="Guías de Castellón" subtitle="Con datos oficiales verificados" href="/guias" linkLabel="Todas las guías">
         <div className="container-app">
@@ -109,9 +116,11 @@ export default async function HomePage() {
           </ul>
         </div>
       </Section>
-      <Suspense fallback={<RowSkeleton />}>
-        <NewsSection />
-      </Suspense>
+      <div className="bg-card/60 py-2">
+        <Suspense fallback={<RowSkeleton />}>
+          <NewsSection />
+        </Suspense>
+      </div>
       <MapCta />
       <p className="sr-only">{APP_NAME}</p>
     </>

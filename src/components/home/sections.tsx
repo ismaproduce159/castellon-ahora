@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bus, MapTrifold as MapIcon, Train as TrainFront, Tram as TramFront } from "@phosphor-icons/react/dist/ssr";
+import { MapTrifold as MapIcon } from "@phosphor-icons/react/dist/ssr";
 import { getLiveVehicles } from "@/lib/data/realtime";
 import { ModeCard } from "@/components/transport/mode-card";
 import { TRANSPORT_PHOTOS } from "@/content/transport-media";
@@ -25,11 +25,7 @@ import { LIMITS } from "@/lib/config";
 
 export async function WeatherSection() {
   const weather = await getWeather();
-  return (
-    <div className="container-app py-2">
-      <WeatherWidget weather={weather} />
-    </div>
-  );
+  return <WeatherWidget weather={weather} />;
 }
 
 export async function TodayEventsSection() {
@@ -72,7 +68,7 @@ export async function PromotionsSection() {
   const promos = await listActivePromotions({ limit: LIMITS.homePromotionsMax });
   if (!promos.length) return null;
   return (
-    <Section title="Promociones exclusivas" subtitle="Solo en la web: enseña el código o el QR en el local" href="/promociones" linkLabel="Ver todas las promociones">
+    <Section title="Promociones exclusivas" subtitle="Solo enseñando la web" href="/promociones" linkLabel="Ver todas">
       <CardRow>
         {promos.map((p) => (
           <PromotionCard key={p.id} promotion={p} />
@@ -129,7 +125,7 @@ export async function FeaturedPlacesSection() {
 export async function LatestRentalsSection() {
   const rentals = await getLatestRentals(8);
   return (
-    <Section title="Últimos alquileres" subtitle="Pisos, habitaciones y apartamentos en Castellón" href="/alquileres">
+    <Section title="Últimos alquileres" href="/alquileres">
       {rentals.length ? (
         <CardRow>
           {rentals.map((r) => (
@@ -152,7 +148,7 @@ export async function LatestRentalsSection() {
 export async function BeachesSection() {
   const beaches = await getBeaches();
   return (
-    <Section title="Playas" subtitle="Pinar, Gurugú y Serradal" href="/playas">
+    <Section title="Playas" href="/playas">
       <CardRow>
         {beaches.map((b) => (
           <BeachCard key={b.id} beach={b} />
@@ -210,7 +206,7 @@ export async function NewsSection() {
   }
   if (!news.length) return null;
   return (
-    <Section title="Actualidad" subtitle="Noticias oficiales del Ayuntamiento" href="/noticias">
+    <Section title="Actualidad" subtitle="Ayuntamiento de Castelló" href="/noticias">
       <CardRow>
         {news.map((n) => (
           <NewsCard key={n.id} news={n} />

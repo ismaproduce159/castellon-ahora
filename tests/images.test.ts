@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { formatCredit, isFreeLicense, isNearby } from "@/lib/images/wikimedia";
 import { GUIDES } from "@/content/guides";
@@ -20,13 +21,15 @@ describe("fotos libres (Wikimedia)", () => {
     expect(isNearby({ lat: 39.9795, lon: 0.0225 }, { latitude: null, longitude: null })).toBe(false);
   });
   it("playas y guías llevan foto con atribución", () => {
+    // Las fotos estáticas se sirven desde public/media (copias WebP de Commons) para evitar los 429 del origen
+    const local = (url: string | null | undefined) => Boolean(url && /^\/media\/[a-f0-9]{16}\.webp$/.test(url) && existsSync(`public${url}`));
     for (const b of BEACHES) {
-      expect(b.image_url).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+      expect(local(b.image_url)).toBe(true);
       expect(b.image_credit).toMatch(/Wikimedia Commons/);
       expect(b.image_credit_url).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
     }
     for (const g of GUIDES) {
-      expect(g.image?.url).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+      expect(local(g.image?.url)).toBe(true);
       expect(g.image?.credit).toMatch(/CC/);
     }
   });

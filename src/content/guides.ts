@@ -51,7 +51,7 @@ const OSM = { name: "OpenStreetMap contributors (directorio de lugares, ODbL)", 
 export const GUIDES: Guide[] = [
   {
     slug: "fiestas-de-la-magdalena",
-    image: { url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/IMG20250324220549_Encesa_de_Gaiates_%2C_Fiestas_de_La_Magdalena_de_Castell%C3%B3_de_la_Plana_%2C_Espa%C3%B1a_24.03.2025.jpg/1280px-IMG20250324220549_Encesa_de_Gaiates_%2C_Fiestas_de_La_Magdalena_de_Castell%C3%B3_de_la_Plana_%2C_Espa%C3%B1a_24.03.2025.jpg", alt: "Gaiata iluminada durante la Encesa de Gaiates de la Magdalena 2025", credit: "Skody11 · CC BY-SA 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:IMG20250324220549_Encesa_de_Gaiates_,_Fiestas_de_La_Magdalena_de_Castell%C3%B3_de_la_Plana_,_Espa%C3%B1a_24.03.2025.jpg" },
+    image: { url: "/media/0e876bcd6573e989.webp", alt: "Gaiata iluminada durante la Encesa de Gaiates de la Magdalena 2025", credit: "Skody11 · CC BY-SA 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:IMG20250324220549_Encesa_de_Gaiates_,_Fiestas_de_La_Magdalena_de_Castell%C3%B3_de_la_Plana_,_Espa%C3%B1a_24.03.2025.jpg" },
     title: "Fiestas de la Magdalena: qué son, cuándo son y qué no perderse",
     eyebrow: "Fiesta mayor",
     description: "Guía de las Fiestas de la Magdalena de Castelló: nueve días de Interés Turístico Internacional con la Romeria de les Canyes, gaiatas, mascletàs y conciertos. Fechas de 2027 y el resto de fiestas del año.",
@@ -104,7 +104,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "que-hacer-en-castellon-cuando-llueve",
-    image: { url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Exterior_del_Museu_de_Belles_Arts%2C_Castell%C3%B3_de_la_Plana.JPG/1280px-Exterior_del_Museu_de_Belles_Arts%2C_Castell%C3%B3_de_la_Plana.JPG", alt: "Exterior del Museu de Belles Arts de Castelló", credit: "Joanbanjo · CC BY-SA 3.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Exterior_del_Museu_de_Belles_Arts,_Castell%C3%B3_de_la_Plana.JPG" },
+    image: { url: "/media/ab8c7b4acd80cd96.webp", alt: "Exterior del Museu de Belles Arts de Castelló", credit: "Joanbanjo · CC BY-SA 3.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Exterior_del_Museu_de_Belles_Arts,_Castell%C3%B3_de_la_Plana.JPG" },
     title: "Qué hacer en Castellón cuando llueve",
     eyebrow: "Planes a cubierto",
     description: "Museos, salas de exposiciones, planetario, agenda cultural bajo techo y dónde comer: planes en Castelló de la Plana para un día de lluvia, con datos oficiales y actualizados.",
@@ -146,7 +146,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "el-grao-de-castellon",
-    image: { url: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Puerto_pesquero_del_Grao_de_Castell%C3%B3n.JPG/1280px-Puerto_pesquero_del_Grao_de_Castell%C3%B3n.JPG", alt: "Puerto pesquero del Grao de Castellón", credit: "Juan Emilio Prades Bel · CC BY-SA 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Puerto_pesquero_del_Grao_de_Castell%C3%B3n.JPG" },
+    image: { url: "/media/fccd214f3248dab0.webp", alt: "Puerto pesquero del Grao de Castellón", credit: "Juan Emilio Prades Bel · CC BY-SA 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Puerto_pesquero_del_Grao_de_Castell%C3%B3n.JPG" },
     title: "El Grao de Castellón: qué ver, dónde comer y cómo llegar",
     eyebrow: "Distrito marítimo",
     description: "Guía del Grao de Castelló: las tres playas (Pinar, Gurugú y Serradal), el Planetario, el Museu de la Mar, el faro, dónde comer en el puerto y cómo llegar en TRAM.",
@@ -193,7 +193,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "como-llegar-y-moverse-en-castellon",
-    image: { url: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Tramcastell%C3%B3n.jpg/1280px-Tramcastell%C3%B3n.jpg", alt: "TRAM de Castelló circulando por la ciudad", credit: "Castellónenred · CC BY-SA 3.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Tramcastell%C3%B3n.jpg" },
+    image: { url: "/media/ddec87008a36feba.webp", alt: "TRAM de Castelló circulando por la ciudad", credit: "Castellónenred · CC BY-SA 3.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Tramcastell%C3%B3n.jpg" },
     title: "Cómo llegar a Castellón y moverse por la ciudad",
     eyebrow: "Movilidad",
     description: "Llegar a Castelló de la Plana en tren, coche, autobús o avión y moverse en TRAM, bus urbano y Cercanías (línea C6 València – Castelló), con horarios abiertos actualizados a diario.",
@@ -229,7 +229,7 @@ export const GUIDES: Guide[] = [
   },
   {
     slug: "castellon-con-ninos",
-    image: { url: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/Planetario_de_Castell%C3%B3n_2024.jpg/1280px-Planetario_de_Castell%C3%B3n_2024.jpg", alt: "Planetario de Castellón, en el Grao", credit: "Juan Emilio Prades Bel · CC BY 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Planetario_de_Castell%C3%B3n_2024.jpg" },
+    image: { url: "/media/3ce7222d79f41b1b.webp", alt: "Planetario de Castellón, en el Grao", credit: "Juan Emilio Prades Bel · CC BY 4.0 · Wikimedia Commons", credit_url: "https://commons.wikimedia.org/wiki/File:Planetario_de_Castell%C3%B3n_2024.jpg" },
     title: "Castellón con niños: planes en familia",
     eyebrow: "En familia",
     description: "Planes con niños en Castelló de la Plana: parques, Planetario, playa accesible del Pinar, agenda familiar oficial y fiestas para ir en familia (Festival del Viento, Navidad, Magdalena).",

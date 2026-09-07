@@ -49,7 +49,7 @@ export default async function PlaceDetailPage({ params }: PageProps<"/lugares/[s
       <div className="container-app mt-3 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="min-w-0">
           <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-muted">
-            {place.image_url ? <Image src={place.image_url} alt={place.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <CategoryPlaceholder category={place.category} iconClassName="size-16" />}
+            {place.image_url ? <Image src={place.image_url} alt={place.name} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover" /> : <CategoryPlaceholder category={place.category} seed={place.id} iconClassName="size-16" />}
             <div className="absolute top-3 left-3 flex gap-1.5">{place.sponsored ? <SponsoredBadge /> : place.featured ? <FeaturedBadge /> : null}</div>
           </div>
           {place.image_url && place.image_credit ? (

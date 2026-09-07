@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Address, Event, News, Place, SourceError, SourceSyncRun, Street, TransportAlert, WeatherSnapshot } from "@/lib/schemas";
 import { stableHash } from "@/lib/text";
@@ -80,10 +81,48 @@ export class SupabaseSink implements Sink {
   async upsertTransportFeed(feed: ParsedGtfsFeed): Promise<UpsertResult> {
     const { agencies, routes, stops } = feedToDomain(feed);
     const feedId = feed.feed_id;
-    // Sustitución atómica "suficiente": borrar filas del feed y reinsertar.
-    for (const table of ["transport_stop_times", "transport_trips", "transport_calendar_dates", "transport_calendar", "transport_stops", "transport_routes", "transport_agencies"]) {
-      const { error } = await this.db.from(table).delete().eq("feed_id", feedId);
-      fail(`delete ${table}`, error);
+    // Huella del contenido: si el operador no ha cambiado el feed, no se reescribe nada (TUCS: ~1 M de horas de paso)
+    const hash = stableHash({
+      routes: feed.routes.map((r) => r.route_id).sort(),
+      trips: feed.trips.length,
+      stop_times: feed.stop_times.length,
+      first: feed.stop_times[0] ?? null,
+      last: feed.stop_times[feed.stop_times.length - 1] ?? null,
+      calendar_dates: feed.calendar_dates.map((c) => `${c.service_id}:${c.date}:${c.exception_type}`).sort(),
+      calendar: feed.calendar.map((c) => `${c.service_id}:${c.start_date}:${c.end_date}`).sort(),
+    });
+    const { data: prev } = await this.db.from("transport_feed_versions").select("hash").eq("feed_id", feedId).maybeSingle();
+    if ((prev as { hash?: string } | null)?.hash === hash) {
+      await this.db.from("transport_feed_versions").update({ updated_at: new Date().toISOString() }).eq("feed_id", feedId);
+      return { created: 0, updated: 0, unchanged: agencies.length + routes.length + stops.length };
+    }
+    // Sustitución "suficiente": borrado del feed en una función SQL con statement_timeout propio
+    // (el borrado de stop_times por la API REST agotaba el tiempo de espera) y reinserción.
+    const { error: delErr } = await this.db.rpc("transport_delete_feed", { p_feed: feedId });
+    if (delErr) {
+      logger.warn("transport.delete_feed.rpc_failed", { feed: feedId, error: delErr.message });
+      // Sin la función SQL (o si agota su tiempo): borrar horas de paso y viajes por lotes de viajes
+      // (un solo DELETE de ~1 M de filas supera el statement_timeout de 8 s de la API REST) y el resto por tabla.
+      const tripIds: string[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await this.db.from("transport_trips").select("id").eq("feed_id", feedId).range(from, from + 999);
+        fail("select trips", error);
+        const rows = (data ?? []) as Array<{ id: string }>;
+        tripIds.push(...rows.map((r) => r.id));
+        if (rows.length < 1000) break;
+      }
+      for (let i = 0; i < tripIds.length; i += 300) {
+        const { error } = await this.db.from("transport_stop_times").delete().in("trip_id", tripIds.slice(i, i + 300));
+        fail("delete stop_times (lote)", error);
+      }
+      for (let i = 0; i < tripIds.length; i += 1000) {
+        const { error } = await this.db.from("transport_trips").delete().in("id", tripIds.slice(i, i + 1000));
+        fail("delete trips (lote)", error);
+      }
+      for (const table of ["transport_calendar_dates", "transport_calendar", "transport_stops", "transport_routes", "transport_agencies"]) {
+        const { error } = await this.db.from(table).delete().eq("feed_id", feedId);
+        fail(`delete ${table}`, error);
+      }
     }
     await chunked(agencies, async (c) => fail("insert agencies", (await this.db.from("transport_agencies").insert(c)).error));
     await chunked(routes, async (c) => fail("insert routes", (await this.db.from("transport_routes").insert(c)).error));
@@ -101,6 +140,7 @@ export class SupabaseSink implements Sink {
       await this.db.from("transport_shapes").delete().eq("feed_id", feedId);
       await chunked(shapes, async (c) => fail("insert shapes", (await this.db.from("transport_shapes").insert(c)).error), 100);
     }
+    await this.db.from("transport_feed_versions").upsert({ feed_id: feedId, hash, routes: routes.length, stops: stops.length, trips: feed.trips.length, stop_times: feed.stop_times.length, updated_at: new Date().toISOString() }, { onConflict: "feed_id" });
     return { created: agencies.length + routes.length + stops.length, updated: 0, unchanged: 0 };
   }
 

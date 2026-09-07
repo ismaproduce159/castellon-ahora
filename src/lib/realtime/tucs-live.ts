@@ -139,6 +139,7 @@ export function parseTucsArrivals(payload: string): { arrivals: TucsArrival[]; a
         .replace(/aprox\.?\s*(\d{1,2}:\d{2})?/gi, " ")
         .replace(/\b\d{1,2}:\d{2}\b/g, " ")
         .replace(/inminente|llegando|en parada/gi, " ")
+        .replace(/\bH\.?(\s|$)/g, " ") // «18:21 H.» = horas
         .replace(/[·|]+/g, " ")
         .replace(/\s[-–]\s/g, " - ")
         .replace(/\s+/g, " ")

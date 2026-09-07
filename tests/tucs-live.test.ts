@@ -4,6 +4,7 @@ import { _resetTucsLive, getTucsArrivals, getTucsLiveStatus, parseTucsArrivals }
 const NO_DATA = JSON.stringify({ infoLines: '<style>.x{}</style><div class="wpb_wrapper"><p>Actualmente no disponemos de la información indicada. Disculpe las molestias.</p></div>' });
 const HTML_ROWS = JSON.stringify({ infoLines: '<div class="realtime"><div class="row"><span class="line">L4</span><span>Grup Grapa - Quadra Morteràs</span><span>5 Min.</span><span>Aprox. 12:34</span></div><div class="row"><span class="line">L 9</span><span>Estació intermodal</span><span>12 Min.</span></div><div class="row"><span>LGN</span><span>Grau</span><span>Aprox. 12:55</span></div></div>' });
 const PLAIN = "LÍNEA L4 · 5 Min. Aprox. 12:34\nLÍNEA L6 · Inminente\nLínea L17 · 20 min. aprox. 12:50";
+const REAL = JSON.stringify({ infoLines: '<div class="wpb_wrapper"><p>Tiempos estimados de llegada de autobuses a la parada <strong>“120”.</strong></p></div><div class="wpb_wrapper"><p><strong>· <a href="/x?line=L10">L10</a> - </strong>16 Min. Aprox. 18:21  H.</p></div><div class="wpb_wrapper"><p><strong>· <a href="/x?line=L10">L10</a> - </strong>37 Min. Aprox. 18:41  H.</p></div>' });
 
 describe("TUCS tiempo real (widget público)", () => {
   it("reconoce el mensaje de «sin información»", () => {
@@ -21,6 +22,11 @@ describe("TUCS tiempo real (widget público)", () => {
   it("parsea texto plano «LÍNEA X · N Min. Aprox. HH:MM»", () => {
     const r = parseTucsArrivals(PLAIN);
     expect(r.arrivals.map((a) => [a.line, a.minutes, a.time])).toEqual([["L6", 0, null], ["L4", 5, "12:34"], ["L17", 20, "12:50"]]);
+  });
+  it("parsea el formato real del widget (2026-09-07)", () => {
+    const r = parseTucsArrivals(REAL);
+    expect(r.available).toBe(true);
+    expect(r.arrivals.map((a) => [a.line, a.minutes, a.time, a.destination])).toEqual([["L10", 16, "18:21", null], ["L10", 37, "18:41", null]]);
   });
   it("ignora menciones de línea sin tiempo y respuestas vacías", () => {
     expect(parseTucsArrivals(JSON.stringify({ infoLines: "<p>Líneas que pasan: L1, L2</p>" })).available).toBe(false);

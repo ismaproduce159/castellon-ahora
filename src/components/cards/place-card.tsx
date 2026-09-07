@@ -20,7 +20,7 @@ export function PlaceCard({ place, distance, className }: { place: Place; distan
         {place.image_url ? (
           <Image src={place.image_url} alt="" title={place.image_credit ?? undefined} fill sizes="(max-width: 640px) 80vw, (max-width: 1024px) 45vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />
         ) : (
-          <CategoryPlaceholder category={place.category} />
+          <CategoryPlaceholder category={place.category} seed={place.id} />
         )}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
           {place.sponsored ? <SponsoredBadge /> : place.featured ? <FeaturedBadge /> : null}

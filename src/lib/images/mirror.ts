@@ -46,22 +46,32 @@ export async function mirrorImageToStorage(db: SupabaseClient, url: string, fold
   }
 }
 
-/** Reemplaza en `news` las imágenes que aún apuntan a la fuente por su copia en Storage (lotes). */
-export async function mirrorNewsImages(db: SupabaseClient, limit = 60): Promise<{ checked: number; mirrored: number; failed: number }> {
-  const { data, error } = await db.from("news").select("id, image_url").not("image_url", "is", null).not("image_url", "like", "%/storage/v1/object/public/source-images/%").order("published_at", { ascending: false }).limit(limit);
+/** Reemplaza en una tabla las imágenes que aún apuntan a la fuente por su copia en Storage (lotes). */
+async function mirrorTableImages(db: SupabaseClient, table: "news" | "places", folder: string, orderBy: string, limit: number): Promise<{ checked: number; mirrored: number; failed: number }> {
+  const { data, error } = await db.from(table).select("id, image_url").not("image_url", "is", null).not("image_url", "like", "%/storage/v1/object/public/source-images/%").not("image_url", "like", "/media/%").order(orderBy, { ascending: false }).limit(limit);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as Array<{ id: string; image_url: string }>;
   let mirrored = 0;
   let failed = 0;
   for (const r of rows) {
-    const copy = await mirrorImageToStorage(db, r.image_url, "news");
+    const copy = await mirrorImageToStorage(db, r.image_url, folder);
     if (!copy) {
       failed++;
       continue;
     }
-    const { error: e } = await db.from("news").update({ image_url: copy }).eq("id", r.id);
+    const { error: e } = await db.from(table).update({ image_url: copy }).eq("id", r.id);
     if (e) failed++;
     else mirrored++;
   }
   return { checked: rows.length, mirrored, failed };
+}
+
+/** Noticias: fotos del Ayuntamiento (Vercel no alcanza castello.es y el optimizador las necesita). */
+export function mirrorNewsImages(db: SupabaseClient, limit = 60) {
+  return mirrorTableImages(db, "news", "news", "published_at", limit);
+}
+
+/** Lugares: fotos libres de Wikimedia Commons (upload.wikimedia.org devuelve 429 al optimizador sin User-Agent). */
+export function mirrorPlaceImages(db: SupabaseClient, limit = 60) {
+  return mirrorTableImages(db, "places", "places", "updated_at", limit);
 }
