@@ -25,4 +25,14 @@ Turismo/agenda 2 h · noticias 1 h · avisos transporte 30 min · tiempo 30 min 
 
 - Las noticias del Ayuntamiento traen la foto oficial del listado (`img` del `three-columns-news__item`). Como el optimizador de imágenes de Vercel no alcanza castello.es y esas URL no tienen extensión ni caché, el adaptador guarda una **copia propia** en Storage (`source-images/news/<sha1(url)>.webp`, ≤ 1600 px) al sincronizar (`Sink.mirrorImage`). La noticia sigue enlazando y citando la fuente. Las filas antiguas se migran en el job diario de imágenes (`/api/admin/sync/images`) y con `npm run sync:images`.
 - Eventos de Castelló Turismo: la imagen destacada de la WP REST API se sirve directamente (su host sí es alcanzable); el mismo mecanismo de copia está disponible si hiciera falta.
+- **Wikimedia Commons devuelve 429** al optimizador de imágenes (peticiones sin User-Agent identificable). Por eso:
+  - Las fotos de **lugares** (Wikidata P18 / Commons) se copian a Storage (`source-images/places/…`) en el job diario de imágenes (`mirrorPlaceImages`) y con `npx tsx scripts/mirror-images.ts`.
+  - Las fotos **estáticas** del contenido (categorías `src/content/category-media.ts`, transporte, guías, playas) viven en `public/media/<sha1(url)>.webp` (≤ 1600 px, WebP). `npx tsx scripts/fetch-static-media.ts` descarga las URL de Commons que encuentre en esos ficheros y reescribe `url:` a la ruta local; los créditos (`credit`, `credit_url`) se conservan y se muestran.
+- Fichas sin foto propia: `CategoryPlaceholder` muestra la foto ilustrativa de la categoría (paella, café, tapas…) etiquetada «ilustrativa», alternando entre fotos afines según el id del lugar. Nunca se presenta como foto del negocio.
+
+## GTFS: sustitución de feeds
+
+- `transport_feed_versions` guarda una huella del zip (rutas, nº de viajes y horas de paso, calendarios). Si no cambia, la sincronización no reescribe nada (TUCS: 52 000 viajes y ~950 000 horas de paso; la ejecución pasa de 4 min a 4 s).
+- Cuando cambia, el borrado va **por lotes de viajes** (300 viajes por DELETE de horas de paso, 1000 por DELETE de viajes): la API REST de Supabase corta cualquier sentencia a los 8 s (`statement_timeout` del rol `authenticator`) y un `set_config` dentro de una función RPC no lo evita (la función `transport_delete_feed` queda como atajo para feeds pequeños).
+- Diagnóstico: `npx tsx scripts/db-sql.ts "select feed_id, count(*) from transport_stop_times group by feed_id"`.
 
