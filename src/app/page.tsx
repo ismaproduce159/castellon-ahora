@@ -59,7 +59,7 @@ export default async function HomePage() {
             })}
           </ul>
         </div>
-        <p className="absolute right-3 bottom-1.5 text-[10px] text-white/70">Foto: <a href={HERO_PHOTO.credit_url} target="_blank" rel="noopener noreferrer" className="underline">{HERO_PHOTO.credit}</a></p>
+        <p className="absolute right-3 bottom-8 text-[10px] text-white/70 sm:bottom-10">Foto: <a href={HERO_PHOTO.credit_url} target="_blank" rel="noopener noreferrer" className="underline">{HERO_PHOTO.credit}</a></p>
       </section>
 
       {/* 1. Ahora: tiempo y transporte en directo */}
