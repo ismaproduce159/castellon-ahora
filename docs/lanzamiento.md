@@ -16,8 +16,8 @@ Resultado de la revisión completa de la plataforma antes del lanzamiento: qué 
 
 ## 2. Corregido en esta pasada
 
-- **Región de Vercel** (`vercel.json` → `regions: ["lhr1"]`): funciones junto a la base de datos.
-- **Datos demo ocultos en producción** (`src/lib/data/demo.ts`): listados, fichas (404), mapa, búsqueda, «cerca de ti» y sitemap. El panel `/admin` los sigue viendo para borrarlos. `SHOW_DEMO_DATA=1` los fuerza en previews. Tests en `tests/demo-visibility.test.ts`.
+- **Región de Vercel** (`vercel.json` → `regions: ["lhr1"]`): funciones junto a la base de datos. Verificado tras desplegar: latencia de base de datos de 1.117 ms a 185 ms y portada de 2,2 s a 0,9 s.
+- **Datos demo ocultos en producción** (`src/lib/data/demo.ts`). Consecuencia: hoy `/promociones` y `/alquileres` salen vacíos en producción (solo había demo); muestran sus estados vacíos con llamada a publicar hasta que entren negocios y anunciantes reales: listados, fichas (404), mapa, búsqueda, «cerca de ti» y sitemap. El panel `/admin` los sigue viendo para borrarlos. `SHOW_DEMO_DATA=1` los fuerza en previews. Tests en `tests/demo-visibility.test.ts`.
 - **Títulos legibles** (`humanizeTitle` en `src/lib/text.ts`): los títulos íntegramente en mayúsculas de la agenda oficial se muestran en formato título respetando siglas y numerales romanos («XII Marcha contra el Cáncer de Mama»). El dato almacenado no cambia. Tests en `tests/text.test.ts`.
 - **Cabecera sin desbordamiento**: contenedor `max-w-7xl`, enlaces compactos, «Tiempo» y «Guías» solo a partir de 1280 px (siguen en Explorar, pie y buscador), selector de idioma movido al pie en portátiles; estado activo (`aria-current`) en la navegación de escritorio (`nav-links.tsx`).
 - **Accesibilidad**: enlace «Saltar al contenido» y `main#contenido`.
@@ -27,7 +27,7 @@ Resultado de la revisión completa de la plataforma antes del lanzamiento: qué 
 
 ## 3. Pendiente de Ismael (bloquea funciones, no el código)
 
-1. **Repositorio en GitHub** (privado vale) y subir `main`. Es la única forma de que la agenda de eventos y las noticias se refresquen solas: el workflow `.github/workflows/sync-blocked-sources.yml` ya está listo (cada 2 h). Secretos a crear en el repo: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SCRAPER_USER_AGENT` (los valores están en `.env.local`). Conectar el repo a Vercel para auto-deploy.
+1. **Repositorio en GitHub** (privado vale) y subir `main`. Comprobado el 15-10: el 403 de castellonturismo.org se mantiene también desde la región de Londres, así que es la única forma de que la agenda de eventos y las noticias se refresquen solas: el workflow `.github/workflows/sync-blocked-sources.yml` ya está listo (cada 2 h). Secretos a crear en el repo: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SCRAPER_USER_AGENT` (los valores están en `.env.local`). Conectar el repo a Vercel para auto-deploy.
    - Mientras tanto: abrir `npm run dev` o ejecutar `npm run sync:events` desde el Mac refresca la agenda (hecho hoy).
 2. **Dominio propio** (p. ej. `castellonahora.es`): añadirlo en Vercel y cambiar `NEXT_PUBLIC_APP_URL`; actualizar «Redirect URLs» en Supabase Auth.
 3. **SMTP propio en Supabase** (Resend gratis: 3.000 emails/mes) para que el acceso por enlace mágico y los emails de reclamación funcionen sin el límite de 2/h.
