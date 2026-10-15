@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AuthHashHandler } from "@/components/account/auth-hash-handler";
 import { CookieBanner } from "@/components/common/cookie-banner";
+import { InstallPrompt } from "@/components/common/install-prompt";
 import { PwaRegister } from "@/components/common/pwa-register";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
@@ -41,11 +42,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang={locale === "va" ? "ca" : locale} className={`${sans.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <JsonLdScript data={[organizationJsonLd(), websiteJsonLd()]} />
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground">
+          Saltar al contenido
+        </a>
         <SiteHeader dict={dict} locale={locale} />
-        <main className="flex-1 pb-20 lg:pb-0">{children}</main>
-        <SiteFooter dict={dict} />
+        <main id="contenido" className="flex-1 pb-20 lg:pb-0">{children}</main>
+        <SiteFooter dict={dict} locale={locale} />
         <BottomNav />
         <CookieBanner />
+        <InstallPrompt />
         <PwaRegister />
         <AuthHashHandler />
       </body>

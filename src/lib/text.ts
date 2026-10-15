@@ -83,3 +83,48 @@ export function normalizePhone(phone: string | null | undefined): string | null 
   if (digits.length < 9) return null;
   return digits.startsWith("+") ? digits : digits.length === 9 ? `+34${digits}` : `+${digits}`;
 }
+
+/** Palabras que van en minúscula dentro de un título (castellano y valenciano). */
+const TITLE_SMALL_WORDS = new Set([
+  "a", "al", "als", "amb", "ante", "bajo", "con", "contra", "d", "de", "del", "dels", "desde", "durante", "e", "el", "els", "en", "entre",
+  "hacia", "hasta", "i", "la", "las", "les", "lo", "los", "mediante", "ni", "o", "para", "per", "por", "que", "segons", "según", "sin", "sobre",
+  "tras", "u", "un", "una", "unas", "uno", "unos", "y",
+]);
+/** Siglas habituales en la agenda que deben conservarse en mayúsculas. */
+const TITLE_ACRONYMS = new Set(["UJI", "DJ", "DJS", "TV", "ONG", "UE", "EEUU", "USA", "UK", "VIP", "CD", "CB", "CF", "FC", "RTVE", "CEU", "UCH", "IVAM", "MACBA", "UNED", "AMPA", "CEIP", "IES", "3D", "4K"]);
+const ROMAN = /^[IVXLCDM]+$/;
+
+function capitalizeToken(token: string): string {
+  // Capitaliza la primera letra de cada parte (guiones, apóstrofos: "l'alcora" → "L'Alcora")
+  return token.replace(/(^|[-'’/])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase("es"));
+}
+
+/**
+ * Convierte un título escrito ÍNTEGRAMENTE EN MAYÚSCULAS (habitual en agendas oficiales) a un título legible:
+ * "XII MARCHA CONTRA EL CÁNCER DE MAMA" → "XII Marcha contra el Cáncer de Mama". Los títulos con mayúsculas y
+ * minúsculas mezcladas se devuelven tal cual (solo se normalizan los espacios): el dato de origen no se altera.
+ */
+export function humanizeTitle(input: string | null | undefined): string {
+  const text = (input ?? "").replace(/\s+/g, " ").trim();
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  if (letters.length < 4) return text;
+  const upper = letters.replace(/[^\p{Lu}]/gu, "").length;
+  if (upper / letters.length < 0.9) return text;
+  const tokens = text.split(" ");
+  let startOfPhrase = true;
+  return tokens
+    .map((raw, i) => {
+      const core = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      let out: string;
+      if (!core) out = raw;
+      else if (ROMAN.test(core) || TITLE_ACRONYMS.has(core) || /\d/.test(core)) out = raw;
+      else {
+        const lower = raw.toLocaleLowerCase("es");
+        const small = TITLE_SMALL_WORDS.has(core.toLocaleLowerCase("es"));
+        out = small && !startOfPhrase && i > 0 ? lower : capitalizeToken(lower);
+      }
+      startOfPhrase = /[.:!?¡¿«("]$/.test(raw) || /[.:!?]$/.test(core === raw ? "" : raw);
+      return out;
+    })
+    .join(" ");
+}

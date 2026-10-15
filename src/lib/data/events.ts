@@ -1,7 +1,7 @@
 import "server-only";
 import { withinRadius, type LatLng } from "@/lib/geo";
 import { EventSchema, type Event, type EventQuery } from "@/lib/schemas";
-import { normalizeForSearch } from "@/lib/text";
+import { humanizeTitle, normalizeForSearch } from "@/lib/text";
 import { getTodayInCastellon, overlaps } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { memo, TTL } from "./cache";
@@ -10,6 +10,11 @@ import { ensureFresh, ensureFreshDb, isDbMode } from "./sync";
 import { likeEscape, parseRow, parseRows } from "./util";
 
 const EVENT_TTL_MINUTES = 120;
+
+/** Presentación: títulos legibles (la agenda oficial los publica en mayúsculas); el dato almacenado no cambia. */
+function present(e: Event): Event {
+  return { ...e, title: humanizeTitle(e.title) };
+}
 
 async function memoryEvents(): Promise<Event[]> {
   await ensureFresh("castello_tourism_agenda", EVENT_TTL_MINUTES);
@@ -36,7 +41,7 @@ export async function getEvents(query: Partial<EventQuery> = {}): Promise<Event[
       if (query.updated_since) sel = sel.gte("updated_at", query.updated_since);
       const { data, error } = await sel;
       if (error) throw new Error(error.message);
-      return parseRows(EventSchema, data, "events");
+      return parseRows(EventSchema, data, "events").map(present);
     });
   }
 
@@ -47,16 +52,19 @@ export async function getEvents(query: Partial<EventQuery> = {}): Promise<Event[
     .filter((e) => !query.free || e.is_free)
     .filter((e) => !q || normalizeForSearch(`${e.title} ${e.venue ?? ""} ${e.description ?? ""}`).includes(q))
     .sort((a, b) => a.start_date.localeCompare(b.start_date) || (a.start_time ?? "99").localeCompare(b.start_time ?? "99"))
-    .slice(0, limit);
+    .slice(0, limit)
+    .map(present);
 }
 
 export async function getEventBySlug(slug: string): Promise<Event | null> {
   if (isDbMode()) {
     const { data } = await getSupabaseAdmin()!.from("events").select("*").eq("slug", slug).maybeSingle();
-    return parseRow(EventSchema, data, "event");
+    const e = parseRow(EventSchema, data, "event");
+    return e ? present(e) : null;
   }
   const all = await memoryEvents();
-  return all.find((e) => e.slug === slug) ?? null;
+  const found = all.find((e) => e.slug === slug);
+  return found ? present(found) : null;
 }
 
 export async function getTodayEvents(limit = 12): Promise<Event[]> {

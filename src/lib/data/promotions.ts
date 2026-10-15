@@ -7,6 +7,7 @@ import { randomToken } from "@/lib/text";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { ensureSeeded } from "./bootstrap";
 import { invalidateMemo, memo, TTL } from "./cache";
+import { demoDataVisible, withoutHiddenDemo } from "./demo";
 import { isDbMode } from "./sync";
 import { parseRow, parseRows } from "./util";
 
@@ -31,7 +32,7 @@ export async function listActivePromotions(q: PromotionQuery = {}): Promise<Prom
   } else {
     items = [...ensureSeeded().promotions.values()];
   }
-  return items
+  return withoutHiddenDemo(items)
     .filter((p) => isPromotionActive(p, now))
     .filter((p) => !q.district || p.district === q.district)
     .filter((p) => !q.category || p.category === q.category)
@@ -50,6 +51,7 @@ export async function getPromotionBySlug(slug: string, opts: { includeInactive?:
   }
   if (!p) return null;
   if (!opts.includeInactive && p.status !== "ACTIVE") return null;
+  if (!opts.includeInactive && p.is_demo && !demoDataVisible()) return null;
   return p;
 }
 

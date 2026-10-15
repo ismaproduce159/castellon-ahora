@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-const FILES = ["src/content/category-media.ts", "src/content/transport-media.ts", "src/content/guides.ts", "src/lib/data/seed-demo.ts"];
+const FILES = ["src/content/category-media.ts", "src/content/transport-media.ts", "src/content/guides.ts", "src/lib/data/seed-demo.ts", "src/app/page.tsx"];
 const UA = "CastellonAhora/1.0 (+https://castellon-ahora.vercel.app; contacto)";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

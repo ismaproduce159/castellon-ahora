@@ -10,6 +10,7 @@ import { getTodayInCastellon } from "@/lib/time";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { ensureSeeded } from "./bootstrap";
 import { invalidateMemo, memo, TTL } from "./cache";
+import { demoDataVisible, withoutHiddenDemo } from "./demo";
 import { RENTAL_ZONES } from "./seed-demo";
 import { isDbMode } from "./sync";
 import { likeEscape, parseRow, parseRows } from "./util";
@@ -69,6 +70,7 @@ export async function listRentals(filters: Partial<RentalFilters> = {}): Promise
     const db = getSupabaseAdmin()!;
     return memo(`rentals:${JSON.stringify(filters)}`, TTL.short, async () => {
       let sel = db.from("rental_listings").select("*, images:rental_images(*)", { count: "exact" }).eq("status", "PUBLISHED");
+      if (!demoDataVisible()) sel = sel.eq("is_demo", false);
       if (filters.q) sel = sel.ilike("title", `%${likeEscape(filters.q)}%`);
       if (filters.min_price !== undefined) sel = sel.gte("price", filters.min_price);
       if (filters.max_price !== undefined) sel = sel.lte("price", filters.max_price);
@@ -92,7 +94,7 @@ export async function listRentals(filters: Partial<RentalFilters> = {}): Promise
     });
   }
 
-  const all = applyFilters([...ensureSeeded().rentals.values()], filters, today);
+  const all = applyFilters(withoutHiddenDemo([...ensureSeeded().rentals.values()]), filters, today);
   const sorted = sortRentals(all, sort).map(publicLocation);
   const from = (page - 1) * pageSize;
   return { items: sorted.slice(from, from + pageSize), total: sorted.length, page, page_size: pageSize };
@@ -112,6 +114,7 @@ export async function getRentalBySlug(slug: string, opts: { includeUnpublished?:
   }
   if (!r) return null;
   if (r.status !== "PUBLISHED" && !opts.includeUnpublished) return null;
+  if (r.is_demo && !demoDataVisible() && !opts.includeUnpublished) return null;
   return r;
 }
 
@@ -131,7 +134,7 @@ export async function getRentalsNearby(center: LatLng, radiusM = 3000, limit = 2
     const rows = (data ?? []) as Array<{ id: string; distance_m: number }>;
     if (!rows.length) return [];
     const { data: rentals } = await db.from("rental_listings").select("*, images:rental_images(*)").in("id", rows.map((r) => r.id));
-    const byId = new Map(parseRows(RentalListingSchema, rentals, "rentals").map((r) => [r.id, publicLocation(r)]));
+    const byId = new Map(withoutHiddenDemo(parseRows(RentalListingSchema, rentals, "rentals")).map((r) => [r.id, publicLocation(r)]));
     return rows.filter((r) => byId.has(r.id)).map((r) => ({ ...byId.get(r.id)!, distance_m: Math.round(r.distance_m) }));
   }
   const all = (await listRentals({ limit: 500 })).items;

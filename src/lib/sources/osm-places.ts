@@ -20,6 +20,8 @@ export const OSM_PLACES_SOURCE: SourceDefinition = {
   attribution: "© OpenStreetMap contributors",
   frequency_minutes: 7 * 24 * 60,
   restrictions: "Uso justo de Overpass (≤ 1 consulta/semana, timeout 90 s, mirrors de respaldo). Los negocios pueden reclamar y corregir su ficha.",
+  /** Enriquecimiento semanal: los mirrors públicos de Overpass caen a menudo y el directorio ya está cargado; no degrada el estado global. */
+  optional: true,
   enabled: true,
   last_reviewed: "2026-09-06",
 };

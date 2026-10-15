@@ -23,7 +23,7 @@ const QUICK = [
 
 /** Foto de portada: Plaça Major y Ayuntamiento de Castelló (Joanbanjo, CC BY-SA 3.0, Wikimedia Commons). */
 const HERO_PHOTO = {
-  url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG/1920px-Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG",
+  url: "/media/a33c648e967e24d2.webp",
   credit: "Joanbanjo · CC BY-SA 3.0 · Wikimedia Commons",
   credit_url: "https://commons.wikimedia.org/wiki/File:Pla%C3%A7a_Major_de_Castell%C3%B3_de_la_Plana_i_ajuntament.JPG",
 };

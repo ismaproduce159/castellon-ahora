@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { LocaleSwitcher } from "@/components/common/locale-switcher";
 import { Logo } from "@/components/common/logo";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/lib/schemas/common";
 import { APP_NAME } from "@/lib/config";
 
-export function SiteFooter({ dict }: { dict: Dictionary }) {
+export function SiteFooter({ dict, locale }: { dict: Dictionary; locale: Locale }) {
   const year = new Date().getFullYear();
   const cols = [
     { title: "Descubrir", links: [["/eventos", dict.nav.events], ["/lugares", dict.nav.places], ["/restaurantes", dict.nav.restaurants], ["/playas", dict.nav.beaches], ["/mapa", dict.nav.map], ["/noticias", dict.nav.news], ["/guias", "Guías"]] },
@@ -37,7 +39,8 @@ export function SiteFooter({ dict }: { dict: Dictionary }) {
         <p>
           © {year} {APP_NAME}. {dict.footer.madeIn}.
         </p>
-        <p>La plataforma actúa como intermediario/publicador: los anunciantes son responsables de la información publicada.</p>
+        <p className="max-w-xl">La plataforma actúa como intermediario/publicador: los anunciantes son responsables de la información publicada.</p>
+        <LocaleSwitcher current={locale} />
       </div>
     </footer>
   );

@@ -7,6 +7,10 @@
 3. Supabase: ejecuta las migraciones, `npm run db:seed`, configura Auth (magic link) con la URL del sitio en «Redirect URLs», y verifica que existe el bucket `rental-images`.
 4. Primera carga: `npm run sync:all` en local con `SUPABASE_SERVICE_ROLE_KEY` o `curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://tu-dominio/api/admin/sync/all`.
 
+`vercel.json` fija la región de las funciones en `lhr1` (Londres), la misma zona que el proyecto Supabase (eu-west-2): sin esto Vercel ejecutaba en `iad1` y cada consulta a la base de datos tardaba más de un segundo.
+
+Los datos de demostración (`is_demo`) no se muestran nunca en producción (listados, fichas, sitemap, mapa, búsqueda); `SHOW_DEMO_DATA=1` los fuerza en una preview y el panel de administración sigue viéndolos para borrarlos (`src/lib/data/demo.ts`).
+
 Los crons (`vercel.json`) son **diarios** (límite del plan Hobby de Vercel). Además, en modo base de datos la app relanza en segundo plano la sincronización de eventos, noticias y avisos cuando detecta datos caducados al servir una petición (`ensureFreshDb`), y el tiempo se refresca bajo demanda. En plan Pro se pueden acortar los crons (turismo 2 h, noticias 1 h, avisos y tiempo 30 min).
 
 ## Cualquier servidor Node
