@@ -2,6 +2,7 @@
 import { DeviceMobile, X } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { APP_NAME } from "@/lib/config";
+import { isNativeApp } from "@/lib/native";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -18,6 +19,7 @@ const CONSENT_KEY = "castellon-ahora:cookie-consent:v1";
 export function InstallPrompt() {
   const [event, setEvent] = useState<BeforeInstallPromptEvent | null>(null);
   useEffect(() => {
+    if (isNativeApp()) return; // ya es la app instalada
     try {
       const dismissed = window.localStorage.getItem(KEY);
       if (dismissed && Date.now() - Number(dismissed) < 30 * 24 * 60 * 60 * 1000) return;

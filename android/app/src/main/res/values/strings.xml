@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Castellón Ahora</string>
+    <string name="title_activity_main">Castellón Ahora</string>
+    <string name="package_name">es.castellonahora.app</string>
+    <string name="custom_url_scheme">es.castellonahora.app</string>
+</resources>

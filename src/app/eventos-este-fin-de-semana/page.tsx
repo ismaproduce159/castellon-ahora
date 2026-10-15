@@ -128,7 +128,7 @@ export default async function Page() {
             <div className="mb-3 flex items-end justify-between gap-4">
               <div>
                 <h2 id="promos-titulo" className="inline-flex items-center gap-2 text-2xl font-semibold sm:text-3xl"><Tag size={24} weight="duotone" className="text-pine" aria-hidden /> Promociones para el finde</h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">Solo enseñando la web en el local</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">Solo enseñando Castellón Ahora en el local</p>
               </div>
               <Link href="/promociones" className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-sea hover:underline">Ver todas <ArrowRight className="size-4" aria-hidden /></Link>
             </div>

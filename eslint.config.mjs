@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/**",
     "scripts/copy-maplibre.mjs",
+    // Proyectos nativos generados por Capacitor
+    "android/**",
+    "ios/**",
+    "mobile/**",
   ]),
 ]);
 

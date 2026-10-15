@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sin conexión · Castellón Ahora</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+      background: #fdfcf9; color: #172a3a; text-align: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .mark { width: 72px; height: 72px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 700; }
+    p { margin: 0; max-width: 320px; font-size: 15px; line-height: 1.5; color: #5b6b7a; }
+    button {
+      margin-top: 8px; height: 46px; padding: 0 28px; border: 0; border-radius: 999px;
+      background: #1d3f5c; color: #fff; font-size: 15px; font-weight: 600;
+    }
+    button:active { transform: translateY(1px); }
+  </style>
+</head>
+<body>
+  <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <linearGradient id="s" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#f2a33a"/><stop offset="100%" stop-color="#e5604a"/></linearGradient>
+      <linearGradient id="m" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" stop-color="#1d3f5c"/><stop offset="100%" stop-color="#2f7fb6"/></linearGradient>
+    </defs>
+    <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#m)"/>
+    <circle cx="32" cy="27" r="12" fill="url(#s)"/>
+    <path d="M6 42c6-6 12-6 18 0s12 6 18 0 12-6 16 0v14H6z" fill="#3aa0b5"/>
+    <path d="M6 48c6-6 12-6 18 0s12 6 18 0 12-6 16 0v8H6z" fill="#f6f1e6"/>
+  </svg>
+  <h1>Sin conexión</h1>
+  <p>Castellón Ahora necesita internet para mostrar horarios, eventos y promociones al momento. Comprueba tu conexión y vuelve a intentarlo.</p>
+  <button type="button" id="retry">Reintentar</button>
+  <script src="config.js"></script>
+  <script>
+    var target = (window.CASTELLON_AHORA && window.CASTELLON_AHORA.serverUrl) || "";
+    function retry() {
+      try { window.location.replace(target.indexOf("http") === 0 ? target : "/"); } catch (e) { window.location.reload(); }
+    }
+    document.getElementById("retry").addEventListener("click", retry);
+    window.addEventListener("online", retry);
+    try { window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SplashScreen && window.Capacitor.Plugins.SplashScreen.hide(); } catch (e) {}
+  </script>
+</body>
+</html>

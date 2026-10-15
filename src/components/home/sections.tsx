@@ -68,7 +68,7 @@ export async function PromotionsSection() {
   const promos = await listActivePromotions({ limit: LIMITS.homePromotionsMax });
   if (!promos.length) return null;
   return (
-    <Section title="Promociones exclusivas" subtitle="Solo enseñando la web" href="/promociones" linkLabel="Ver todas">
+    <Section title="Promociones exclusivas" subtitle="Solo enseñando Castellón Ahora en el local" href="/promociones" linkLabel="Ver todas">
       <CardRow>
         {promos.map((p) => (
           <PromotionCard key={p.id} promotion={p} />

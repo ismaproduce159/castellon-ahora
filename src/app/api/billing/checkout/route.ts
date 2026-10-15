@@ -4,6 +4,7 @@ import { getBillingProvider, PLAN_IDS, PRODUCT_IDS } from "@/lib/billing";
 import { getOwnedBusinesses } from "@/lib/data/business-owner";
 import { APP_URL } from "@/lib/config";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { nativePlatformFromUserAgent } from "@/lib/native";
 
 const Body = z.object({ product: z.enum([...PRODUCT_IDS, ...PLAN_IDS] as [string, ...string[]]), business_id: z.string() });
 
@@ -12,6 +13,8 @@ export async function POST(req: Request) {
   return withHandler("billing.checkout", async () => {
     const billing = getBillingProvider();
     if (!billing.enabled) return fail("Los pagos no están activados todavía", 503);
+    // App Store 3.1.1: sin pagos externos desde la app de iOS
+    if (nativePlatformFromUserAgent(req.headers.get("user-agent")) === "ios") return fail("Gestiona tu plan desde la web", 403);
     const user = await getCurrentUser();
     if (!user) return fail("Inicia sesión", 401);
     const parsed = Body.safeParse(await req.json().catch(() => null));

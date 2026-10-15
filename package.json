@@ -26,10 +26,21 @@
     "postinstall": "node scripts/copy-maplibre.mjs",
     "db:local": "bash scripts/db-local.sh",
     "db:migrate": "npx --yes supabase@latest db push",
-    "db:apply": "tsx scripts/db-apply.ts"
+    "db:apply": "tsx scripts/db-apply.ts",
+    "mobile:sync": "node scripts/mobile-sync.mjs",
+    "mobile:android": "node scripts/mobile-sync.mjs android && npx cap open android",
+    "mobile:ios": "node scripts/mobile-sync.mjs ios && npx cap open ios",
+    "mobile:assets": "tsx scripts/generate-native-assets.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/haptics": "^8.0.2",
+    "@capacitor/share": "^8.0.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
     "@phosphor-icons/react": "^2.1.10",
     "@supabase/ssr": "^0.12.6",
     "@supabase/supabase-js": "^2.109.0",
@@ -54,6 +65,9 @@
     "zod": "^4.5.4"
   },
   "devDependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/ios": "^8.5.3",
     "@phosphor-icons/core": "^2.1.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { MagicLinkLogin } from "@/components/account/magic-link-login";
 import { PageHeader } from "@/components/common/section";
 import { getBillingProvider, PLAN_LIMITS } from "@/lib/billing";
@@ -8,6 +9,7 @@ import { listLeads } from "@/lib/data/leads";
 import { listRentalsAdmin } from "@/lib/data/rentals";
 import { DISCOUNT_TYPES, describeDiscount } from "@/lib/schemas";
 import { getCurrentUser } from "@/lib/supabase/server";
+import { nativePlatformFromUserAgent } from "@/lib/native";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { createOwnPromotionAction, updateOwnPlaceAction } from "./actions";
 
@@ -15,6 +17,8 @@ export const metadata = buildMetadata({ title: "Panel de negocio", description: 
 
 export default async function BusinessDashboardPage({ searchParams }: PageProps<"/business-dashboard">) {
   const sp = await searchParams;
+  // App Store (3.1.1): dentro de la app de iOS no se ofrecen pagos externos; la gestión del plan se hace en la web
+  const inIosApp = nativePlatformFromUserAgent((await headers()).get("user-agent")) === "ios";
   if (!isSupabaseConfigured()) {
     return (
       <>
@@ -57,7 +61,7 @@ export default async function BusinessDashboardPage({ searchParams }: PageProps<
             <section key={b.id} className="space-y-4 rounded-3xl bg-card p-5 ring-1 ring-foreground/[0.07] shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div><h2 className="text-xl font-semibold">{b.name}</h2><p className="text-xs text-muted-foreground">Plan {b.plan} · {limits.promotions} promociones · {limits.rentals} anuncios{b.plan_expires_at ? ` · vence ${b.plan_expires_at.slice(0, 10)}` : ""}</p></div>
-                {billing.enabled ? <form action="/api/billing/checkout" method="post" className="text-xs"><span className="text-muted-foreground">Mejora tu plan desde la API de pagos (activada).</span></form> : <span className="rounded-full bg-muted px-3 py-1 text-xs">Pagos: próximamente</span>}
+                {inIosApp ? <span className="rounded-full bg-muted px-3 py-1 text-xs">Plan gestionado en la web</span> : billing.enabled ? <form action="/api/billing/checkout" method="post" className="text-xs"><span className="text-muted-foreground">Mejora tu plan desde la API de pagos (activada).</span></form> : <span className="rounded-full bg-muted px-3 py-1 text-xs">Pagos: próximamente</span>}
               </div>
               {!bPromos.length ? (
                 <div className="rounded-2xl bg-sea/5 p-4 text-sm ring-1 ring-sea/20">

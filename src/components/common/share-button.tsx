@@ -1,6 +1,7 @@
 "use client";
 import { Check, LinkSimple, ShareNetwork as Share2, WhatsappLogo } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
+import { isNativeApp } from "@/lib/native";
 import { cn } from "@/lib/utils";
 
 /**
@@ -43,6 +44,16 @@ export function ShareButton({ title, text, path, className, showLabel = true }: 
     setOpen(false);
   };
   const share = async () => {
+    if (isNativeApp()) {
+      // Hoja de compartir nativa (WhatsApp, Telegram, Instagram…) en Android e iOS
+      try {
+        const { Share } = await import("@capacitor/share");
+        await Share.share({ title, text, url: currentUrl(), dialogTitle: "Compartir" });
+      } catch {
+        /* usuario canceló */
+      }
+      return;
+    }
     if (navigator.share) {
       try {
         await navigator.share({ title, text, url: currentUrl() });

@@ -25,7 +25,7 @@ export default async function PromotionsPage({ searchParams }: PageProps<"/promo
   return (
     <>
       <JsonLdScript data={breadcrumbJsonLd([{ name: "Inicio", href: "/" }, { name: "Promociones", href: "/promociones" }])} />
-      <PageHeader eyebrow="Solo en la web" title="Promociones exclusivas en Castellón" subtitle="Ofertas creadas por negocios locales y aprobadas por la plataforma. Pulsa «Obtener promoción», enseña el código o el QR y disfruta.">
+      <PageHeader eyebrow="Solo en Castellón Ahora" title="Promociones exclusivas en Castellón" subtitle="Ofertas creadas por negocios locales y aprobadas por la plataforma. Pulsa «Obtener promoción», enseña el código o el QR y disfruta.">
         <div className="flex flex-wrap gap-2">
           <Link href="/promociones" className={cn("rounded-full px-3 py-1 text-xs font-medium", !district && !category ? "bg-foreground text-background" : "bg-muted")}>Todas</Link>
           {districts.map((d) => <Link key={d} href={`/promociones?zona=${encodeURIComponent(d)}`} className={cn("rounded-full px-3 py-1 text-xs font-medium", district === d ? "bg-foreground text-background" : "bg-muted hover:bg-muted/70")}>{d}</Link>)}
@@ -35,7 +35,7 @@ export default async function PromotionsPage({ searchParams }: PageProps<"/promo
       <div className="container-app space-y-6">
         <div className="flex items-start gap-3 rounded-2xl bg-accent p-4 text-sm text-accent-foreground">
           <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <p>Las promociones con la etiqueta <strong>EXCLUSIVO WEB</strong> solo se pueden usar mostrando esta web. Nunca las obtenemos por scraping: las crea el negocio o la administración.</p>
+          <p>Las promociones con la etiqueta <strong>EXCLUSIVO WEB</strong> solo se pueden usar mostrando Castellón Ahora (web o app) en el local. Nunca las obtenemos por scraping: las crea el negocio o la administración.</p>
         </div>
         {promos.length ? <CardGrid>{promos.map((p) => <PromotionCard key={p.id} promotion={p} />)}</CardGrid> : <EmptyState title="No hay promociones activas ahora mismo" description="¿Tienes un negocio en Castellón? Publica tu promoción exclusiva."><Link href="/negocios" className="text-sm font-semibold text-sea underline">Para negocios</Link></EmptyState>}
       </div>

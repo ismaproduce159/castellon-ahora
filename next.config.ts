@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Solo desarrollo: la app nativa en el emulador Android llega al servidor local como 10.0.2.2
+  allowedDevOrigins: ["10.0.2.2"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

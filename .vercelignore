@@ -1,0 +1,5 @@
+# Proyectos nativos: no se suben a Vercel
+android
+ios
+mobile
+capacitor.config.ts
