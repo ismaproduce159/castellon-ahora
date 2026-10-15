@@ -27,7 +27,7 @@ Resultado de la revisión completa de la plataforma antes del lanzamiento: qué 
 
 ## 3. Pendiente de Ismael (bloquea funciones, no el código)
 
-1. ~~Repositorio en GitHub~~ **Hecho el 15-10**: `https://github.com/ismaproduce159/castellon-ahora` (privado), `main` subido, secretos creados y el workflow «Sync fuentes bloqueadas en Vercel» ejecutado con éxito (59 eventos, 36 noticias; GitHub Actions no está bloqueado por castellonturismo.org). `/api/health` pasó a `ok`. Queda **conectar el repositorio a Vercel** para auto-deploy: en Vercel → Account Settings → Login Connections → Connect GitHub, y después `npx vercel git connect` (o Project → Settings → Git → Connect). Hasta entonces se despliega con `npx vercel@latest deploy --prod --yes`.
+1. ~~Repositorio en GitHub~~ **Hecho el 15-10**: `https://github.com/ismaproduce159/castellon-ahora` (privado), `main` subido, secretos creados y el workflow «Sync fuentes bloqueadas en Vercel» ejecutado con éxito (59 eventos, 36 noticias; GitHub Actions no está bloqueado por castellonturismo.org). `/api/health` pasó a `ok`. Repositorio **conectado a Vercel** (GitHub vinculado en Login Connections, app de Vercel instalada en GitHub, `npx vercel git connect`): cada push a `main` despliega en producción; `npx vercel@latest deploy --prod --yes` sigue sirviendo para desplegar a mano.
 2. **Dominio propio** (p. ej. `castellonahora.es`): añadirlo en Vercel y cambiar `NEXT_PUBLIC_APP_URL`; actualizar «Redirect URLs» en Supabase Auth.
 3. **SMTP propio en Supabase** (Resend gratis: 3.000 emails/mes) para que el acceso por enlace mágico y los emails de reclamación funcionen sin el límite de 2/h.
 4. **Monitor externo** gratuito (UptimeRobot/Better Stack) contra `/api/health`.
