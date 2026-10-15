@@ -16,8 +16,9 @@ export function NearMePlaceholder({ label = "Cerca de mí", className }: { label
 /**
  * "Cerca de mí": pide geolocalización con consentimiento explícito del navegador y
  * añade lat/lng a la URL (no se almacena la ubicación en servidor).
+ * Con `onLocate`, entrega las coordenadas al componente padre en lugar de navegar.
  */
-export function NearMeButton({ basePath, className, label = "Cerca de mí" }: { basePath: string; className?: string; label?: string }) {
+export function NearMeButton({ basePath, className, label = "Cerca de mí", onLocate }: { basePath: string; className?: string; label?: string; onLocate?: (pos: { latitude: number; longitude: number }) => void }) {
   const router = useRouter();
   const params = useSearchParams();
   const [state, setState] = useState<"idle" | "loading" | "denied">("idle");
@@ -27,7 +28,7 @@ export function NearMeButton({ basePath, className, label = "Cerca de mí" }: { 
       type="button"
       disabled={state === "loading"}
       onClick={() => {
-        if (active) {
+        if (active && !onLocate) {
           const next = new URLSearchParams(params.toString());
           next.delete("lat");
           next.delete("lng");
@@ -38,20 +39,21 @@ export function NearMeButton({ basePath, className, label = "Cerca de mí" }: { 
         setState("loading");
         navigator.geolocation.getCurrentPosition(
           (pos) => {
+            setState("idle");
+            if (onLocate) return onLocate({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
             const next = new URLSearchParams(params.toString());
             next.set("lat", pos.coords.latitude.toFixed(5));
             next.set("lng", pos.coords.longitude.toFixed(5));
-            setState("idle");
             router.push(`${basePath}?${next.toString()}`);
           },
           () => setState("denied"),
           { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
         );
       }}
-      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition", active ? "border-sea bg-sea/10 text-sea" : "border-border bg-card hover:bg-muted", className)}
+      className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition", active && !onLocate ? "border-sea bg-sea/10 text-sea" : "border-border bg-card hover:bg-muted", className)}
     >
       {state === "loading" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <LocateFixed className="size-4" aria-hidden />}
-      {state === "denied" ? "Ubicación no disponible" : active ? "Quitar ubicación" : label}
+      {state === "denied" ? "Ubicación no disponible" : active && !onLocate ? "Quitar ubicación" : label}
     </button>
   );
 }

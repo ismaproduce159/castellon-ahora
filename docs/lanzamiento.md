@@ -39,9 +39,9 @@ Resultado de la revisión completa de la plataforma antes del lanzamiento: qué 
 ## 4. Propuestas para un lanzamiento «top»
 
 ### Inmediatas (1–2 días, sin dependencias)
-- **Página «Qué hacer este fin de semana» como landing de campaña** con la agenda filtrada, el tiempo del sábado/domingo y 3 promociones: es la búsqueda local con más volumen y ya existe `/eventos-este-fin-de-semana`; falta darle diseño de landing y un botón de compartir por WhatsApp.
+- **Página «Qué hacer este fin de semana» como landing de campaña** con la agenda filtrada, el tiempo del sábado/domingo y 3 promociones: es la búsqueda local con más volumen y ya existe `/eventos-este-fin-de-semana`; falta darle diseño de landing y un botón de compartir por WhatsApp. **Hecho el 15-10-2026**: cabecera con foto, resumen por día (eventos + previsión), hasta 3 promociones y enlace `wa.me` con texto generado solo con datos reales (`src/lib/share/weekend.ts`).
 - **Compartir por WhatsApp** en fichas de eventos, paradas y promociones (ya hay `ShareButton`; añadir el enlace directo `wa.me` con texto preparado): es el canal de difusión real en la ciudad.
-- **Bloque «En directo» en la portada**: próximos 3 buses/TRAM de la parada más cercana si el usuario concede ubicación (ya existe la lógica de `/cerca`).
+- **Bloque «En directo» en la portada**: próximos 3 buses/TRAM de la parada más cercana si el usuario concede ubicación (ya existe la lógica de `/cerca`). **Hecho el 15-10-2026**: `src/components/home/live-nearby.tsx`, componente cliente que no bloquea el render; sin permiso muestra «Paradas cerca de mí» y, si el navegador ya lo concedió, carga solo.
 - **Newsletter semanal** («Los planes del finde en Castellón»): formulario en el pie + envío con Resend. Es el activo de audiencia más valioso para vender promociones a negocios.
 
 ### Para crecer (2–4 semanas)

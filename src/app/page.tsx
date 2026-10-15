@@ -5,6 +5,7 @@ import { Bus, CalendarBlank, ForkKnife, Key, Sun, Tag, Umbrella } from "@phospho
 import { SearchBar } from "@/components/common/search-bar";
 import { BlockSkeleton, RowSkeleton } from "@/components/common/skeletons";
 import { BeachesSection, FeaturedPlacesSection, LatestRentalsSection, MapCta, NewsSection, PromotionsSection, TodayEventsSection, TransportSection, WeatherSection, WeekendSection } from "@/components/home/sections";
+import { LiveNearby } from "@/components/home/live-nearby";
 import { getDictionary } from "@/i18n";
 import { APP_NAME, CITY } from "@/lib/config";
 import { getTodayInCastellon, formatDate } from "@/lib/time";
@@ -67,6 +68,7 @@ export default async function HomePage() {
         <Suspense fallback={<BlockSkeleton className="h-52" />}>
           <WeatherSection />
         </Suspense>
+        <LiveNearby />
       </div>
       <Suspense fallback={<div className="container-app"><BlockSkeleton className="h-40" /></div>}>
         <TransportSection />

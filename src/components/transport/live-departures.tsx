@@ -40,7 +40,7 @@ function formatServiceDate(iso: string): string {
   return new Intl.DateTimeFormat("es-ES", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Madrid" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-export function LiveDepartures({ stopId, initial, initialRealtime, attribution, initialFutureDay = false, initialFutureReason = null, initialServiceDate, operatorUrl, refreshMs = 30_000 }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; initialFutureDay?: boolean; initialFutureReason?: "later_today" | "ended" | "no_service" | null; initialServiceDate?: string; operatorUrl?: string | null; refreshMs?: number }) {
+export function LiveDepartures({ stopId, initial, initialRealtime, attribution, initialFutureDay = false, initialFutureReason = null, initialServiceDate, operatorUrl, refreshMs = 30_000, limit }: { stopId: string; initial: Departure[]; initialRealtime: boolean; attribution: string | null; initialFutureDay?: boolean; initialFutureReason?: "later_today" | "ended" | "no_service" | null; initialServiceDate?: string; operatorUrl?: string | null; refreshMs?: number; /** Máximo de salidas a mostrar (p. ej. 3 en la portada) */ limit?: number }) {
   const [data, setData] = useState<Payload>({ items: initial, realtime: initialRealtime, attribution, future_day: initialFutureDay, future_reason: initialFutureReason, service_date: initialServiceDate });
   const [now, setNow] = useState<number | null>(null);
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);
@@ -89,7 +89,8 @@ export function LiveDepartures({ stopId, initial, initialRealtime, attribution, 
   }, [stopId, refreshMs]);
 
   const futureDay = Boolean(data.future_day && data.service_date);
-  const items = futureDay ? data.items : data.items.filter((d) => now === null || (d.expected_seconds ?? d.seconds) >= now - 60);
+  const upcoming = futureDay ? data.items : data.items.filter((d) => now === null || (d.expected_seconds ?? d.seconds) >= now - 60);
+  const items = limit ? upcoming.slice(0, limit) : upcoming;
   return (
     <div>
       {futureDay ? (
