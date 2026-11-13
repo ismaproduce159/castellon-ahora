@@ -2,6 +2,8 @@
 
 Resultado de la revisión completa de la plataforma antes del lanzamiento: qué estaba fallando, qué se ha corregido en esta pasada, qué queda en manos de Ismael y qué propuestas hay para convertirla en un producto «top».
 
+> **13 de noviembre de 2026 — proyecto parado.** El workflow «Sync fuentes bloqueadas en Vercel» (cada 2 h) llevaba días fallando porque `castello.es` ahora también devuelve **403** desde GitHub Actions, y cada fallo generaba un correo. Se ha **desactivado el workflow** en GitHub (`gh workflow enable "Sync fuentes bloqueadas en Vercel"` para reactivarlo) y se ha **pausado el proyecto en Vercel** (`paused: true`; se reanuda desde el panel de Vercel → Settings → General → Unpause, o con `vercel api /v1/projects/prj_bxiqfw4kB9jxmdCwaFR6I1a7YYIj/unpause --method POST`). Los crons diarios de `vercel.json` no se ejecutan mientras el proyecto esté pausado.
+
 ## 1. Estado encontrado
 
 | Área | Resultado |
